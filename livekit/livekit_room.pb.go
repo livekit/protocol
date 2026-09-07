@@ -65,7 +65,10 @@ type CreateRoomRequest struct {
 	// replay
 	ReplayEnabled bool `protobuf:"varint,13,opt,name=replay_enabled,json=replayEnabled,proto3" json:"replay_enabled,omitempty"`
 	// Define agents that should be dispatched to this room
-	Agents        []*RoomAgentDispatch `protobuf:"bytes,14,rep,name=agents,proto3" json:"agents,omitempty"`
+	Agents []*RoomAgentDispatch `protobuf:"bytes,14,rep,name=agents,proto3" json:"agents,omitempty"`
+	// Optional additional webhook config, scoped to this room. Egress and ingress
+	// events are never delivered to these; use the egress request webhooks for those.
+	Webhooks      []*WebhookConfig `protobuf:"bytes,16,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -194,6 +197,13 @@ func (x *CreateRoomRequest) GetReplayEnabled() bool {
 func (x *CreateRoomRequest) GetAgents() []*RoomAgentDispatch {
 	if x != nil {
 		return x.Agents
+	}
+	return nil
+}
+
+func (x *CreateRoomRequest) GetWebhooks() []*WebhookConfig {
+	if x != nil {
+		return x.Webhooks
 	}
 	return nil
 }
@@ -1213,7 +1223,9 @@ type RoomConfiguration struct {
 	// Define agents that should be dispatched to this room
 	Agents []*RoomAgentDispatch `protobuf:"bytes,10,rep,name=agents,proto3" json:"agents,omitempty"`
 	// Tags to attach to the room
-	Tags          map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Tags map[string]string `protobuf:"bytes,12,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Optional additional webhook config, scoped to rooms created with this preset
+	Webhooks      []*WebhookConfig `protobuf:"bytes,13,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1321,6 +1333,13 @@ func (x *RoomConfiguration) GetAgents() []*RoomAgentDispatch {
 func (x *RoomConfiguration) GetTags() map[string]string {
 	if x != nil {
 		return x.Tags
+	}
+	return nil
+}
+
+func (x *RoomConfiguration) GetWebhooks() []*WebhookConfig {
+	if x != nil {
+		return x.Webhooks
 	}
 	return nil
 }
@@ -1647,7 +1666,7 @@ var File_livekit_room_proto protoreflect.FileDescriptor
 
 const file_livekit_room_proto_rawDesc = "" +
 	"\n" +
-	"\x12livekit_room.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14livekit_egress.proto\x1a\x1clivekit_agent_dispatch.proto\x1a\x14logger/options.proto\"\xa1\x05\n" +
+	"\x12livekit_room.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14livekit_egress.proto\x1a\x1clivekit_agent_dispatch.proto\x1a\x14logger/options.proto\"\xd5\x05\n" +
 	"\x11CreateRoomRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vroom_preset\x18\f \x01(\tR\n" +
@@ -1664,7 +1683,8 @@ const file_livekit_room_proto_rawDesc = "" +
 	"\x11max_playout_delay\x18\b \x01(\rR\x0fmaxPlayoutDelay\x12!\n" +
 	"\fsync_streams\x18\t \x01(\bR\vsyncStreams\x12%\n" +
 	"\x0ereplay_enabled\x18\r \x01(\bR\rreplayEnabled\x122\n" +
-	"\x06agents\x18\x0e \x03(\v2\x1a.livekit.RoomAgentDispatchR\x06agents\x1a7\n" +
+	"\x06agents\x18\x0e \x03(\v2\x1a.livekit.RoomAgentDispatchR\x06agents\x122\n" +
+	"\bwebhooks\x18\x10 \x03(\v2\x16.livekit.WebhookConfigR\bwebhooks\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x87\x03\n" +
@@ -1738,7 +1758,7 @@ const file_livekit_room_proto_rawDesc = "" +
 	"\x10SendDataResponse\"q\n" +
 	"\x19UpdateRoomMetadataRequest\x12\x12\n" +
 	"\x04room\x18\x01 \x01(\tR\x04room\x12@\n" +
-	"\bmetadata\x18\x02 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\bmetadata\"\xb5\x04\n" +
+	"\bmetadata\x18\x02 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\bmetadata\"\xe9\x04\n" +
 	"\x11RoomConfiguration\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rempty_timeout\x18\x02 \x01(\rR\femptyTimeout\x12+\n" +
@@ -1751,7 +1771,8 @@ const file_livekit_room_proto_rawDesc = "" +
 	"\fsync_streams\x18\t \x01(\bR\vsyncStreams\x122\n" +
 	"\x06agents\x18\n" +
 	" \x03(\v2\x1a.livekit.RoomAgentDispatchR\x06agents\x128\n" +
-	"\x04tags\x18\f \x03(\v2$.livekit.RoomConfiguration.TagsEntryR\x04tags\x1a7\n" +
+	"\x04tags\x18\f \x03(\v2$.livekit.RoomConfiguration.TagsEntryR\x04tags\x122\n" +
+	"\bwebhooks\x18\r \x03(\v2\x16.livekit.WebhookConfigR\bwebhooks\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"v\n" +
@@ -1836,73 +1857,76 @@ var file_livekit_room_proto_goTypes = []any{
 	nil,                                 // 27: livekit.UpdateParticipantRequest.AttributesEntry
 	nil,                                 // 28: livekit.RoomConfiguration.TagsEntry
 	(*RoomAgentDispatch)(nil),           // 29: livekit.RoomAgentDispatch
-	(*RoomCompositeEgressRequest)(nil),  // 30: livekit.RoomCompositeEgressRequest
-	(*AutoParticipantEgress)(nil),       // 31: livekit.AutoParticipantEgress
-	(*AutoTrackEgress)(nil),             // 32: livekit.AutoTrackEgress
-	(*StartEgressRequest)(nil),          // 33: livekit.StartEgressRequest
-	(*ParticipantEgressConfig)(nil),     // 34: livekit.ParticipantEgressConfig
-	(*TrackEgressConfig)(nil),           // 35: livekit.TrackEgressConfig
-	(*Room)(nil),                        // 36: livekit.Room
-	(*ParticipantInfo)(nil),             // 37: livekit.ParticipantInfo
-	(*TrackInfo)(nil),                   // 38: livekit.TrackInfo
-	(*ParticipantPermission)(nil),       // 39: livekit.ParticipantPermission
-	(*ParticipantTracks)(nil),           // 40: livekit.ParticipantTracks
-	(DataPacket_Kind)(0),                // 41: livekit.DataPacket.Kind
+	(*WebhookConfig)(nil),               // 30: livekit.WebhookConfig
+	(*RoomCompositeEgressRequest)(nil),  // 31: livekit.RoomCompositeEgressRequest
+	(*AutoParticipantEgress)(nil),       // 32: livekit.AutoParticipantEgress
+	(*AutoTrackEgress)(nil),             // 33: livekit.AutoTrackEgress
+	(*StartEgressRequest)(nil),          // 34: livekit.StartEgressRequest
+	(*ParticipantEgressConfig)(nil),     // 35: livekit.ParticipantEgressConfig
+	(*TrackEgressConfig)(nil),           // 36: livekit.TrackEgressConfig
+	(*Room)(nil),                        // 37: livekit.Room
+	(*ParticipantInfo)(nil),             // 38: livekit.ParticipantInfo
+	(*TrackInfo)(nil),                   // 39: livekit.TrackInfo
+	(*ParticipantPermission)(nil),       // 40: livekit.ParticipantPermission
+	(*ParticipantTracks)(nil),           // 41: livekit.ParticipantTracks
+	(DataPacket_Kind)(0),                // 42: livekit.DataPacket.Kind
 }
 var file_livekit_room_proto_depIdxs = []int32{
 	26, // 0: livekit.CreateRoomRequest.tags:type_name -> livekit.CreateRoomRequest.TagsEntry
 	1,  // 1: livekit.CreateRoomRequest.egress:type_name -> livekit.RoomEgress
 	29, // 2: livekit.CreateRoomRequest.agents:type_name -> livekit.RoomAgentDispatch
-	30, // 3: livekit.RoomEgress.room:type_name -> livekit.RoomCompositeEgressRequest
-	31, // 4: livekit.RoomEgress.participant:type_name -> livekit.AutoParticipantEgress
-	32, // 5: livekit.RoomEgress.tracks:type_name -> livekit.AutoTrackEgress
-	33, // 6: livekit.RoomEgress.room_egress:type_name -> livekit.StartEgressRequest
-	34, // 7: livekit.RoomEgress.participant_egress:type_name -> livekit.ParticipantEgressConfig
-	35, // 8: livekit.RoomEgress.track_egress:type_name -> livekit.TrackEgressConfig
-	29, // 9: livekit.RoomAgent.dispatches:type_name -> livekit.RoomAgentDispatch
-	36, // 10: livekit.ListRoomsResponse.rooms:type_name -> livekit.Room
-	37, // 11: livekit.ListParticipantsResponse.participants:type_name -> livekit.ParticipantInfo
-	38, // 12: livekit.MuteRoomTrackResponse.track:type_name -> livekit.TrackInfo
-	39, // 13: livekit.UpdateParticipantRequest.permission:type_name -> livekit.ParticipantPermission
-	27, // 14: livekit.UpdateParticipantRequest.attributes:type_name -> livekit.UpdateParticipantRequest.AttributesEntry
-	40, // 15: livekit.UpdateSubscriptionsRequest.participant_tracks:type_name -> livekit.ParticipantTracks
-	41, // 16: livekit.SendDataRequest.kind:type_name -> livekit.DataPacket.Kind
-	1,  // 17: livekit.RoomConfiguration.egress:type_name -> livekit.RoomEgress
-	29, // 18: livekit.RoomConfiguration.agents:type_name -> livekit.RoomAgentDispatch
-	28, // 19: livekit.RoomConfiguration.tags:type_name -> livekit.RoomConfiguration.TagsEntry
-	0,  // 20: livekit.RoomService.CreateRoom:input_type -> livekit.CreateRoomRequest
-	3,  // 21: livekit.RoomService.ListRooms:input_type -> livekit.ListRoomsRequest
-	5,  // 22: livekit.RoomService.DeleteRoom:input_type -> livekit.DeleteRoomRequest
-	7,  // 23: livekit.RoomService.ListParticipants:input_type -> livekit.ListParticipantsRequest
-	9,  // 24: livekit.RoomService.GetParticipant:input_type -> livekit.RoomParticipantIdentity
-	9,  // 25: livekit.RoomService.RemoveParticipant:input_type -> livekit.RoomParticipantIdentity
-	11, // 26: livekit.RoomService.MutePublishedTrack:input_type -> livekit.MuteRoomTrackRequest
-	13, // 27: livekit.RoomService.UpdateParticipant:input_type -> livekit.UpdateParticipantRequest
-	14, // 28: livekit.RoomService.UpdateSubscriptions:input_type -> livekit.UpdateSubscriptionsRequest
-	16, // 29: livekit.RoomService.SendData:input_type -> livekit.SendDataRequest
-	18, // 30: livekit.RoomService.UpdateRoomMetadata:input_type -> livekit.UpdateRoomMetadataRequest
-	20, // 31: livekit.RoomService.ForwardParticipant:input_type -> livekit.ForwardParticipantRequest
-	22, // 32: livekit.RoomService.MoveParticipant:input_type -> livekit.MoveParticipantRequest
-	24, // 33: livekit.RoomService.PerformRpc:input_type -> livekit.PerformRpcRequest
-	36, // 34: livekit.RoomService.CreateRoom:output_type -> livekit.Room
-	4,  // 35: livekit.RoomService.ListRooms:output_type -> livekit.ListRoomsResponse
-	6,  // 36: livekit.RoomService.DeleteRoom:output_type -> livekit.DeleteRoomResponse
-	8,  // 37: livekit.RoomService.ListParticipants:output_type -> livekit.ListParticipantsResponse
-	37, // 38: livekit.RoomService.GetParticipant:output_type -> livekit.ParticipantInfo
-	10, // 39: livekit.RoomService.RemoveParticipant:output_type -> livekit.RemoveParticipantResponse
-	12, // 40: livekit.RoomService.MutePublishedTrack:output_type -> livekit.MuteRoomTrackResponse
-	37, // 41: livekit.RoomService.UpdateParticipant:output_type -> livekit.ParticipantInfo
-	15, // 42: livekit.RoomService.UpdateSubscriptions:output_type -> livekit.UpdateSubscriptionsResponse
-	17, // 43: livekit.RoomService.SendData:output_type -> livekit.SendDataResponse
-	36, // 44: livekit.RoomService.UpdateRoomMetadata:output_type -> livekit.Room
-	21, // 45: livekit.RoomService.ForwardParticipant:output_type -> livekit.ForwardParticipantResponse
-	23, // 46: livekit.RoomService.MoveParticipant:output_type -> livekit.MoveParticipantResponse
-	25, // 47: livekit.RoomService.PerformRpc:output_type -> livekit.PerformRpcResponse
-	34, // [34:48] is the sub-list for method output_type
-	20, // [20:34] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	30, // 3: livekit.CreateRoomRequest.webhooks:type_name -> livekit.WebhookConfig
+	31, // 4: livekit.RoomEgress.room:type_name -> livekit.RoomCompositeEgressRequest
+	32, // 5: livekit.RoomEgress.participant:type_name -> livekit.AutoParticipantEgress
+	33, // 6: livekit.RoomEgress.tracks:type_name -> livekit.AutoTrackEgress
+	34, // 7: livekit.RoomEgress.room_egress:type_name -> livekit.StartEgressRequest
+	35, // 8: livekit.RoomEgress.participant_egress:type_name -> livekit.ParticipantEgressConfig
+	36, // 9: livekit.RoomEgress.track_egress:type_name -> livekit.TrackEgressConfig
+	29, // 10: livekit.RoomAgent.dispatches:type_name -> livekit.RoomAgentDispatch
+	37, // 11: livekit.ListRoomsResponse.rooms:type_name -> livekit.Room
+	38, // 12: livekit.ListParticipantsResponse.participants:type_name -> livekit.ParticipantInfo
+	39, // 13: livekit.MuteRoomTrackResponse.track:type_name -> livekit.TrackInfo
+	40, // 14: livekit.UpdateParticipantRequest.permission:type_name -> livekit.ParticipantPermission
+	27, // 15: livekit.UpdateParticipantRequest.attributes:type_name -> livekit.UpdateParticipantRequest.AttributesEntry
+	41, // 16: livekit.UpdateSubscriptionsRequest.participant_tracks:type_name -> livekit.ParticipantTracks
+	42, // 17: livekit.SendDataRequest.kind:type_name -> livekit.DataPacket.Kind
+	1,  // 18: livekit.RoomConfiguration.egress:type_name -> livekit.RoomEgress
+	29, // 19: livekit.RoomConfiguration.agents:type_name -> livekit.RoomAgentDispatch
+	28, // 20: livekit.RoomConfiguration.tags:type_name -> livekit.RoomConfiguration.TagsEntry
+	30, // 21: livekit.RoomConfiguration.webhooks:type_name -> livekit.WebhookConfig
+	0,  // 22: livekit.RoomService.CreateRoom:input_type -> livekit.CreateRoomRequest
+	3,  // 23: livekit.RoomService.ListRooms:input_type -> livekit.ListRoomsRequest
+	5,  // 24: livekit.RoomService.DeleteRoom:input_type -> livekit.DeleteRoomRequest
+	7,  // 25: livekit.RoomService.ListParticipants:input_type -> livekit.ListParticipantsRequest
+	9,  // 26: livekit.RoomService.GetParticipant:input_type -> livekit.RoomParticipantIdentity
+	9,  // 27: livekit.RoomService.RemoveParticipant:input_type -> livekit.RoomParticipantIdentity
+	11, // 28: livekit.RoomService.MutePublishedTrack:input_type -> livekit.MuteRoomTrackRequest
+	13, // 29: livekit.RoomService.UpdateParticipant:input_type -> livekit.UpdateParticipantRequest
+	14, // 30: livekit.RoomService.UpdateSubscriptions:input_type -> livekit.UpdateSubscriptionsRequest
+	16, // 31: livekit.RoomService.SendData:input_type -> livekit.SendDataRequest
+	18, // 32: livekit.RoomService.UpdateRoomMetadata:input_type -> livekit.UpdateRoomMetadataRequest
+	20, // 33: livekit.RoomService.ForwardParticipant:input_type -> livekit.ForwardParticipantRequest
+	22, // 34: livekit.RoomService.MoveParticipant:input_type -> livekit.MoveParticipantRequest
+	24, // 35: livekit.RoomService.PerformRpc:input_type -> livekit.PerformRpcRequest
+	37, // 36: livekit.RoomService.CreateRoom:output_type -> livekit.Room
+	4,  // 37: livekit.RoomService.ListRooms:output_type -> livekit.ListRoomsResponse
+	6,  // 38: livekit.RoomService.DeleteRoom:output_type -> livekit.DeleteRoomResponse
+	8,  // 39: livekit.RoomService.ListParticipants:output_type -> livekit.ListParticipantsResponse
+	38, // 40: livekit.RoomService.GetParticipant:output_type -> livekit.ParticipantInfo
+	10, // 41: livekit.RoomService.RemoveParticipant:output_type -> livekit.RemoveParticipantResponse
+	12, // 42: livekit.RoomService.MutePublishedTrack:output_type -> livekit.MuteRoomTrackResponse
+	38, // 43: livekit.RoomService.UpdateParticipant:output_type -> livekit.ParticipantInfo
+	15, // 44: livekit.RoomService.UpdateSubscriptions:output_type -> livekit.UpdateSubscriptionsResponse
+	17, // 45: livekit.RoomService.SendData:output_type -> livekit.SendDataResponse
+	37, // 46: livekit.RoomService.UpdateRoomMetadata:output_type -> livekit.Room
+	21, // 47: livekit.RoomService.ForwardParticipant:output_type -> livekit.ForwardParticipantResponse
+	23, // 48: livekit.RoomService.MoveParticipant:output_type -> livekit.MoveParticipantResponse
+	25, // 49: livekit.RoomService.PerformRpc:output_type -> livekit.PerformRpcResponse
+	36, // [36:50] is the sub-list for method output_type
+	22, // [22:36] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_livekit_room_proto_init() }

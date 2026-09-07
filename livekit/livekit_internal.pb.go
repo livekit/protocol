@@ -1366,8 +1366,11 @@ type RoomInternal struct {
 	Tags                    map[string]string        `protobuf:"bytes,8,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	ParticipantEgressConfig *ParticipantEgressConfig `protobuf:"bytes,9,opt,name=participant_egress_config,json=participantEgressConfig,proto3" json:"participant_egress_config,omitempty"`
 	TrackEgressConfig       *TrackEgressConfig       `protobuf:"bytes,10,opt,name=track_egress_config,json=trackEgressConfig,proto3" json:"track_egress_config,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// room-scoped webhooks, resolved from CreateRoomRequest/RoomConfiguration at
+	// room creation. Not exposed on the public Room proto: entries carry signing keys.
+	Webhooks      []*WebhookConfig `protobuf:"bytes,11,rep,name=webhooks,proto3" json:"webhooks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RoomInternal) Reset() {
@@ -1466,6 +1469,13 @@ func (x *RoomInternal) GetParticipantEgressConfig() *ParticipantEgressConfig {
 func (x *RoomInternal) GetTrackEgressConfig() *TrackEgressConfig {
 	if x != nil {
 		return x.TrackEgressConfig
+	}
+	return nil
+}
+
+func (x *RoomInternal) GetWebhooks() []*WebhookConfig {
+	if x != nil {
+		return x.Webhooks
 	}
 	return nil
 }
@@ -1672,7 +1682,7 @@ const file_livekit_internal_proto_rawDesc = "" +
 	"\x12candidate_protocol\x18\x1c \x01(\x0e2\x1a.livekit.CandidateProtocolR\x11candidateProtocol\x12.\n" +
 	"\x13last_pong_timestamp\x18\x1d \x01(\x03R\x11lastPongTimestampB\x1c\n" +
 	"\x1a_auto_subscribe_data_trackB\x19\n" +
-	"\x17_subscriber_allow_pause\"\xa0\x05\n" +
+	"\x17_subscriber_allow_pause\"\xd4\x05\n" +
 	"\fRoomInternal\x12;\n" +
 	"\ftrack_egress\x18\x01 \x01(\v2\x18.livekit.AutoTrackEgressR\vtrackEgress\x12M\n" +
 	"\x12participant_egress\x18\x02 \x01(\v2\x1e.livekit.AutoParticipantEgressR\x11participantEgress\x12:\n" +
@@ -1685,7 +1695,8 @@ const file_livekit_internal_proto_rawDesc = "" +
 	"\x04tags\x18\b \x03(\v2\x1f.livekit.RoomInternal.TagsEntryR\x04tags\x12\\\n" +
 	"\x19participant_egress_config\x18\t \x01(\v2 .livekit.ParticipantEgressConfigR\x17participantEgressConfig\x12J\n" +
 	"\x13track_egress_config\x18\n" +
-	" \x01(\v2\x1a.livekit.TrackEgressConfigR\x11trackEgressConfig\x1a7\n" +
+	" \x01(\v2\x1a.livekit.TrackEgressConfigR\x11trackEgressConfig\x122\n" +
+	"\bwebhooks\x18\v \x03(\v2\x16.livekit.WebhookConfigR\bwebhooks\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa9\x01\n" +
@@ -1753,6 +1764,7 @@ var file_livekit_internal_proto_goTypes = []any{
 	(*RoomAgentDispatch)(nil),       // 20: livekit.RoomAgentDispatch
 	(*ParticipantEgressConfig)(nil), // 21: livekit.ParticipantEgressConfig
 	(*TrackEgressConfig)(nil),       // 22: livekit.TrackEgressConfig
+	(*WebhookConfig)(nil),           // 23: livekit.WebhookConfig
 }
 var file_livekit_internal_proto_depIdxs = []int32{
 	4,  // 0: livekit.Node.stats:type_name -> livekit.NodeStats
@@ -1773,13 +1785,14 @@ var file_livekit_internal_proto_depIdxs = []int32{
 	9,  // 15: livekit.RoomInternal.tags:type_name -> livekit.RoomInternal.TagsEntry
 	21, // 16: livekit.RoomInternal.participant_egress_config:type_name -> livekit.ParticipantEgressConfig
 	22, // 17: livekit.RoomInternal.track_egress_config:type_name -> livekit.TrackEgressConfig
-	2,  // 18: livekit.ICEConfig.preference_subscriber:type_name -> livekit.ICECandidateType
-	2,  // 19: livekit.ICEConfig.preference_publisher:type_name -> livekit.ICECandidateType
-	20, // [20:20] is the sub-list for method output_type
-	20, // [20:20] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	23, // 18: livekit.RoomInternal.webhooks:type_name -> livekit.WebhookConfig
+	2,  // 19: livekit.ICEConfig.preference_subscriber:type_name -> livekit.ICECandidateType
+	2,  // 20: livekit.ICEConfig.preference_publisher:type_name -> livekit.ICECandidateType
+	21, // [21:21] is the sub-list for method output_type
+	21, // [21:21] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_livekit_internal_proto_init() }
