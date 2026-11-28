@@ -15,8 +15,11 @@
 package auth
 
 import (
+	"encoding/base64"
 	"reflect"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -653,4 +656,54 @@ func TestUpdateFromPermissionKeepsAgent(t *testing.T) {
 	require.True(t, v.Agent)
 	require.True(t, v.Hidden)
 	require.True(t, v.GetCanPublish())
+}
+
+func TestMatchesPermissionComparesCanReceiveSecure(t *testing.T) {
+	plain := &livekit.ParticipantPermission{CanSubscribe: true}
+	secure := &livekit.ParticipantPermission{CanSubscribe: true, CanReceiveSecure: []livekit.SecureClass{livekit.SecureClass_SECURE_CLASS_CALL_INPUT}}
+
+	v := &VideoGrant{}
+	v.UpdateFromPermission(plain)
+	require.False(t, v.MatchesPermission(secure))
+
+	v.UpdateFromPermission(secure)
+	require.False(t, v.MatchesPermission(plain))
+}
+
+func TestCanReceiveSecureClassMatchesGetter(t *testing.T) {
+	classes := []livekit.SecureClass{livekit.SecureClass_SECURE_CLASS_NONE, livekit.SecureClass_SECURE_CLASS_CALL_INPUT, 99, -1}
+	names := []string{"call_input", "CALL_INPUT", "call_ınput", "none", "99", "bogus"}
+	for mask := 0; mask < 1<<len(names); mask++ {
+		v := &VideoGrant{}
+		for i, n := range names {
+			if mask&(1<<i) != 0 {
+				v.CanReceiveSecure = append(v.CanReceiveSecure, n)
+			}
+		}
+		for _, c := range classes {
+			require.Equal(t, slices.Contains(v.GetCanReceiveSecure(), c), v.CanReceiveSecureClass(c), "%v %v", v.CanReceiveSecure, c)
+		}
+	}
+
+	nearMisses := &VideoGrant{CanReceiveSecure: []string{"bogus", "none", "99", "1", "", " call_input", "SECURE_CLASS_CALL_INPUT", "call_ınput", "call_input_extra", "call"}}
+	require.Empty(t, nearMisses.GetCanReceiveSecure())
+	require.False(t, nearMisses.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
+
+	v := &VideoGrant{CanReceiveSecure: []string{"bogus", "call_input"}}
+	require.True(t, v.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
+	require.Zero(t, testing.AllocsPerRun(100, func() { v.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT) }))
+}
+
+func TestCanReceiveSecureJWTClaim(t *testing.T) {
+	token, err := NewAccessToken("key", "secret").SetVideoGrant(&VideoGrant{RoomJoin: true, CanReceiveSecure: []string{"call_input"}}).ToJWT()
+	require.NoError(t, err)
+	claims, err := base64.RawURLEncoding.DecodeString(strings.Split(token, ".")[1])
+	require.NoError(t, err)
+	require.Contains(t, string(claims), `"canReceiveSecure":["call_input"]`)
+
+	v, err := ParseAPIToken(token)
+	require.NoError(t, err)
+	_, grants, err := v.Verify("secret")
+	require.NoError(t, err)
+	require.True(t, grants.Video.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
 }
