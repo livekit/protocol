@@ -1158,7 +1158,8 @@ type SIPCallObservability struct {
 	CarrierId    string                  `protobuf:"bytes,3,opt,name=carrier_id,json=carrierId,proto3" json:"carrier_id,omitempty"`
 	CountryCode  string                  `protobuf:"bytes,4,opt,name=country_code,json=countryCode,proto3" json:"country_code,omitempty"`
 	NumberType   livekit.PhoneNumberType `protobuf:"varint,5,opt,name=number_type,json=numberType,proto3,enum=livekit.PhoneNumberType" json:"number_type,omitempty"`
-	// LiveKit phone number the fields above describe, in E.164.
+	// In E.164. For outbound calls, this should be the true `From`
+	// number even when the From header shows another caller ID.
 	PhoneNumber   string `protobuf:"bytes,6,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
