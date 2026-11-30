@@ -68,6 +68,13 @@ message JobState {
   int64 agent_failed_attempts_ns = 14;
   // workers asked to take this attempt, the one that took it included
   uint32 workers_asked = 15;
+  // when a room node wrote the job's join report as connected, cancelled or
+  // failed, in Unix nanoseconds. Another room node does not write it again.
+  int64 join_reported_at = 16;
+  // when a room node wrote the job's join report as an abandoned join that
+  // counts, in Unix nanoseconds. Another room node does not write a second
+  // abandoned join, but still writes a connected one.
+  int64 join_abandoned_at = 17;
 }
 
 // from Worker to Server
