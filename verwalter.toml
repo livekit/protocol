@@ -1,5 +1,10 @@
 #:schema https://raw.githubusercontent.com/livekit/verwalter/main/schemas/v1.json
 
+# On the release PR: dry-run the npm publish of @livekit/protocol, so a
+# package that npm rejects does not reach main. The Go proxy has no dry run.
+[check]
+publish_dry_run = true
+
 [versioning]
 fixed = [["github.com/livekit/protocol", "@livekit/protocol"]]
 
