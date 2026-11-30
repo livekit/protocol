@@ -15,7 +15,6 @@
 package egress
 
 import (
-	"fmt"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
@@ -110,6 +109,18 @@ func AutoTrackRequest(internal *livekit.RoomInternal, roomName, trackID string, 
 		} else {
 			media.Video = &livekit.MediaSource_VideoTrackId{VideoTrackId: trackID}
 		}
+		for _, o := range c.Outputs {
+			switch cfg := o.Config.(type) {
+			case *livekit.Output_File:
+				cfg.File.Filepath = trackFilepath(cfg.File.Filepath, trackID)
+			case *livekit.Output_Segments:
+				cfg.Segments.FilenamePrefix = trackFilepath(cfg.Segments.FilenamePrefix, trackID)
+				cfg.Segments.PlaylistName = trackFilepath(cfg.Segments.PlaylistName, trackID)
+				cfg.Segments.LivePlaylistName = trackFilepath(cfg.Segments.LivePlaylistName, trackID)
+			case *livekit.Output_Images:
+				cfg.Images.FilenamePrefix = trackFilepath(cfg.Images.FilenamePrefix, trackID)
+			}
+		}
 		req := &livekit.StartEgressRequest{
 			RoomName: roomName,
 			Source:   &livekit.StartEgressRequest_Media{Media: media},
@@ -129,7 +140,7 @@ func AutoTrackRequest(internal *livekit.RoomInternal, roomName, trackID string, 
 	if v1 := internal.GetTrackEgress(); v1 != nil {
 		c := proto.Clone(v1).(*livekit.AutoTrackEgress)
 		output := &livekit.DirectFileOutput{
-			Filepath:        trackFilepath(c.Filepath),
+			Filepath:        trackFilepath(c.Filepath, "{track_id}"),
 			DisableManifest: c.DisableManifest,
 		}
 		switch o := c.Output.(type) {
@@ -153,17 +164,17 @@ func AutoTrackRequest(internal *livekit.RoomInternal, roomName, trackID string, 
 	return nil
 }
 
-func trackFilepath(filepath string) string {
-	if filepath == "" || strings.HasSuffix(filepath, "/") || strings.Contains(filepath, "{track_id}") {
+func trackFilepath(filepath, trackID string) string {
+	if strings.Contains(filepath, "{track_id}") {
+		return strings.ReplaceAll(filepath, "{track_id}", trackID)
+	}
+	if filepath == "" || strings.HasSuffix(filepath, "/") {
 		return filepath
 	}
-
-	idx := strings.Index(filepath, ".")
-	if idx == -1 {
-		return fmt.Sprintf("%s-{track_id}", filepath)
-	} else {
-		return fmt.Sprintf("%s-%s%s", filepath[:idx], "{track_id}", filepath[idx:])
+	if idx := strings.Index(filepath, "."); idx != -1 {
+		return filepath[:idx] + "-" + trackID + filepath[idx:]
 	}
+	return filepath + "-" + trackID
 }
 
 // ValidateRoomEgress rejects v1 and v2 config for the same kind, and v2 config that egress would reject
