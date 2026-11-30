@@ -715,6 +715,8 @@ message JoinRequest {
   ReconnectReason reconnect_reason = 8;
   string participant_sid = 9;
   SyncState sync_state = 10;
+  // `timestamp` of the last Pong the client processed before a resume, 0 if not known
+  int64 last_pong_timestamp = 11;
 }
 
 message WrappedJoinRequest {

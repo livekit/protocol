@@ -1140,6 +1140,8 @@ type StartSession struct {
 	ApiKey string `protobuf:"bytes,27,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
 	// client preferred ICE candidate protocol, UDP means no preference
 	CandidateProtocol CandidateProtocol `protobuf:"varint,28,opt,name=candidate_protocol,json=candidateProtocol,proto3,enum=livekit.CandidateProtocol" json:"candidate_protocol,omitempty"`
+	// `timestamp` of the last Pong the client processed before a resume, 0 if not known
+	LastPongTimestamp int64 `protobuf:"varint,29,opt,name=last_pong_timestamp,json=lastPongTimestamp,proto3" json:"last_pong_timestamp,omitempty"`
 	unknownFields     protoimpl.UnknownFields
 	sizeCache         protoimpl.SizeCache
 }
@@ -1342,6 +1344,13 @@ func (x *StartSession) GetCandidateProtocol() CandidateProtocol {
 		return x.CandidateProtocol
 	}
 	return CandidateProtocol_UDP
+}
+
+func (x *StartSession) GetLastPongTimestamp() int64 {
+	if x != nil {
+		return x.LastPongTimestamp
+	}
+	return 0
 }
 
 // room info that should not be returned to clients
@@ -1615,7 +1624,7 @@ const file_livekit_internal_proto_rawDesc = "" +
 	"memoryLoad\x12\x1f\n" +
 	"\vmemory_used\x18\x16 \x01(\x02R\n" +
 	"memoryUsed\x12!\n" +
-	"\fmemory_total\x18\x17 \x01(\x02R\vmemoryTotal\"\xae\t\n" +
+	"\fmemory_total\x18\x17 \x01(\x02R\vmemoryTotal\"\xde\t\n" +
 	"\fStartSession\x12\x1b\n" +
 	"\troom_name\x18\x01 \x01(\tR\broomName\x12\x1a\n" +
 	"\bidentity\x18\x02 \x01(\tR\bidentity\x124\n" +
@@ -1644,7 +1653,8 @@ const file_livekit_internal_proto_rawDesc = "" +
 	"\x1ause_single_peer_connection\x18\x18 \x01(\bR\x17useSinglePeerConnection\x12(\n" +
 	"\x10token_expires_at\x18\x1a \x01(\x03R\x0etokenExpiresAt\x12\x17\n" +
 	"\aapi_key\x18\x1b \x01(\tR\x06apiKey\x12I\n" +
-	"\x12candidate_protocol\x18\x1c \x01(\x0e2\x1a.livekit.CandidateProtocolR\x11candidateProtocolB\x1c\n" +
+	"\x12candidate_protocol\x18\x1c \x01(\x0e2\x1a.livekit.CandidateProtocolR\x11candidateProtocol\x12.\n" +
+	"\x13last_pong_timestamp\x18\x1d \x01(\x03R\x11lastPongTimestampB\x1c\n" +
 	"\x1a_auto_subscribe_data_trackB\x19\n" +
 	"\x17_subscriber_allow_pause\"\xf6\x03\n" +
 	"\fRoomInternal\x12;\n" +

@@ -207,8 +207,10 @@ message StartSession {
   string api_key = 27;
   // client preferred ICE candidate protocol, UDP means no preference
   CandidateProtocol candidate_protocol = 28;
+  // `timestamp` of the last Pong the client processed before a resume, 0 if not known
+  int64 last_pong_timestamp = 29;
 
-  // NEXT ID: 29
+  // NEXT ID: 30
 }
 
 // room info that should not be returned to clients
