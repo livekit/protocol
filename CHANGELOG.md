@@ -1,5 +1,17 @@
 # github.com/livekit/protocol
 
+## 1.56.0-rc.1
+
+### Minor Changes
+
+- Export the Weaver-generated OTEL telemetry semantic conventions. `@livekit/protocol/semconv` now exposes the TypeScript constants as a dependency-free subpath, and a new Go package `github.com/livekit/protocol/otel/gen/go` exposes the Go constants (attribute keys, enum values, events, spans, checkpoints, metrics) plus `RenamedKeys` and `RenamedValues`, the legacy-key and legacy-value alias maps derived from the registry's `renamed_from` annotations for normalizing older captures. - [#2019](https://github.com/livekit/protocol/pull/2019) ([@ocupe](https://github.com/ocupe))
+- `AgentThreadGrant.CanUpdate` now takes a thread id. A write grant that names the thread may update it, as it may write to it. Before, only a project-wide grant (`all`) could. - [#2023](https://github.com/livekit/protocol/pull/2023) ([@davidzhao](https://github.com/davidzhao))
+
+### Patch Changes
+
+- Add `join_reported_at` and `join_abandoned_at` to `JobState`, so the room nodes of a job write its join report once. - [#2024](https://github.com/livekit/protocol/pull/2024) ([@boks1971](https://github.com/boks1971))
+- Add `last_pong_timestamp` to `JoinRequest` and `StartSession`, so a resuming client can tell the server the last signal it saw. - [#2025](https://github.com/livekit/protocol/pull/2025) ([@boks1971](https://github.com/boks1971))
+
 ## 1.55.0
 
 ### Minor Changes
