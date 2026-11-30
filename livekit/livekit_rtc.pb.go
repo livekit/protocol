@@ -5312,8 +5312,10 @@ type JoinRequest struct {
 	ReconnectReason       ReconnectReason     `protobuf:"varint,8,opt,name=reconnect_reason,json=reconnectReason,proto3,enum=livekit.ReconnectReason" json:"reconnect_reason,omitempty"`
 	ParticipantSid        string              `protobuf:"bytes,9,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
 	SyncState             *SyncState          `protobuf:"bytes,10,opt,name=sync_state,json=syncState,proto3" json:"sync_state,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// `timestamp` of the last Pong the client processed before a resume, 0 if not known
+	LastPongTimestamp int64 `protobuf:"varint,11,opt,name=last_pong_timestamp,json=lastPongTimestamp,proto3" json:"last_pong_timestamp,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *JoinRequest) Reset() {
@@ -5414,6 +5416,13 @@ func (x *JoinRequest) GetSyncState() *SyncState {
 		return x.SyncState
 	}
 	return nil
+}
+
+func (x *JoinRequest) GetLastPongTimestamp() int64 {
+	if x != nil {
+		return x.LastPongTimestamp
+	}
+	return 0
 }
 
 type WrappedJoinRequest struct {
@@ -6033,7 +6042,7 @@ const file_livekit_rtc_proto_rawDesc = "" +
 	"\x19auto_subscribe_data_track\x18\x05 \x01(\bH\x01R\x16autoSubscribeDataTrack\x88\x01\x01\x12I\n" +
 	"\x12candidate_protocol\x18\x06 \x01(\x0e2\x1a.livekit.CandidateProtocolR\x11candidateProtocolB\x19\n" +
 	"\x17_subscriber_allow_pauseB\x1c\n" +
-	"\x1a_auto_subscribe_data_track\"\xf9\x05\n" +
+	"\x1a_auto_subscribe_data_track\"\xa9\x06\n" +
 	"\vJoinRequest\x124\n" +
 	"\vclient_info\x18\x01 \x01(\v2\x13.livekit.ClientInfoR\n" +
 	"clientInfo\x12L\n" +
@@ -6047,7 +6056,8 @@ const file_livekit_rtc_proto_rawDesc = "" +
 	"\x0fparticipant_sid\x18\t \x01(\tR\x0eparticipantSid\x121\n" +
 	"\n" +
 	"sync_state\x18\n" +
-	" \x01(\v2\x12.livekit.SyncStateR\tsyncState\x1aH\n" +
+	" \x01(\v2\x12.livekit.SyncStateR\tsyncState\x12.\n" +
+	"\x13last_pong_timestamp\x18\v \x01(\x03R\x11lastPongTimestamp\x1aH\n" +
 	"\x1aParticipantAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xa5\x01\n" +
