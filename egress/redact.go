@@ -36,11 +36,17 @@ func RedactUpload(req UploadRequest) {
 		s3.Secret = utils.Redact(s3.Secret, "{secret}")
 		s3.AssumeRoleExternalId = utils.Redact(s3.AssumeRoleExternalId, "{external_id}")
 		s3.SessionToken = utils.Redact(s3.SessionToken, "{session_token}")
+		if s3.Proxy != nil {
+			s3.Proxy.Password = utils.Redact(s3.Proxy.Password, "{proxy_password}")
+		}
 		return
 	}
 
 	if gcp := req.GetGcp(); gcp != nil {
 		gcp.Credentials = utils.Redact(gcp.Credentials, "{credentials}")
+		if gcp.Proxy != nil {
+			gcp.Proxy.Password = utils.Redact(gcp.Proxy.Password, "{proxy_password}")
+		}
 		return
 	}
 
