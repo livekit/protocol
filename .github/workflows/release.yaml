@@ -6,8 +6,7 @@ name: Release
 
 on:
   # No `branches` filter: an rc PR from pre-release.yaml targets the branch
-  # the workflow was run on. The condition on the first job decides which
-  # PRs release.
+  # the workflow was run on. The `gate` job decides which PRs release.
   pull_request:
     types: [closed]
   # A failed job is re-run with "Re-run failed jobs" on the run itself:
@@ -27,11 +26,29 @@ permissions:
   id-token: write # npm trusted publishing
 
 jobs:
+  # Only a run by hand, or a merged release PR or rc PR that the tool
+  # opened: the branch name alone would let any pushed `release/*` branch
+  # trigger a publish. The PR must be opened by verwalter-release[bot],
+  # the default of `[release].author`.
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.verwalter.outputs.release }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || inputs.ref || github.sha }}
+      - id: verwalter
+        uses: livekit/verwalter@fdd5d50cee3ed37bc946d01925ef391c03d48619 # v0.32.0
+        with:
+          command: gate
+
   # Before the tag: a commit that does not build is never tagged.
   build:
-    # Only a release PR the tool opened: the branch prefix alone would let
-    # any pushed `release/*` branch trigger a publish.
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'release/') && github.event.pull_request.user.login == 'verwalter-release[bot]' && contains(github.event.pull_request.body, '<!-- verwalter release -->'))
+    needs: gate
+    if: needs.gate.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
