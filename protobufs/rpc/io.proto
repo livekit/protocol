@@ -274,7 +274,8 @@ message SIPCallObservability {
   string carrier_id = 3;
   string country_code = 4;
   livekit.PhoneNumberType number_type = 5;
-  // LiveKit phone number the fields above describe, in E.164.
+  // In E.164. For outbound calls, this should be the true `From` 
+  // number even when the From header shows another caller ID.
   string phone_number = 6;
 }
 
