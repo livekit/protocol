@@ -97,45 +97,39 @@ func ExtractDTLSRole(desc *sdp.SessionDescription) webrtc.DTLSRole {
 	return webrtc.DTLSRoleClient
 }
 
+// ExtractICECredential returns the ICE credentials that pion applies: the session-level ones, else the ones of the
+// BUNDLE-tagged section, else of the first section. Other sections can carry other credentials, for example a
+// rejected section in an ICE restart offer.
 func ExtractICECredential(desc *sdp.SessionDescription) (string, string, error) {
-	pwds := []string{}
-	ufrags := []string{}
+	ufrag, _ := desc.Attribute("ice-ufrag")
+	pwd, _ := desc.Attribute("ice-pwd")
 
-	if ufrag, haveUfrag := desc.Attribute("ice-ufrag"); haveUfrag {
-		ufrags = append(ufrags, ufrag)
-	}
-	if pwd, havePwd := desc.Attribute("ice-pwd"); havePwd {
-		pwds = append(pwds, pwd)
-	}
-
-	for _, m := range desc.MediaDescriptions {
-		if ufrag, haveUfrag := m.Attribute("ice-ufrag"); haveUfrag {
-			ufrags = append(ufrags, ufrag)
-		}
-		if pwd, havePwd := m.Attribute("ice-pwd"); havePwd {
-			pwds = append(pwds, pwd)
+	if ufrag == "" {
+		if media := iceCredentialMedia(desc); media != nil {
+			if mediaUfrag, _ := media.Attribute("ice-ufrag"); mediaUfrag != "" {
+				ufrag = mediaUfrag
+				pwd, _ = media.Attribute("ice-pwd")
+			}
 		}
 	}
 
-	if len(ufrags) == 0 {
+	if ufrag == "" {
 		return "", "", webrtc.ErrSessionDescriptionMissingIceUfrag
-	} else if len(pwds) == 0 {
+	} else if pwd == "" {
 		return "", "", webrtc.ErrSessionDescriptionMissingIcePwd
 	}
 
-	for _, m := range ufrags {
-		if m != ufrags[0] {
-			return "", "", webrtc.ErrSessionDescriptionConflictingIceUfrag
+	return ufrag, pwd, nil
+}
+
+func iceCredentialMedia(desc *sdp.SessionDescription) *sdp.MediaDescription {
+	bundleMid, bundled := GetBundleMid(desc)
+	for _, media := range desc.MediaDescriptions {
+		if !bundled || GetMidValue(media) == bundleMid {
+			return media
 		}
 	}
-
-	for _, m := range pwds {
-		if m != pwds[0] {
-			return "", "", webrtc.ErrSessionDescriptionConflictingIcePwd
-		}
-	}
-
-	return ufrags[0], pwds[0], nil
+	return nil
 }
 
 func ExtractStreamID(media *sdp.MediaDescription) (string, bool) {
