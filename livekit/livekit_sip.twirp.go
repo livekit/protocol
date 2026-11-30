@@ -61,7 +61,7 @@ type SIP interface {
 
 	// LiveKit Cloud only. Requires SIP `call` permission. While a call has a secure input, the
 	// caller's voice is silenced and their keypad digits reach only participants that can receive
-	// SECURE_CLASS_CALL_INPUT.
+	// SC_CALL_INPUT.
 	StartSIPSecureInput(context.Context, *StartSIPSecureInputRequest) (*SecureInputInfo, error)
 
 	// LiveKit Cloud only. Requires SIP `call` permission.

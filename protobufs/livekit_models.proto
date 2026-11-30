@@ -99,10 +99,10 @@ enum BackupCodecPolicy {
   REGRESSION = 2;
 }
 
-// LiveKit Cloud delivers data of a class only to participants whose can_receive_secure lists it.
-enum SecureClass {
-  SECURE_CLASS_NONE = 0;
-  SECURE_CLASS_CALL_INPUT = 1;
+// LiveKit Cloud delivers data of a class only to participants whose can_receive_sensitive_data lists it.
+enum SensitivityClass {
+  SC_NONE = 0;
+  SC_CALL_INPUT = 1;
 }
 
 message PlayoutDelay {
@@ -134,7 +134,7 @@ message ParticipantPermission {
   bool can_subscribe_metrics = 12;
   // if a participant can manage an agent session via RemoteSession (control and access state)
   bool can_manage_agent_session = 13;
-  repeated SecureClass can_receive_secure = 14;
+  repeated SensitivityClass can_receive_sensitive_data = 14;
 
   // NEXT_ID: 15
 }
@@ -478,7 +478,7 @@ message DataPacket {
   // sid of the user that sent the message
   string participant_sid = 17;
   // Set by LiveKit services only. LiveKit Cloud drops packets from other participants that set it.
-  repeated bytes metadata = 19;
+  map<string, bytes> metadata = 19;
 
   // NEXT_ID: 20
 }

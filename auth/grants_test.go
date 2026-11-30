@@ -658,52 +658,52 @@ func TestUpdateFromPermissionKeepsAgent(t *testing.T) {
 	require.True(t, v.GetCanPublish())
 }
 
-func TestMatchesPermissionComparesCanReceiveSecure(t *testing.T) {
+func TestMatchesPermissionComparesCanReceiveSensitiveData(t *testing.T) {
 	plain := &livekit.ParticipantPermission{CanSubscribe: true}
-	secure := &livekit.ParticipantPermission{CanSubscribe: true, CanReceiveSecure: []livekit.SecureClass{livekit.SecureClass_SECURE_CLASS_CALL_INPUT}}
+	sensitive := &livekit.ParticipantPermission{CanSubscribe: true, CanReceiveSensitiveData: []livekit.SensitivityClass{livekit.SensitivityClass_SC_CALL_INPUT}}
 
 	v := &VideoGrant{}
 	v.UpdateFromPermission(plain)
-	require.False(t, v.MatchesPermission(secure))
+	require.False(t, v.MatchesPermission(sensitive))
 
-	v.UpdateFromPermission(secure)
+	v.UpdateFromPermission(sensitive)
 	require.False(t, v.MatchesPermission(plain))
 }
 
-func TestCanReceiveSecureClassMatchesGetter(t *testing.T) {
-	classes := []livekit.SecureClass{livekit.SecureClass_SECURE_CLASS_NONE, livekit.SecureClass_SECURE_CLASS_CALL_INPUT, 99, -1}
+func TestCanReceiveSensitivityClassMatchesGetter(t *testing.T) {
+	classes := []livekit.SensitivityClass{livekit.SensitivityClass_SC_NONE, livekit.SensitivityClass_SC_CALL_INPUT, 99, -1}
 	names := []string{"call_input", "CALL_INPUT", "call_ınput", "none", "99", "bogus"}
 	for mask := 0; mask < 1<<len(names); mask++ {
 		v := &VideoGrant{}
 		for i, n := range names {
 			if mask&(1<<i) != 0 {
-				v.CanReceiveSecure = append(v.CanReceiveSecure, n)
+				v.CanReceiveSensitiveData = append(v.CanReceiveSensitiveData, n)
 			}
 		}
 		for _, c := range classes {
-			require.Equal(t, slices.Contains(v.GetCanReceiveSecure(), c), v.CanReceiveSecureClass(c), "%v %v", v.CanReceiveSecure, c)
+			require.Equal(t, slices.Contains(v.GetCanReceiveSensitiveData(), c), v.CanReceiveSensitivityClass(c), "%v %v", v.CanReceiveSensitiveData, c)
 		}
 	}
 
-	nearMisses := &VideoGrant{CanReceiveSecure: []string{"bogus", "none", "99", "1", "", " call_input", "SECURE_CLASS_CALL_INPUT", "call_ınput", "call_input_extra", "call"}}
-	require.Empty(t, nearMisses.GetCanReceiveSecure())
-	require.False(t, nearMisses.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
+	nearMisses := &VideoGrant{CanReceiveSensitiveData: []string{"bogus", "none", "99", "1", "", " call_input", "SC_CALL_INPUT", "call_ınput", "call_input_extra", "call"}}
+	require.Empty(t, nearMisses.GetCanReceiveSensitiveData())
+	require.False(t, nearMisses.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
 
-	v := &VideoGrant{CanReceiveSecure: []string{"bogus", "call_input"}}
-	require.True(t, v.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
-	require.Zero(t, testing.AllocsPerRun(100, func() { v.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT) }))
+	v := &VideoGrant{CanReceiveSensitiveData: []string{"bogus", "call_input"}}
+	require.True(t, v.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
+	require.Zero(t, testing.AllocsPerRun(100, func() { v.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT) }))
 }
 
-func TestCanReceiveSecureJWTClaim(t *testing.T) {
-	token, err := NewAccessToken("key", "secret").SetVideoGrant(&VideoGrant{RoomJoin: true, CanReceiveSecure: []string{"call_input"}}).ToJWT()
+func TestCanReceiveSensitiveDataJWTClaim(t *testing.T) {
+	token, err := NewAccessToken("key", "secret").SetVideoGrant(&VideoGrant{RoomJoin: true, CanReceiveSensitiveData: []string{"call_input"}}).ToJWT()
 	require.NoError(t, err)
 	claims, err := base64.RawURLEncoding.DecodeString(strings.Split(token, ".")[1])
 	require.NoError(t, err)
-	require.Contains(t, string(claims), `"canReceiveSecure":["call_input"]`)
+	require.Contains(t, string(claims), `"canReceiveSensitiveData":["call_input"]`)
 
 	v, err := ParseAPIToken(token)
 	require.NoError(t, err)
 	_, grants, err := v.Verify("secret")
 	require.NoError(t, err)
-	require.True(t, grants.Video.CanReceiveSecureClass(livekit.SecureClass_SECURE_CLASS_CALL_INPUT))
+	require.True(t, grants.Video.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
 }

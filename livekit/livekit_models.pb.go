@@ -244,50 +244,50 @@ func (BackupCodecPolicy) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{3}
 }
 
-// LiveKit Cloud delivers data of a class only to participants whose can_receive_secure lists it.
-type SecureClass int32
+// LiveKit Cloud delivers data of a class only to participants whose can_receive_sensitive_data lists it.
+type SensitivityClass int32
 
 const (
-	SecureClass_SECURE_CLASS_NONE       SecureClass = 0
-	SecureClass_SECURE_CLASS_CALL_INPUT SecureClass = 1
+	SensitivityClass_SC_NONE       SensitivityClass = 0
+	SensitivityClass_SC_CALL_INPUT SensitivityClass = 1
 )
 
-// Enum value maps for SecureClass.
+// Enum value maps for SensitivityClass.
 var (
-	SecureClass_name = map[int32]string{
-		0: "SECURE_CLASS_NONE",
-		1: "SECURE_CLASS_CALL_INPUT",
+	SensitivityClass_name = map[int32]string{
+		0: "SC_NONE",
+		1: "SC_CALL_INPUT",
 	}
-	SecureClass_value = map[string]int32{
-		"SECURE_CLASS_NONE":       0,
-		"SECURE_CLASS_CALL_INPUT": 1,
+	SensitivityClass_value = map[string]int32{
+		"SC_NONE":       0,
+		"SC_CALL_INPUT": 1,
 	}
 )
 
-func (x SecureClass) Enum() *SecureClass {
-	p := new(SecureClass)
+func (x SensitivityClass) Enum() *SensitivityClass {
+	p := new(SensitivityClass)
 	*p = x
 	return p
 }
 
-func (x SecureClass) String() string {
+func (x SensitivityClass) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (SecureClass) Descriptor() protoreflect.EnumDescriptor {
+func (SensitivityClass) Descriptor() protoreflect.EnumDescriptor {
 	return file_livekit_models_proto_enumTypes[4].Descriptor()
 }
 
-func (SecureClass) Type() protoreflect.EnumType {
+func (SensitivityClass) Type() protoreflect.EnumType {
 	return &file_livekit_models_proto_enumTypes[4]
 }
 
-func (x SecureClass) Number() protoreflect.EnumNumber {
+func (x SensitivityClass) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use SecureClass.Descriptor instead.
-func (SecureClass) EnumDescriptor() ([]byte, []int) {
+// Deprecated: Use SensitivityClass.Descriptor instead.
+func (SensitivityClass) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{4}
 }
 
@@ -2272,10 +2272,10 @@ type ParticipantPermission struct {
 	// if a participant can subscribe to metrics
 	CanSubscribeMetrics bool `protobuf:"varint,12,opt,name=can_subscribe_metrics,json=canSubscribeMetrics,proto3" json:"can_subscribe_metrics,omitempty"`
 	// if a participant can manage an agent session via RemoteSession (control and access state)
-	CanManageAgentSession bool          `protobuf:"varint,13,opt,name=can_manage_agent_session,json=canManageAgentSession,proto3" json:"can_manage_agent_session,omitempty"`
-	CanReceiveSecure      []SecureClass `protobuf:"varint,14,rep,packed,name=can_receive_secure,json=canReceiveSecure,proto3,enum=livekit.SecureClass" json:"can_receive_secure,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	CanManageAgentSession   bool               `protobuf:"varint,13,opt,name=can_manage_agent_session,json=canManageAgentSession,proto3" json:"can_manage_agent_session,omitempty"`
+	CanReceiveSensitiveData []SensitivityClass `protobuf:"varint,14,rep,packed,name=can_receive_sensitive_data,json=canReceiveSensitiveData,proto3,enum=livekit.SensitivityClass" json:"can_receive_sensitive_data,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *ParticipantPermission) Reset() {
@@ -2380,9 +2380,9 @@ func (x *ParticipantPermission) GetCanManageAgentSession() bool {
 	return false
 }
 
-func (x *ParticipantPermission) GetCanReceiveSecure() []SecureClass {
+func (x *ParticipantPermission) GetCanReceiveSensitiveData() []SensitivityClass {
 	if x != nil {
-		return x.CanReceiveSecure
+		return x.CanReceiveSensitiveData
 	}
 	return nil
 }
@@ -3615,7 +3615,7 @@ type DataPacket struct {
 	// sid of the user that sent the message
 	ParticipantSid string `protobuf:"bytes,17,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
 	// Set by LiveKit services only. LiveKit Cloud drops packets from other participants that set it.
-	Metadata      [][]byte `protobuf:"bytes,19,rep,name=metadata,proto3" json:"metadata,omitempty"`
+	Metadata      map[string][]byte `protobuf:"bytes,19,rep,name=metadata,proto3" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3811,7 +3811,7 @@ func (x *DataPacket) GetParticipantSid() string {
 	return ""
 }
 
-func (x *DataPacket) GetMetadata() [][]byte {
+func (x *DataPacket) GetMetadata() map[string][]byte {
 	if x != nil {
 		return x.Metadata
 	}
@@ -6851,7 +6851,7 @@ type DataStream_TextHeader struct {
 
 func (x *DataStream_TextHeader) Reset() {
 	*x = DataStream_TextHeader{}
-	mi := &file_livekit_models_proto_msgTypes[58]
+	mi := &file_livekit_models_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6863,7 +6863,7 @@ func (x *DataStream_TextHeader) String() string {
 func (*DataStream_TextHeader) ProtoMessage() {}
 
 func (x *DataStream_TextHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[58]
+	mi := &file_livekit_models_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6924,7 +6924,7 @@ type DataStream_ByteHeader struct {
 
 func (x *DataStream_ByteHeader) Reset() {
 	*x = DataStream_ByteHeader{}
-	mi := &file_livekit_models_proto_msgTypes[59]
+	mi := &file_livekit_models_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6936,7 +6936,7 @@ func (x *DataStream_ByteHeader) String() string {
 func (*DataStream_ByteHeader) ProtoMessage() {}
 
 func (x *DataStream_ByteHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[59]
+	mi := &file_livekit_models_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6986,7 +6986,7 @@ type DataStream_Header struct {
 
 func (x *DataStream_Header) Reset() {
 	*x = DataStream_Header{}
-	mi := &file_livekit_models_proto_msgTypes[60]
+	mi := &file_livekit_models_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6998,7 +6998,7 @@ func (x *DataStream_Header) String() string {
 func (*DataStream_Header) ProtoMessage() {}
 
 func (x *DataStream_Header) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[60]
+	mi := &file_livekit_models_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7133,7 +7133,7 @@ type DataStream_Chunk struct {
 
 func (x *DataStream_Chunk) Reset() {
 	*x = DataStream_Chunk{}
-	mi := &file_livekit_models_proto_msgTypes[61]
+	mi := &file_livekit_models_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7145,7 +7145,7 @@ func (x *DataStream_Chunk) String() string {
 func (*DataStream_Chunk) ProtoMessage() {}
 
 func (x *DataStream_Chunk) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[61]
+	mi := &file_livekit_models_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7208,7 +7208,7 @@ type DataStream_Trailer struct {
 
 func (x *DataStream_Trailer) Reset() {
 	*x = DataStream_Trailer{}
-	mi := &file_livekit_models_proto_msgTypes[62]
+	mi := &file_livekit_models_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7220,7 +7220,7 @@ func (x *DataStream_Trailer) String() string {
 func (*DataStream_Trailer) ProtoMessage() {}
 
 func (x *DataStream_Trailer) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_models_proto_msgTypes[62]
+	mi := &file_livekit_models_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7297,7 +7297,7 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\fPlayoutDelay\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x10\n" +
 	"\x03min\x18\x02 \x01(\rR\x03min\x12\x10\n" +
-	"\x03max\x18\x03 \x01(\rR\x03max\"\x80\x04\n" +
+	"\x03max\x18\x03 \x01(\rR\x03max\"\x94\x04\n" +
 	"\x15ParticipantPermission\x12#\n" +
 	"\rcan_subscribe\x18\x01 \x01(\bR\fcanSubscribe\x12\x1f\n" +
 	"\vcan_publish\x18\x02 \x01(\bR\n" +
@@ -7310,8 +7310,8 @@ const file_livekit_models_proto_rawDesc = "" +
 	" \x01(\bR\x11canUpdateMetadata\x12\x18\n" +
 	"\x05agent\x18\v \x01(\bB\x02\x18\x01R\x05agent\x122\n" +
 	"\x15can_subscribe_metrics\x18\f \x01(\bR\x13canSubscribeMetrics\x127\n" +
-	"\x18can_manage_agent_session\x18\r \x01(\bR\x15canManageAgentSession\x12B\n" +
-	"\x12can_receive_secure\x18\x0e \x03(\x0e2\x14.livekit.SecureClassR\x10canReceiveSecure\"\x83\n" +
+	"\x18can_manage_agent_session\x18\r \x01(\bR\x15canManageAgentSession\x12V\n" +
+	"\x1acan_receive_sensitive_data\x18\x0e \x03(\x0e2\x19.livekit.SensitivityClassR\x17canReceiveSensitiveData\"\x83\n" +
 	"\n" +
 	"\x0fParticipantInfo\x12\x10\n" +
 	"\x03sid\x18\x01 \x01(\tR\x03sid\x12\x1a\n" +
@@ -7482,7 +7482,7 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\vMODE_UNUSED\x10\x00\x12 \n" +
 	"\x1cONE_SPATIAL_LAYER_PER_STREAM\x10\x01\x12&\n" +
 	"\"MULTIPLE_SPATIAL_LAYERS_PER_STREAM\x10\x02\x123\n" +
-	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\xa8\b\n" +
+	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\x88\t\n" +
 	"\n" +
 	"DataPacket\x120\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x18.livekit.DataPacket.KindB\x02\x18\x01R\x04kind\x121\n" +
@@ -7504,8 +7504,11 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\x0estream_trailer\x18\x0f \x01(\v2\x1b.livekit.DataStream.TrailerH\x00R\rstreamTrailer\x12E\n" +
 	"\x10encrypted_packet\x18\x12 \x01(\v2\x18.livekit.EncryptedPacketH\x00R\x0fencryptedPacket\x12\x1a\n" +
 	"\bsequence\x18\x10 \x01(\rR\bsequence\x12'\n" +
-	"\x0fparticipant_sid\x18\x11 \x01(\tR\x0eparticipantSid\x12\x1a\n" +
-	"\bmetadata\x18\x13 \x03(\fR\bmetadata\"\x1f\n" +
+	"\x0fparticipant_sid\x18\x11 \x01(\tR\x0eparticipantSid\x12=\n" +
+	"\bmetadata\x18\x13 \x03(\v2!.livekit.DataPacket.MetadataEntryR\bmetadata\x1a;\n" +
+	"\rMetadataEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\fR\x05value:\x028\x01\"\x1f\n" +
 	"\x04Kind\x12\f\n" +
 	"\bRELIABLE\x10\x00\x12\t\n" +
 	"\x05LOSSY\x10\x01B\a\n" +
@@ -7896,10 +7899,10 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\x11PREFER_REGRESSION\x10\x00\x12\r\n" +
 	"\tSIMULCAST\x10\x01\x12\x0e\n" +
 	"\n" +
-	"REGRESSION\x10\x02*A\n" +
-	"\vSecureClass\x12\x15\n" +
-	"\x11SECURE_CLASS_NONE\x10\x00\x12\x1b\n" +
-	"\x17SECURE_CLASS_CALL_INPUT\x10\x01*+\n" +
+	"REGRESSION\x10\x02*2\n" +
+	"\x10SensitivityClass\x12\v\n" +
+	"\aSC_NONE\x10\x00\x12\x11\n" +
+	"\rSC_CALL_INPUT\x10\x01*+\n" +
 	"\tTrackType\x12\t\n" +
 	"\x05AUDIO\x10\x00\x12\t\n" +
 	"\x05VIDEO\x10\x01\x12\b\n" +
@@ -8004,13 +8007,13 @@ func file_livekit_models_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_models_proto_enumTypes = make([]protoimpl.EnumInfo, 31)
-var file_livekit_models_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
+var file_livekit_models_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
 var file_livekit_models_proto_goTypes = []any{
 	(AudioCodec)(0),                                      // 0: livekit.AudioCodec
 	(VideoCodec)(0),                                      // 1: livekit.VideoCodec
 	(ImageCodec)(0),                                      // 2: livekit.ImageCodec
 	(BackupCodecPolicy)(0),                               // 3: livekit.BackupCodecPolicy
-	(SecureClass)(0),                                     // 4: livekit.SecureClass
+	(SensitivityClass)(0),                                // 4: livekit.SensitivityClass
 	(TrackType)(0),                                       // 5: livekit.TrackType
 	(TrackSource)(0),                                     // 6: livekit.TrackSource
 	(DataTrackExtensionID)(0),                            // 7: livekit.DataTrackExtensionID
@@ -8094,22 +8097,23 @@ var file_livekit_models_proto_goTypes = []any{
 	(*ListSecureInputsResponse)(nil),                     // 85: livekit.ListSecureInputsResponse
 	(*SecureInputError)(nil),                             // 86: livekit.SecureInputError
 	nil,                                                  // 87: livekit.ParticipantInfo.AttributesEntry
-	nil,                                                  // 88: livekit.RTPStats.GapHistogramEntry
-	(*DataStream_TextHeader)(nil),                        // 89: livekit.DataStream.TextHeader
-	(*DataStream_ByteHeader)(nil),                        // 90: livekit.DataStream.ByteHeader
-	(*DataStream_Header)(nil),                            // 91: livekit.DataStream.Header
-	(*DataStream_Chunk)(nil),                             // 92: livekit.DataStream.Chunk
-	(*DataStream_Trailer)(nil),                           // 93: livekit.DataStream.Trailer
-	nil,                                                  // 94: livekit.DataStream.Header.AttributesEntry
-	nil,                                                  // 95: livekit.DataStream.Trailer.AttributesEntry
-	(*MetricsBatch)(nil),                                 // 96: livekit.MetricsBatch
-	(*timestamppb.Timestamp)(nil),                        // 97: google.protobuf.Timestamp
+	nil,                                                  // 88: livekit.DataPacket.MetadataEntry
+	nil,                                                  // 89: livekit.RTPStats.GapHistogramEntry
+	(*DataStream_TextHeader)(nil),                        // 90: livekit.DataStream.TextHeader
+	(*DataStream_ByteHeader)(nil),                        // 91: livekit.DataStream.ByteHeader
+	(*DataStream_Header)(nil),                            // 92: livekit.DataStream.Header
+	(*DataStream_Chunk)(nil),                             // 93: livekit.DataStream.Chunk
+	(*DataStream_Trailer)(nil),                           // 94: livekit.DataStream.Trailer
+	nil,                                                  // 95: livekit.DataStream.Header.AttributesEntry
+	nil,                                                  // 96: livekit.DataStream.Trailer.AttributesEntry
+	(*MetricsBatch)(nil),                                 // 97: livekit.MetricsBatch
+	(*timestamppb.Timestamp)(nil),                        // 98: google.protobuf.Timestamp
 }
 var file_livekit_models_proto_depIdxs = []int32{
 	35, // 0: livekit.Room.enabled_codecs:type_name -> livekit.Codec
 	78, // 1: livekit.Room.version:type_name -> livekit.TimedVersion
 	6,  // 2: livekit.ParticipantPermission.can_publish_sources:type_name -> livekit.TrackSource
-	4,  // 3: livekit.ParticipantPermission.can_receive_secure:type_name -> livekit.SecureClass
+	4,  // 3: livekit.ParticipantPermission.can_receive_sensitive_data:type_name -> livekit.SensitivityClass
 	18, // 4: livekit.ParticipantInfo.state:type_name -> livekit.ParticipantInfo.State
 	41, // 5: livekit.ParticipantInfo.tracks:type_name -> livekit.TrackInfo
 	37, // 6: livekit.ParticipantInfo.permission:type_name -> livekit.ParticipantPermission
@@ -8145,70 +8149,71 @@ var file_livekit_models_proto_depIdxs = []int32{
 	54, // 36: livekit.DataPacket.speaker:type_name -> livekit.ActiveSpeakerUpdate
 	57, // 37: livekit.DataPacket.sip_dtmf:type_name -> livekit.SipDTMF
 	58, // 38: livekit.DataPacket.transcription:type_name -> livekit.Transcription
-	96, // 39: livekit.DataPacket.metrics:type_name -> livekit.MetricsBatch
+	97, // 39: livekit.DataPacket.metrics:type_name -> livekit.MetricsBatch
 	60, // 40: livekit.DataPacket.chat_message:type_name -> livekit.ChatMessage
 	61, // 41: livekit.DataPacket.rpc_request:type_name -> livekit.RpcRequest
 	62, // 42: livekit.DataPacket.rpc_ack:type_name -> livekit.RpcAck
 	63, // 43: livekit.DataPacket.rpc_response:type_name -> livekit.RpcResponse
-	91, // 44: livekit.DataPacket.stream_header:type_name -> livekit.DataStream.Header
-	92, // 45: livekit.DataPacket.stream_chunk:type_name -> livekit.DataStream.Chunk
-	93, // 46: livekit.DataPacket.stream_trailer:type_name -> livekit.DataStream.Trailer
+	92, // 44: livekit.DataPacket.stream_header:type_name -> livekit.DataStream.Header
+	93, // 45: livekit.DataPacket.stream_chunk:type_name -> livekit.DataStream.Chunk
+	94, // 46: livekit.DataPacket.stream_trailer:type_name -> livekit.DataStream.Trailer
 	52, // 47: livekit.DataPacket.encrypted_packet:type_name -> livekit.EncryptedPacket
-	21, // 48: livekit.EncryptedPacket.encryption_type:type_name -> livekit.Encryption.Type
-	56, // 49: livekit.EncryptedPacketPayload.user:type_name -> livekit.UserPacket
-	60, // 50: livekit.EncryptedPacketPayload.chat_message:type_name -> livekit.ChatMessage
-	61, // 51: livekit.EncryptedPacketPayload.rpc_request:type_name -> livekit.RpcRequest
-	62, // 52: livekit.EncryptedPacketPayload.rpc_ack:type_name -> livekit.RpcAck
-	63, // 53: livekit.EncryptedPacketPayload.rpc_response:type_name -> livekit.RpcResponse
-	91, // 54: livekit.EncryptedPacketPayload.stream_header:type_name -> livekit.DataStream.Header
-	92, // 55: livekit.EncryptedPacketPayload.stream_chunk:type_name -> livekit.DataStream.Chunk
-	93, // 56: livekit.EncryptedPacketPayload.stream_trailer:type_name -> livekit.DataStream.Trailer
-	55, // 57: livekit.ActiveSpeakerUpdate.speakers:type_name -> livekit.SpeakerInfo
-	59, // 58: livekit.Transcription.segments:type_name -> livekit.TranscriptionSegment
-	64, // 59: livekit.RpcResponse.error:type_name -> livekit.RpcError
-	26, // 60: livekit.ServerInfo.edition:type_name -> livekit.ServerInfo.Edition
-	27, // 61: livekit.ClientInfo.sdk:type_name -> livekit.ClientInfo.SDK
-	28, // 62: livekit.ClientInfo.capabilities:type_name -> livekit.ClientInfo.Capability
-	69, // 63: livekit.ClientConfiguration.video:type_name -> livekit.VideoConfiguration
-	69, // 64: livekit.ClientConfiguration.screen:type_name -> livekit.VideoConfiguration
-	10, // 65: livekit.ClientConfiguration.resume_connection:type_name -> livekit.ClientConfigSetting
-	70, // 66: livekit.ClientConfiguration.disabled_codecs:type_name -> livekit.DisabledCodecs
-	10, // 67: livekit.ClientConfiguration.force_relay:type_name -> livekit.ClientConfigSetting
-	10, // 68: livekit.VideoConfiguration.hardware_encoder:type_name -> livekit.ClientConfigSetting
-	35, // 69: livekit.DisabledCodecs.codecs:type_name -> livekit.Codec
-	35, // 70: livekit.DisabledCodecs.publish:type_name -> livekit.Codec
-	97, // 71: livekit.RTPDrift.start_time:type_name -> google.protobuf.Timestamp
-	97, // 72: livekit.RTPDrift.end_time:type_name -> google.protobuf.Timestamp
-	97, // 73: livekit.RTPStats.start_time:type_name -> google.protobuf.Timestamp
-	97, // 74: livekit.RTPStats.end_time:type_name -> google.protobuf.Timestamp
-	88, // 75: livekit.RTPStats.gap_histogram:type_name -> livekit.RTPStats.GapHistogramEntry
-	97, // 76: livekit.RTPStats.last_pli:type_name -> google.protobuf.Timestamp
-	97, // 77: livekit.RTPStats.last_fir:type_name -> google.protobuf.Timestamp
-	97, // 78: livekit.RTPStats.last_key_frame:type_name -> google.protobuf.Timestamp
-	97, // 79: livekit.RTPStats.last_layer_lock_pli:type_name -> google.protobuf.Timestamp
-	71, // 80: livekit.RTPStats.packet_drift:type_name -> livekit.RTPDrift
-	71, // 81: livekit.RTPStats.ntp_report_drift:type_name -> livekit.RTPDrift
-	71, // 82: livekit.RTPStats.rebased_report_drift:type_name -> livekit.RTPDrift
-	71, // 83: livekit.RTPStats.received_report_drift:type_name -> livekit.RTPDrift
-	76, // 84: livekit.RTPForwarderState.rtp_munger:type_name -> livekit.RTPMungerState
-	77, // 85: livekit.RTPForwarderState.vp8_munger:type_name -> livekit.VP8MungerState
-	73, // 86: livekit.RTPForwarderState.sender_report_state:type_name -> livekit.RTCPSenderReportState
-	75, // 87: livekit.RTPForwarderState.dependency_descriptor_forwarder:type_name -> livekit.DependencyDescriptorForwarderState
-	80, // 88: livekit.WebhookConfig.filter_params:type_name -> livekit.FilterParams
-	83, // 89: livekit.ListSecureInputsResponse.secure_inputs:type_name -> livekit.SecureInputInfo
-	17, // 90: livekit.SecureInputError.reason:type_name -> livekit.SecureInputErrorReason
-	29, // 91: livekit.DataStream.TextHeader.operation_type:type_name -> livekit.DataStream.OperationType
-	21, // 92: livekit.DataStream.Header.encryption_type:type_name -> livekit.Encryption.Type
-	94, // 93: livekit.DataStream.Header.attributes:type_name -> livekit.DataStream.Header.AttributesEntry
-	89, // 94: livekit.DataStream.Header.text_header:type_name -> livekit.DataStream.TextHeader
-	90, // 95: livekit.DataStream.Header.byte_header:type_name -> livekit.DataStream.ByteHeader
-	30, // 96: livekit.DataStream.Header.compression:type_name -> livekit.DataStream.CompressionType
-	95, // 97: livekit.DataStream.Trailer.attributes:type_name -> livekit.DataStream.Trailer.AttributesEntry
-	98, // [98:98] is the sub-list for method output_type
-	98, // [98:98] is the sub-list for method input_type
-	98, // [98:98] is the sub-list for extension type_name
-	98, // [98:98] is the sub-list for extension extendee
-	0,  // [0:98] is the sub-list for field type_name
+	88, // 48: livekit.DataPacket.metadata:type_name -> livekit.DataPacket.MetadataEntry
+	21, // 49: livekit.EncryptedPacket.encryption_type:type_name -> livekit.Encryption.Type
+	56, // 50: livekit.EncryptedPacketPayload.user:type_name -> livekit.UserPacket
+	60, // 51: livekit.EncryptedPacketPayload.chat_message:type_name -> livekit.ChatMessage
+	61, // 52: livekit.EncryptedPacketPayload.rpc_request:type_name -> livekit.RpcRequest
+	62, // 53: livekit.EncryptedPacketPayload.rpc_ack:type_name -> livekit.RpcAck
+	63, // 54: livekit.EncryptedPacketPayload.rpc_response:type_name -> livekit.RpcResponse
+	92, // 55: livekit.EncryptedPacketPayload.stream_header:type_name -> livekit.DataStream.Header
+	93, // 56: livekit.EncryptedPacketPayload.stream_chunk:type_name -> livekit.DataStream.Chunk
+	94, // 57: livekit.EncryptedPacketPayload.stream_trailer:type_name -> livekit.DataStream.Trailer
+	55, // 58: livekit.ActiveSpeakerUpdate.speakers:type_name -> livekit.SpeakerInfo
+	59, // 59: livekit.Transcription.segments:type_name -> livekit.TranscriptionSegment
+	64, // 60: livekit.RpcResponse.error:type_name -> livekit.RpcError
+	26, // 61: livekit.ServerInfo.edition:type_name -> livekit.ServerInfo.Edition
+	27, // 62: livekit.ClientInfo.sdk:type_name -> livekit.ClientInfo.SDK
+	28, // 63: livekit.ClientInfo.capabilities:type_name -> livekit.ClientInfo.Capability
+	69, // 64: livekit.ClientConfiguration.video:type_name -> livekit.VideoConfiguration
+	69, // 65: livekit.ClientConfiguration.screen:type_name -> livekit.VideoConfiguration
+	10, // 66: livekit.ClientConfiguration.resume_connection:type_name -> livekit.ClientConfigSetting
+	70, // 67: livekit.ClientConfiguration.disabled_codecs:type_name -> livekit.DisabledCodecs
+	10, // 68: livekit.ClientConfiguration.force_relay:type_name -> livekit.ClientConfigSetting
+	10, // 69: livekit.VideoConfiguration.hardware_encoder:type_name -> livekit.ClientConfigSetting
+	35, // 70: livekit.DisabledCodecs.codecs:type_name -> livekit.Codec
+	35, // 71: livekit.DisabledCodecs.publish:type_name -> livekit.Codec
+	98, // 72: livekit.RTPDrift.start_time:type_name -> google.protobuf.Timestamp
+	98, // 73: livekit.RTPDrift.end_time:type_name -> google.protobuf.Timestamp
+	98, // 74: livekit.RTPStats.start_time:type_name -> google.protobuf.Timestamp
+	98, // 75: livekit.RTPStats.end_time:type_name -> google.protobuf.Timestamp
+	89, // 76: livekit.RTPStats.gap_histogram:type_name -> livekit.RTPStats.GapHistogramEntry
+	98, // 77: livekit.RTPStats.last_pli:type_name -> google.protobuf.Timestamp
+	98, // 78: livekit.RTPStats.last_fir:type_name -> google.protobuf.Timestamp
+	98, // 79: livekit.RTPStats.last_key_frame:type_name -> google.protobuf.Timestamp
+	98, // 80: livekit.RTPStats.last_layer_lock_pli:type_name -> google.protobuf.Timestamp
+	71, // 81: livekit.RTPStats.packet_drift:type_name -> livekit.RTPDrift
+	71, // 82: livekit.RTPStats.ntp_report_drift:type_name -> livekit.RTPDrift
+	71, // 83: livekit.RTPStats.rebased_report_drift:type_name -> livekit.RTPDrift
+	71, // 84: livekit.RTPStats.received_report_drift:type_name -> livekit.RTPDrift
+	76, // 85: livekit.RTPForwarderState.rtp_munger:type_name -> livekit.RTPMungerState
+	77, // 86: livekit.RTPForwarderState.vp8_munger:type_name -> livekit.VP8MungerState
+	73, // 87: livekit.RTPForwarderState.sender_report_state:type_name -> livekit.RTCPSenderReportState
+	75, // 88: livekit.RTPForwarderState.dependency_descriptor_forwarder:type_name -> livekit.DependencyDescriptorForwarderState
+	80, // 89: livekit.WebhookConfig.filter_params:type_name -> livekit.FilterParams
+	83, // 90: livekit.ListSecureInputsResponse.secure_inputs:type_name -> livekit.SecureInputInfo
+	17, // 91: livekit.SecureInputError.reason:type_name -> livekit.SecureInputErrorReason
+	29, // 92: livekit.DataStream.TextHeader.operation_type:type_name -> livekit.DataStream.OperationType
+	21, // 93: livekit.DataStream.Header.encryption_type:type_name -> livekit.Encryption.Type
+	95, // 94: livekit.DataStream.Header.attributes:type_name -> livekit.DataStream.Header.AttributesEntry
+	90, // 95: livekit.DataStream.Header.text_header:type_name -> livekit.DataStream.TextHeader
+	91, // 96: livekit.DataStream.Header.byte_header:type_name -> livekit.DataStream.ByteHeader
+	30, // 97: livekit.DataStream.Header.compression:type_name -> livekit.DataStream.CompressionType
+	96, // 98: livekit.DataStream.Trailer.attributes:type_name -> livekit.DataStream.Trailer.AttributesEntry
+	99, // [99:99] is the sub-list for method output_type
+	99, // [99:99] is the sub-list for method input_type
+	99, // [99:99] is the sub-list for extension type_name
+	99, // [99:99] is the sub-list for extension extendee
+	0,  // [0:99] is the sub-list for field type_name
 }
 
 func init() { file_livekit_models_proto_init() }
@@ -8266,18 +8271,18 @@ func file_livekit_models_proto_init() {
 	file_livekit_models_proto_msgTypes[43].OneofWrappers = []any{
 		(*RTPForwarderState_Vp8Munger)(nil),
 	}
-	file_livekit_models_proto_msgTypes[60].OneofWrappers = []any{
+	file_livekit_models_proto_msgTypes[61].OneofWrappers = []any{
 		(*DataStream_Header_TextHeader)(nil),
 		(*DataStream_Header_ByteHeader)(nil),
 	}
-	file_livekit_models_proto_msgTypes[61].OneofWrappers = []any{}
+	file_livekit_models_proto_msgTypes[62].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_models_proto_rawDesc), len(file_livekit_models_proto_rawDesc)),
 			NumEnums:      31,
-			NumMessages:   65,
+			NumMessages:   66,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

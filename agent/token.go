@@ -29,7 +29,7 @@ func BuildAgentToken(
 		CanUpdateOwnMetadata: &permissions.CanUpdateMetadata,
 		CanSubscribeMetrics:  &permissions.CanSubscribeMetrics,
 	}
-	grant.SetCanReceiveSecure(permissions.CanReceiveSecure)
+	grant.SetCanReceiveSensitiveData(permissions.CanReceiveSensitiveData)
 
 	at := auth.NewAccessToken(apiKey, secret).
 		SetVideoGrant(grant).

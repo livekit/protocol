@@ -79,7 +79,7 @@ service SIP {
 
   // LiveKit Cloud only. Requires SIP `call` permission. While a call has a secure input, the
   // caller's voice is silenced and their keypad digits reach only participants that can receive
-  // SECURE_CLASS_CALL_INPUT.
+  // SC_CALL_INPUT.
   rpc StartSIPSecureInput(StartSIPSecureInputRequest) returns (SecureInputInfo);
   // LiveKit Cloud only. Requires SIP `call` permission.
   rpc StopSIPSecureInput(StopSIPSecureInputRequest) returns (StopSecureInputResponse);

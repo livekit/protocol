@@ -292,8 +292,8 @@ type VideoGrant struct {
 	// if a participant can manage an agent session via RemoteSession
 	CanManageAgentSession *bool `json:"canManageAgentSession,omitempty"`
 
-	// Secure classes whose marked data packets a participant may receive
-	CanReceiveSecure []string `json:"canReceiveSecure,omitempty"`
+	// Sensitivity classes of data packets a participant may receive, e.g. ["call_input"] for SC_CALL_INPUT
+	CanReceiveSensitiveData []string `json:"canReceiveSensitiveData,omitempty"`
 
 	// destination room which this participant can forward to
 	DestinationRoom string `json:"destinationRoom,omitempty"`
@@ -330,10 +330,10 @@ func (v *VideoGrant) SetCanManageAgentSession(val bool) {
 	v.CanManageAgentSession = &val
 }
 
-func (v *VideoGrant) SetCanReceiveSecure(classes []livekit.SecureClass) {
-	v.CanReceiveSecure = nil
-	for _, c := range normalizeSecureClasses(classes) {
-		v.CanReceiveSecure = append(v.CanReceiveSecure, secureClassToString(c))
+func (v *VideoGrant) SetCanReceiveSensitiveData(classes []livekit.SensitivityClass) {
+	v.CanReceiveSensitiveData = nil
+	for _, c := range normalizeSensitivityClasses(classes) {
+		v.CanReceiveSensitiveData = append(v.CanReceiveSensitiveData, sensitivityClassToString(c))
 	}
 }
 
@@ -408,20 +408,20 @@ func (v *VideoGrant) GetCanManageAgentSession() bool {
 	return *v.CanManageAgentSession
 }
 
-func (v *VideoGrant) GetCanReceiveSecure() []livekit.SecureClass {
-	var classes []livekit.SecureClass
-	for _, s := range v.CanReceiveSecure {
-		classes = append(classes, secureClassToProto(s))
+func (v *VideoGrant) GetCanReceiveSensitiveData() []livekit.SensitivityClass {
+	var classes []livekit.SensitivityClass
+	for _, s := range v.CanReceiveSensitiveData {
+		classes = append(classes, sensitivityClassToProto(s))
 	}
-	return normalizeSecureClasses(classes)
+	return normalizeSensitivityClasses(classes)
 }
 
-func (v *VideoGrant) CanReceiveSecureClass(c livekit.SecureClass) bool {
-	if c == livekit.SecureClass_SECURE_CLASS_NONE {
+func (v *VideoGrant) CanReceiveSensitivityClass(c livekit.SensitivityClass) bool {
+	if c == livekit.SensitivityClass_SC_NONE {
 		return false
 	}
-	for _, s := range v.CanReceiveSecure {
-		if secureClassToProto(s) == c {
+	for _, s := range v.CanReceiveSensitiveData {
+		if sensitivityClassToProto(s) == c {
 			return true
 		}
 	}
@@ -461,7 +461,7 @@ func (v *VideoGrant) MatchesPermission(permission *livekit.ParticipantPermission
 	if v.GetCanManageAgentSession() != permission.CanManageAgentSession {
 		return false
 	}
-	if !slices.Equal(v.GetCanReceiveSecure(), normalizeSecureClasses(permission.CanReceiveSecure)) {
+	if !slices.Equal(v.GetCanReceiveSensitiveData(), normalizeSensitivityClasses(permission.CanReceiveSensitiveData)) {
 		return false
 	}
 
@@ -483,22 +483,22 @@ func (v *VideoGrant) UpdateFromPermission(permission *livekit.ParticipantPermiss
 	// Agent is skipped, it comes only from a signed token
 	v.SetCanSubscribeMetrics(permission.CanSubscribeMetrics)
 	v.SetCanManageAgentSession(permission.CanManageAgentSession)
-	v.SetCanReceiveSecure(permission.CanReceiveSecure)
+	v.SetCanReceiveSensitiveData(permission.CanReceiveSensitiveData)
 }
 
 func (v *VideoGrant) ToPermission() *livekit.ParticipantPermission {
 	return &livekit.ParticipantPermission{
-		CanPublish:            v.GetCanPublish(),
-		CanPublishData:        v.GetCanPublishData(),
-		CanSubscribe:          v.GetCanSubscribe(),
-		CanPublishSources:     v.GetCanPublishSources(),
-		CanUpdateMetadata:     v.GetCanUpdateOwnMetadata(),
-		Hidden:                v.Hidden,
-		Recorder:              v.Recorder,
-		Agent:                 v.Agent,
-		CanSubscribeMetrics:   v.GetCanSubscribeMetrics(),
-		CanManageAgentSession: v.GetCanManageAgentSession(),
-		CanReceiveSecure:      v.GetCanReceiveSecure(),
+		CanPublish:              v.GetCanPublish(),
+		CanPublishData:          v.GetCanPublishData(),
+		CanSubscribe:            v.GetCanSubscribe(),
+		CanPublishSources:       v.GetCanPublishSources(),
+		CanUpdateMetadata:       v.GetCanUpdateOwnMetadata(),
+		Hidden:                  v.Hidden,
+		Recorder:                v.Recorder,
+		Agent:                   v.Agent,
+		CanSubscribeMetrics:     v.GetCanSubscribeMetrics(),
+		CanManageAgentSession:   v.GetCanManageAgentSession(),
+		CanReceiveSensitiveData: v.GetCanReceiveSensitiveData(),
 	}
 }
 
@@ -544,7 +544,7 @@ func (v *VideoGrant) Clone() *VideoGrant {
 		clone.CanManageAgentSession = &canManageAgentSession
 	}
 
-	clone.CanReceiveSecure = slices.Clone(v.CanReceiveSecure)
+	clone.CanReceiveSensitiveData = slices.Clone(v.CanReceiveSensitiveData)
 
 	return &clone
 }
@@ -584,7 +584,7 @@ func (v *VideoGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 
 	logBoolPtr("CanSubscribeMetrics", v.CanSubscribeMetrics)
 	logBoolPtr("CanManageAgentSession", v.CanManageAgentSession)
-	e.AddArray("CanReceiveSecure", logger.StringSlice(v.CanReceiveSecure))
+	e.AddArray("CanReceiveSensitiveData", logger.StringSlice(v.CanReceiveSensitiveData))
 	e.AddString("DestinationRoom", v.DestinationRoom)
 	return nil
 }
@@ -935,25 +935,25 @@ func sourceToProto(sourceStr string) livekit.TrackSource {
 	return livekit.TrackSource_UNKNOWN
 }
 
-const secureClassPrefix = "SECURE_CLASS_"
+const sensitivityClassPrefix = "SC_"
 
-func secureClassToString(c livekit.SecureClass) string {
-	return strings.ToLower(strings.TrimPrefix(c.String(), secureClassPrefix))
+func sensitivityClassToString(c livekit.SensitivityClass) string {
+	return strings.ToLower(strings.TrimPrefix(c.String(), sensitivityClassPrefix))
 }
 
-func secureClassToProto(s string) livekit.SecureClass {
-	for v, name := range livekit.SecureClass_name {
-		if strings.EqualFold(strings.TrimPrefix(name, secureClassPrefix), s) {
-			return livekit.SecureClass(v)
+func sensitivityClassToProto(s string) livekit.SensitivityClass {
+	for v, name := range livekit.SensitivityClass_name {
+		if strings.EqualFold(strings.TrimPrefix(name, sensitivityClassPrefix), s) {
+			return livekit.SensitivityClass(v)
 		}
 	}
-	return livekit.SecureClass_SECURE_CLASS_NONE
+	return livekit.SensitivityClass_SC_NONE
 }
 
-func normalizeSecureClasses(classes []livekit.SecureClass) []livekit.SecureClass {
-	var out []livekit.SecureClass
+func normalizeSensitivityClasses(classes []livekit.SensitivityClass) []livekit.SensitivityClass {
+	var out []livekit.SensitivityClass
 	for _, c := range classes {
-		if _, known := livekit.SecureClass_name[int32(c)]; known && c != livekit.SecureClass_SECURE_CLASS_NONE {
+		if _, known := livekit.SensitivityClass_name[int32(c)]; known && c != livekit.SensitivityClass_SC_NONE {
 			out = append(out, c)
 		}
 	}
