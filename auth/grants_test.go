@@ -545,10 +545,12 @@ func TestAgentThreadGrantChecks(t *testing.T) {
 	require.False(t, g.CanList(""))
 	require.True(t, g.CanCreate("u1"))
 	require.False(t, g.CanCreate("u2"))
-	require.False(t, g.CanUpdate())
+	require.False(t, g.CanUpdate("AT_1"))
 
 	idsOnly := &AgentThreadGrant{ThreadIDs: []string{"AT_4"}, Create: true, Write: true}
 	require.True(t, idsOnly.CanWrite("AT_4"))
+	require.True(t, idsOnly.CanUpdate("AT_4"))
+	require.False(t, idsOnly.CanUpdate("AT_5"))
 	require.False(t, idsOnly.CanCreate(""))
 
 	// All covers every thread and scope, still gated by the action flags.
@@ -558,8 +560,8 @@ func TestAgentThreadGrantChecks(t *testing.T) {
 	require.False(t, all.CanRead(""))
 	require.False(t, all.CanDelete("AT_9"))
 	require.False(t, all.CanCreate("any"))
-	require.False(t, all.CanUpdate())
-	require.True(t, (&AgentThreadGrant{All: true, Write: true}).CanUpdate())
+	require.False(t, all.CanUpdate("AT_9"))
+	require.True(t, (&AgentThreadGrant{All: true, Write: true}).CanUpdate("AT_9"))
 
 	sql := &AgentThreadGrant{ThreadIDs: []string{"AT_1"}, Read: true, Write: true, SQL: true}
 	require.True(t, sql.CanSQL("AT_1"))
@@ -571,7 +573,7 @@ func TestAgentThreadGrantChecks(t *testing.T) {
 	require.False(t, none.CanSQL("AT_1"))
 	require.False(t, none.CanRead("AT_1"))
 	require.False(t, none.CanCreate("u1"))
-	require.False(t, none.CanUpdate())
+	require.False(t, none.CanUpdate("AT_1"))
 }
 
 func TestAgentDatabaseGrantChecks(t *testing.T) {
