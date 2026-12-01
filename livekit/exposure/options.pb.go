@@ -22,10 +22,10 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// Which generated API surfaces leave out a field. It is separate from
-// logger.sensitivity, which controls only what the logs record. The API itself
-// still takes and returns the field: a generator or a server that serves one
-// of these surfaces reads the option and applies it.
+// Which public surfaces leave out a field. It is separate from
+// logger.sensitivity, which controls only what the logs record. A generator or
+// a server that serves one of these surfaces reads the option and applies it.
+// Internal services and the SDKs still take and return the field.
 //
 // The values are ordered: each one hides the field from every surface that
 // the values before it hide.
@@ -39,9 +39,10 @@ const (
 	// returns. Use it for a credential that must not reach the context of a
 	// model, such as a password or an access key.
 	Hide_HIDE_AGENT_TOOLS Hide = 1
-	// Left out of the agent tools and of the published API reference, such as
-	// an OpenAPI spec.
-	Hide_HIDE_AGENT_TOOLS_AND_API_REFERENCE Hide = 2
+	// Not part of the public API: left out of the agent tools and of the
+	// published API reference, such as an OpenAPI spec. The public API refuses a
+	// request that sets the field and leaves it out of each response.
+	Hide_HIDE_AGENT_TOOLS_AND_API Hide = 2
 )
 
 // Enum value maps for Hide.
@@ -49,12 +50,12 @@ var (
 	Hide_name = map[int32]string{
 		0: "HIDE_UNSPECIFIED",
 		1: "HIDE_AGENT_TOOLS",
-		2: "HIDE_AGENT_TOOLS_AND_API_REFERENCE",
+		2: "HIDE_AGENT_TOOLS_AND_API",
 	}
 	Hide_value = map[string]int32{
-		"HIDE_UNSPECIFIED":                   0,
-		"HIDE_AGENT_TOOLS":                   1,
-		"HIDE_AGENT_TOOLS_AND_API_REFERENCE": 2,
+		"HIDE_UNSPECIFIED":         0,
+		"HIDE_AGENT_TOOLS":         1,
+		"HIDE_AGENT_TOOLS_AND_API": 2,
 	}
 )
 
@@ -108,11 +109,11 @@ var File_exposure_options_proto protoreflect.FileDescriptor
 
 const file_exposure_options_proto_rawDesc = "" +
 	"\n" +
-	"\x16exposure/options.proto\x12\bexposure\x1a google/protobuf/descriptor.proto*Z\n" +
+	"\x16exposure/options.proto\x12\bexposure\x1a google/protobuf/descriptor.proto*P\n" +
 	"\x04Hide\x12\x14\n" +
 	"\x10HIDE_UNSPECIFIED\x10\x00\x12\x14\n" +
-	"\x10HIDE_AGENT_TOOLS\x10\x01\x12&\n" +
-	"\"HIDE_AGENT_TOOLS_AND_API_REFERENCE\x10\x02:B\n" +
+	"\x10HIDE_AGENT_TOOLS\x10\x01\x12\x1c\n" +
+	"\x18HIDE_AGENT_TOOLS_AND_API\x10\x02:B\n" +
 	"\x04hide\x12\x1d.google.protobuf.FieldOptions\x18\x89\n" +
 	" \x01(\x0e2\x0e.exposure.HideR\x04hideBOZ,github.com/livekit/protocol/livekit/exposure\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
