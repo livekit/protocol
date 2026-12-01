@@ -3493,15 +3493,37 @@ type DataPacket struct {
 	Sequence uint32 `protobuf:"varint,16,opt,name=sequence,proto3" json:"sequence,omitempty"`
 	// sid of the user that sent the message
 	ParticipantSid string `protobuf:"bytes,17,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
-	// Set only by the SFU (from server protocol 20), which clears both fields on every packet it
-	// forwards, replacing any values a client sent. Both are set only when an agent sent this packet
-	// on behalf of another participant, which the SFU allows for text stream headers, chat messages
-	// and encrypted packets; otherwise both are empty.
+	// Set exclusively by the SFU when an agent sends a packet "on behalf" of another participant, a
+	// concept (as of late 2026) exclusively used with data streams / encrypted pacets which may contain
+	// data streams. These fields make it possible to validate (on the client end) that every packet in a
+	// data stream is being sent consistently by the same participant.
 	//
-	// participant_identity keeps its existing meaning: for a text stream header or chat message sent
-	// on behalf of another participant it is that participant, for an encrypted packet it is the
-	// agent. Receivers that read these fields should ignore participant_identity whenever
-	// data_stream_on_behalf_of_identity is set.
+	// In server protocol versions <= 19:
+	//   - The SFU doesn't know about `data_stream_on_behalf_of_identity` or `data_stream_actual_sender_identity`,
+	//     so it forwards whatever a client put in them. Receivers must ignore their contents by convention.
+	//   - For a text stream header sent on behalf of another participant, the SFU leaves `participant_identity`
+	//     as that participant (instead of overwriting it with the agent's identity) and sets `generated` in the
+	//     data stream header to signify this. Note that a data stream's chunks and trailer still are tagged with
+	//     the agent's identity by the client.
+	//   - For an encrypted packet, the SFU can't see inside the payload, so `participant_identity` is always
+	//     overwritten with the agent's identity.
+	//
+	// In server protocol versions >= 20:
+	//   - The SFU clears both `data_stream_*` fields on every packet it forwards, replacing anything a
+	//     client sent, so they're empty unless the packet was sent on behalf of another participant.
+	//   - If an agent sends a text stream header or encrypted packet on behalf of another participant:
+	//   - For backwards compatibility, `participant_identity` keeps the same meaning as in protocol <= 19
+	//     (the other participant for header, the agent for encrypted packets).
+	//   - The participant it was sent on behalf of is written into `data_stream_on_behalf_of_identity`.
+	//   - The agent that actually sent it is written into `data_stream_actual_sender_identity` ("" if the
+	//     agent is hidden).
+	//   - Receivers that read these `data_stream_*` fields should ignore `participant_identity` whenever
+	//     `data_stream_on_behalf_of_identity` is set, and should:
+	//   - Check that a stream's chunks and trailer come from the same actual sender as its header.
+	//   - For encrypted packets, only accept `data_stream_on_behalf_of_identity` after decrypting and
+	//     confirming the payload is a data stream packet.
+	//   - Only start relying on these fields once every server node is on protocol >= 20, since they're
+	//     set on the publisher's node.
 	//
 	// The participant this packet was sent on behalf of.
 	DataStreamOnBehalfOfIdentity string `protobuf:"bytes,19,opt,name=data_stream_on_behalf_of_identity,json=dataStreamOnBehalfOfIdentity,proto3" json:"data_stream_on_behalf_of_identity,omitempty"`
