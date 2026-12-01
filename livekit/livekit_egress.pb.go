@@ -21,6 +21,7 @@
 package livekit
 
 import (
+	_ "github.com/livekit/protocol/livekit/exposure"
 	_ "github.com/livekit/protocol/livekit/logger"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -5784,7 +5785,7 @@ var File_livekit_egress_proto protoreflect.FileDescriptor
 
 const file_livekit_egress_proto_rawDesc = "" +
 	"\n" +
-	"\x14livekit_egress.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xd7\x03\n" +
+	"\x14livekit_egress.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x16exposure/options.proto\x1a\x14logger/options.proto\"\xd7\x03\n" +
 	"\x12StartEgressRequest\x12\x1b\n" +
 	"\troom_name\x18\x01 \x01(\tR\broomName\x125\n" +
 	"\btemplate\x18\x02 \x01(\v2\x17.livekit.TemplateSourceH\x00R\btemplate\x12&\n" +
@@ -5889,14 +5890,14 @@ const file_livekit_egress_proto_rawDesc = "" +
 	"FileOutput\x125\n" +
 	"\tfile_type\x18\x01 \x01(\x0e2\x18.livekit.EncodedFileTypeR\bfileType\x12\x1a\n" +
 	"\bfilepath\x18\x02 \x01(\tR\bfilepath\x12)\n" +
-	"\x10disable_manifest\x18\x03 \x01(\bR\x0fdisableManifest\"\x97\x01\n" +
+	"\x10disable_manifest\x18\x03 \x01(\bR\x0fdisableManifest\"\x9c\x01\n" +
 	"\fStreamOutput\x123\n" +
-	"\bprotocol\x18\x01 \x01(\x0e2\x17.livekit.StreamProtocolR\bprotocol\x12\x12\n" +
-	"\x04urls\x18\x02 \x03(\tR\x04urls\x12>\n" +
-	"\fdestinations\x18\x03 \x03(\v2\x1a.livekit.StreamDestinationR\fdestinations\"5\n" +
+	"\bprotocol\x18\x01 \x01(\x0e2\x17.livekit.StreamProtocolR\bprotocol\x12\x17\n" +
+	"\x04urls\x18\x02 \x03(\tB\x03\xc8P\x01R\x04urls\x12>\n" +
+	"\fdestinations\x18\x03 \x03(\v2\x1a.livekit.StreamDestinationR\fdestinations\":\n" +
 	"\x11StreamDestination\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\"\xa4\x04\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x15\n" +
+	"\x03url\x18\x02 \x01(\tB\x03\xc8P\x01R\x03url\"\xa4\x04\n" +
 	"\x13SegmentedFileOutput\x12:\n" +
 	"\bprotocol\x18\x01 \x01(\x0e2\x1e.livekit.SegmentedFileProtocolR\bprotocol\x12'\n" +
 	"\x0ffilename_prefix\x18\x02 \x01(\tR\x0efilenamePrefix\x12#\n" +
@@ -5932,14 +5933,14 @@ const file_livekit_egress_proto_rawDesc = "" +
 	"\x05azure\x18\x03 \x01(\v2\x18.livekit.AzureBlobUploadH\x00R\x05azure\x12/\n" +
 	"\x06aliOSS\x18\x04 \x01(\v2\x15.livekit.AliOSSUploadH\x00R\x06aliOSSB\n" +
 	"\n" +
-	"\bprovider\"\xeb\x04\n" +
-	"\bS3Upload\x12\"\n" +
+	"\bprovider\"\xf7\x04\n" +
+	"\bS3Upload\x12%\n" +
 	"\n" +
-	"access_key\x18\x01 \x01(\tB\x03\xc0P\x02R\taccessKey\x12\x1b\n" +
-	"\x06secret\x18\x02 \x01(\tB\x03\xc0P\x02R\x06secret\x12(\n" +
-	"\rsession_token\x18\v \x01(\tB\x03\xc0P\x02R\fsessionToken\x12+\n" +
-	"\x0fassume_role_arn\x18\f \x01(\tB\x03\xc0P\x01R\rassumeRoleArn\x12Q\n" +
-	"\x17assume_role_external_id\x18\r \x01(\tB\x1a\xbaP\x14assumeRoleExternalID\xc0P\x02R\x14assumeRoleExternalId\x12\x16\n" +
+	"access_key\x18\x01 \x01(\tB\x06\xc0P\x02\xc8P\x01R\taccessKey\x12\x1e\n" +
+	"\x06secret\x18\x02 \x01(\tB\x06\xc0P\x02\xc8P\x01R\x06secret\x12+\n" +
+	"\rsession_token\x18\v \x01(\tB\x06\xc0P\x02\xc8P\x01R\fsessionToken\x12+\n" +
+	"\x0fassume_role_arn\x18\f \x01(\tB\x03\xc0P\x01R\rassumeRoleArn\x12T\n" +
+	"\x17assume_role_external_id\x18\r \x01(\tB\x1d\xbaP\x14assumeRoleExternalID\xc0P\x02\xc8P\x01R\x14assumeRoleExternalId\x12\x16\n" +
 	"\x06region\x18\x03 \x01(\tR\x06region\x12\x1a\n" +
 	"\bendpoint\x18\x04 \x01(\tR\bendpoint\x12\x16\n" +
 	"\x06bucket\x18\x05 \x01(\tR\x06bucket\x12(\n" +
@@ -5951,27 +5952,27 @@ const file_livekit_egress_proto_rawDesc = "" +
 	" \x01(\v2\x14.livekit.ProxyConfigR\x05proxy\x1a;\n" +
 	"\rMetadataEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"v\n" +
-	"\tGCPUpload\x12%\n" +
-	"\vcredentials\x18\x01 \x01(\tB\x03\xc0P\x02R\vcredentials\x12\x16\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"y\n" +
+	"\tGCPUpload\x12(\n" +
+	"\vcredentials\x18\x01 \x01(\tB\x06\xc0P\x02\xc8P\x01R\vcredentials\x12\x16\n" +
 	"\x06bucket\x18\x02 \x01(\tR\x06bucket\x12*\n" +
-	"\x05proxy\x18\x03 \x01(\v2\x14.livekit.ProxyConfigR\x05proxy\"\x86\x01\n" +
+	"\x05proxy\x18\x03 \x01(\v2\x14.livekit.ProxyConfigR\x05proxy\"\x89\x01\n" +
 	"\x0fAzureBlobUpload\x12&\n" +
-	"\faccount_name\x18\x01 \x01(\tB\x03\xc0P\x01R\vaccountName\x12$\n" +
-	"\vaccount_key\x18\x02 \x01(\tB\x03\xc0P\x02R\n" +
+	"\faccount_name\x18\x01 \x01(\tB\x03\xc0P\x01R\vaccountName\x12'\n" +
+	"\vaccount_key\x18\x02 \x01(\tB\x06\xc0P\x02\xc8P\x01R\n" +
 	"accountKey\x12%\n" +
-	"\x0econtainer_name\x18\x03 \x01(\tR\rcontainerName\"\x9b\x01\n" +
-	"\fAliOSSUpload\x12\"\n" +
+	"\x0econtainer_name\x18\x03 \x01(\tR\rcontainerName\"\xa1\x01\n" +
+	"\fAliOSSUpload\x12%\n" +
 	"\n" +
-	"access_key\x18\x01 \x01(\tB\x03\xc0P\x02R\taccessKey\x12\x1b\n" +
-	"\x06secret\x18\x02 \x01(\tB\x03\xc0P\x02R\x06secret\x12\x16\n" +
+	"access_key\x18\x01 \x01(\tB\x06\xc0P\x02\xc8P\x01R\taccessKey\x12\x1e\n" +
+	"\x06secret\x18\x02 \x01(\tB\x06\xc0P\x02\xc8P\x01R\x06secret\x12\x16\n" +
 	"\x06region\x18\x03 \x01(\tR\x06region\x12\x1a\n" +
 	"\bendpoint\x18\x04 \x01(\tR\bendpoint\x12\x16\n" +
-	"\x06bucket\x18\x05 \x01(\tR\x06bucket\"\\\n" +
+	"\x06bucket\x18\x05 \x01(\tR\x06bucket\"_\n" +
 	"\vProxyConfig\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1a\n" +
-	"\busername\x18\x02 \x01(\tR\busername\x12\x1f\n" +
-	"\bpassword\x18\x03 \x01(\tB\x03\xc0P\x02R\bpassword\"\xab\x01\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12\"\n" +
+	"\bpassword\x18\x03 \x01(\tB\x06\xc0P\x02\xc8P\x01R\bpassword\"\xab\x01\n" +
 	"\x11ListEgressRequest\x12\x1b\n" +
 	"\troom_name\x18\x01 \x01(\tR\broomName\x12(\n" +
 	"\tegress_id\x18\x02 \x01(\tB\v\xbaP\begressIDR\begressId\x12\x16\n" +

@@ -90,6 +90,7 @@ func Proto() error {
 		"livekit_webhook.proto",
 		"livekit_metrics.proto",
 		"livekit_token_source.proto",
+		"exposure/options.proto",
 		"logger/options.proto",
 	}
 	grpcProtoFiles := []string{

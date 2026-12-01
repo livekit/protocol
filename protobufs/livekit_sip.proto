@@ -19,6 +19,7 @@ package livekit;
 import "google/protobuf/any.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "exposure/options.proto";
 import "livekit_models.proto";
 import "livekit_room.proto";
 import "logger/options.proto";
@@ -301,9 +302,9 @@ message SIPTrunkInfo {
   // Username and password used to authenticate inbound and outbound SIP invites
   // May be empty to have no Authentication
   string inbound_username = 6 [(logger.sensitivity) = SENSITIVITY_PII];
-  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string outbound_username = 8 [(logger.sensitivity) = SENSITIVITY_PII];
-  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Human-readable name for the Trunk.
   string name = 11;
@@ -354,7 +355,7 @@ message SIPInboundTrunkInfo {
   // Username and password used to authenticate inbound SIP invites.
   // May be empty to have no authentication.
   string auth_username = 7 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string auth_realm = 19;
 
   // Include these SIP X-* headers in 200 OK responses.
@@ -397,7 +398,7 @@ message SIPInboundTrunkUpdate {
   ListUpdate allowed_addresses = 2;
   ListUpdate allowed_numbers = 3;
   optional string auth_username = 4 [(logger.sensitivity) = SENSITIVITY_PII];
-  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   optional string auth_realm = 9;
   optional string name = 6;
   optional string metadata = 7 [
@@ -449,7 +450,7 @@ message SIPOutboundTrunkInfo {
   // Username and password used to authenticate with SIP server.
   // May be empty to have no authentication.
   string auth_username = 7 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Include these SIP X-* headers in INVITE request.
   // These headers are sent as-is and may help identify this call as coming from LiveKit for the other SIP endpoint.
@@ -491,7 +492,7 @@ message SIPOutboundTrunkUpdate {
   optional string destination_country = 9;
   ListUpdate numbers = 3;
   optional string auth_username = 4 [(logger.sensitivity) = SENSITIVITY_PII];
-  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   optional string name = 6;
   optional string metadata = 7 [
     (logger.sensitivity) = SENSITIVITY_PII,
@@ -746,7 +747,7 @@ message SIPOutboundConfig {
   // Username and password used to authenticate with SIP server.
   // May be empty to have no authentication.
   string auth_username = 3 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 4 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Map SIP X-* headers from 200 OK to SIP participant attributes.
   // Keys are the names of X-* headers and values are the names of attributes they will be mapped to.
