@@ -15,6 +15,7 @@
 syntax = "proto3";
 
 import "google/protobuf/timestamp.proto";
+import "exposure/options.proto";
 import "logger/options.proto";
 
 package livekit;
@@ -43,7 +44,7 @@ message AgentEvent {
 
 message AgentSecret {
     string name = 1;
-    bytes value = 2 [(logger.sensitivity) = SENSITIVITY_SECRET];
+    bytes value = 2 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
     google.protobuf.Timestamp created_at = 3;
     google.protobuf.Timestamp updated_at = 4;
     AgentSecretKind kind = 5;

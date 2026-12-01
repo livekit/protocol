@@ -21,6 +21,7 @@
 package livekit
 
 import (
+	_ "github.com/livekit/protocol/livekit/exposure"
 	_ "github.com/livekit/protocol/livekit/logger"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -5420,7 +5421,7 @@ var File_livekit_sip_proto protoreflect.FileDescriptor
 
 const file_livekit_sip_proto_rawDesc = "" +
 	"\n" +
-	"\x11livekit_sip.proto\x12\alivekit\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14livekit_models.proto\x1a\x12livekit_room.proto\x1a\x14logger/options.proto\"O\n" +
+	"\x11livekit_sip.proto\x12\alivekit\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16exposure/options.proto\x1a\x14livekit_models.proto\x1a\x12livekit_room.proto\x1a\x14logger/options.proto\"O\n" +
 	"\tSIPStatus\x12*\n" +
 	"\x04code\x18\x01 \x01(\x0e2\x16.livekit.SIPStatusCodeR\x04code\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\"\x97\x04\n" +
@@ -5454,7 +5455,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
 	"\x04type\x18\x03 \x01(\x0e2\x15.livekit.ProviderTypeR\x04type\x12)\n" +
-	"\x10prevent_transfer\x18\x04 \x01(\bR\x0fpreventTransfer\"\xef\x05\n" +
+	"\x10prevent_transfer\x18\x04 \x01(\bR\x0fpreventTransfer\"\xf5\x05\n" +
 	"\fSIPTrunkInfo\x12/\n" +
 	"\fsip_trunk_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"sipTrunkIDR\n" +
@@ -5467,10 +5468,10 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x15inbound_numbers_regex\x18\x05 \x03(\tB\x02\x18\x01R\x13inboundNumbersRegex\x12'\n" +
 	"\x0finbound_numbers\x18\n" +
 	" \x03(\tR\x0einboundNumbers\x12.\n" +
-	"\x10inbound_username\x18\x06 \x01(\tB\x03\xc0P\x01R\x0finboundUsername\x12.\n" +
-	"\x10inbound_password\x18\a \x01(\tB\x03\xc0P\x02R\x0finboundPassword\x120\n" +
-	"\x11outbound_username\x18\b \x01(\tB\x03\xc0P\x01R\x10outboundUsername\x120\n" +
-	"\x11outbound_password\x18\t \x01(\tB\x03\xc0P\x02R\x10outboundPassword\x12\x12\n" +
+	"\x10inbound_username\x18\x06 \x01(\tB\x03\xc0P\x01R\x0finboundUsername\x121\n" +
+	"\x10inbound_password\x18\a \x01(\tB\x06\xc0P\x02\xc8P\x01R\x0finboundPassword\x120\n" +
+	"\x11outbound_username\x18\b \x01(\tB\x03\xc0P\x01R\x10outboundUsername\x123\n" +
+	"\x11outbound_password\x18\t \x01(\tB\x06\xc0P\x02\xc8P\x01R\x10outboundPassword\x12\x12\n" +
 	"\x04name\x18\v \x01(\tR\x04name\x12@\n" +
 	"\bmetadata\x18\f \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\bmetadata\"D\n" +
 	"\tTrunkKind\x12\x10\n" +
@@ -5485,7 +5486,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"sipTrunkId\x128\n" +
 	"\areplace\x18\x02 \x01(\v2\x1c.livekit.SIPInboundTrunkInfoH\x00R\areplace\x128\n" +
 	"\x06update\x18\x03 \x01(\v2\x1e.livekit.SIPInboundTrunkUpdateH\x00R\x06updateB\b\n" +
-	"\x06action\"\xbf\v\n" +
+	"\x06action\"\xc2\v\n" +
 	"\x13SIPInboundTrunkInfo\x12/\n" +
 	"\fsip_trunk_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"sipTrunkIDR\n" +
@@ -5495,8 +5496,8 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\anumbers\x18\x04 \x03(\tR\anumbers\x12+\n" +
 	"\x11allowed_addresses\x18\x05 \x03(\tR\x10allowedAddresses\x12'\n" +
 	"\x0fallowed_numbers\x18\x06 \x03(\tR\x0eallowedNumbers\x12(\n" +
-	"\rauth_username\x18\a \x01(\tB\x03\xc0P\x01R\fauthUsername\x12(\n" +
-	"\rauth_password\x18\b \x01(\tB\x03\xc0P\x02R\fauthPassword\x12\x1d\n" +
+	"\rauth_username\x18\a \x01(\tB\x03\xc0P\x01R\fauthUsername\x12+\n" +
+	"\rauth_password\x18\b \x01(\tB\x06\xc0P\x02\xc8P\x01R\fauthPassword\x12\x1d\n" +
 	"\n" +
 	"auth_realm\x18\x13 \x01(\tR\tauthRealm\x12i\n" +
 	"\aheaders\x18\t \x03(\v2).livekit.SIPInboundTrunkInfo.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x12i\n" +
@@ -5522,13 +5523,13 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18AttributesToHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x86\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x89\x05\n" +
 	"\x15SIPInboundTrunkUpdate\x12-\n" +
 	"\anumbers\x18\x01 \x01(\v2\x13.livekit.ListUpdateR\anumbers\x12@\n" +
 	"\x11allowed_addresses\x18\x02 \x01(\v2\x13.livekit.ListUpdateR\x10allowedAddresses\x12<\n" +
 	"\x0fallowed_numbers\x18\x03 \x01(\v2\x13.livekit.ListUpdateR\x0eallowedNumbers\x12-\n" +
-	"\rauth_username\x18\x04 \x01(\tB\x03\xc0P\x01H\x00R\fauthUsername\x88\x01\x01\x12-\n" +
-	"\rauth_password\x18\x05 \x01(\tB\x03\xc0P\x02H\x01R\fauthPassword\x88\x01\x01\x12\"\n" +
+	"\rauth_username\x18\x04 \x01(\tB\x03\xc0P\x01H\x00R\fauthUsername\x88\x01\x01\x120\n" +
+	"\rauth_password\x18\x05 \x01(\tB\x06\xc0P\x02\xc8P\x01H\x01R\fauthPassword\x88\x01\x01\x12\"\n" +
 	"\n" +
 	"auth_realm\x18\t \x01(\tH\x02R\tauthRealm\x88\x01\x01\x12\x17\n" +
 	"\x04name\x18\x06 \x01(\tH\x03R\x04name\x88\x01\x01\x12E\n" +
@@ -5550,7 +5551,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"sipTrunkId\x129\n" +
 	"\areplace\x18\x02 \x01(\v2\x1d.livekit.SIPOutboundTrunkInfoH\x00R\areplace\x129\n" +
 	"\x06update\x18\x03 \x01(\v2\x1f.livekit.SIPOutboundTrunkUpdateH\x00R\x06updateB\b\n" +
-	"\x06action\"\xed\t\n" +
+	"\x06action\"\xf0\t\n" +
 	"\x14SIPOutboundTrunkInfo\x12/\n" +
 	"\fsip_trunk_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"sipTrunkIDR\n" +
@@ -5561,8 +5562,8 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x13destination_country\x18\x0e \x01(\tR\x12destinationCountry\x123\n" +
 	"\ttransport\x18\x05 \x01(\x0e2\x15.livekit.SIPTransportR\ttransport\x12\x18\n" +
 	"\anumbers\x18\x06 \x03(\tR\anumbers\x12(\n" +
-	"\rauth_username\x18\a \x01(\tB\x03\xc0P\x01R\fauthUsername\x12(\n" +
-	"\rauth_password\x18\b \x01(\tB\x03\xc0P\x02R\fauthPassword\x12j\n" +
+	"\rauth_username\x18\a \x01(\tB\x03\xc0P\x01R\fauthUsername\x12+\n" +
+	"\rauth_password\x18\b \x01(\tB\x06\xc0P\x02\xc8P\x01R\fauthPassword\x12j\n" +
 	"\aheaders\x18\t \x03(\v2*.livekit.SIPOutboundTrunkInfo.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x12j\n" +
 	"\x15headers_to_attributes\x18\n" +
 	" \x03(\v26.livekit.SIPOutboundTrunkInfo.HeadersToAttributesEntryR\x13headersToAttributes\x12j\n" +
@@ -5583,14 +5584,14 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18AttributesToHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc5\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xc8\x05\n" +
 	"\x16SIPOutboundTrunkUpdate\x12\x1d\n" +
 	"\aaddress\x18\x01 \x01(\tH\x00R\aaddress\x88\x01\x01\x128\n" +
 	"\ttransport\x18\x02 \x01(\x0e2\x15.livekit.SIPTransportH\x01R\ttransport\x88\x01\x01\x124\n" +
 	"\x13destination_country\x18\t \x01(\tH\x02R\x12destinationCountry\x88\x01\x01\x12-\n" +
 	"\anumbers\x18\x03 \x01(\v2\x13.livekit.ListUpdateR\anumbers\x12-\n" +
-	"\rauth_username\x18\x04 \x01(\tB\x03\xc0P\x01H\x03R\fauthUsername\x88\x01\x01\x12-\n" +
-	"\rauth_password\x18\x05 \x01(\tB\x03\xc0P\x02H\x04R\fauthPassword\x88\x01\x01\x12\x17\n" +
+	"\rauth_username\x18\x04 \x01(\tB\x03\xc0P\x01H\x03R\fauthUsername\x88\x01\x01\x120\n" +
+	"\rauth_password\x18\x05 \x01(\tB\x06\xc0P\x02\xc8P\x01H\x04R\fauthPassword\x88\x01\x01\x12\x17\n" +
 	"\x04name\x18\x06 \x01(\tH\x05R\x04name\x88\x01\x01\x12E\n" +
 	"\bmetadata\x18\a \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01H\x06R\bmetadata\x88\x01\x01\x12O\n" +
 	"\x10media_encryption\x18\b \x01(\x0e2\x1b.livekit.SIPMediaEncryptionB\x02\x18\x01H\aR\x0fmediaEncryption\x88\x01\x01\x12-\n" +
@@ -5733,13 +5734,13 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x1bListSIPDispatchRuleResponse\x122\n" +
 	"\x05items\x18\x01 \x03(\v2\x1c.livekit.SIPDispatchRuleInfoR\x05items\"e\n" +
 	"\x1cDeleteSIPDispatchRuleRequest\x12E\n" +
-	"\x14sip_dispatch_rule_id\x18\x01 \x01(\tB\x14\xbaP\x11sipDispatchRuleIDR\x11sipDispatchRuleId\"\xe8\x04\n" +
+	"\x14sip_dispatch_rule_id\x18\x01 \x01(\tB\x14\xbaP\x11sipDispatchRuleIDR\x11sipDispatchRuleId\"\xeb\x04\n" +
 	"\x11SIPOutboundConfig\x12\x1a\n" +
 	"\bhostname\x18\x01 \x01(\tR\bhostname\x12/\n" +
 	"\x13destination_country\x18\a \x01(\tR\x12destinationCountry\x123\n" +
 	"\ttransport\x18\x02 \x01(\x0e2\x15.livekit.SIPTransportR\ttransport\x12(\n" +
-	"\rauth_username\x18\x03 \x01(\tB\x03\xc0P\x01R\fauthUsername\x12(\n" +
-	"\rauth_password\x18\x04 \x01(\tB\x03\xc0P\x02R\fauthPassword\x12g\n" +
+	"\rauth_username\x18\x03 \x01(\tB\x03\xc0P\x01R\fauthUsername\x12+\n" +
+	"\rauth_password\x18\x04 \x01(\tB\x06\xc0P\x02\xc8P\x01R\fauthPassword\x12g\n" +
 	"\x15headers_to_attributes\x18\x05 \x03(\v23.livekit.SIPOutboundConfig.HeadersToAttributesEntryR\x13headersToAttributes\x12g\n" +
 	"\x15attributes_to_headers\x18\x06 \x03(\v23.livekit.SIPOutboundConfig.AttributesToHeadersEntryR\x13attributesToHeaders\x12\x1b\n" +
 	"\tfrom_host\x18\b \x01(\tR\bfromHost\x1aF\n" +

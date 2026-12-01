@@ -70,6 +70,65 @@ func TestSDPUtilFunctions(t *testing.T) {
 	require.Equal(t, "0", bundleMid)
 }
 
+func TestExtractICECredential(t *testing.T) {
+	const header = "v=0\r\no=- 1 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\n"
+	section := func(port, mid, ufrag, pwd string) string {
+		return "m=audio " + port + " UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4 0.0.0.0\r\n" +
+			"a=ice-ufrag:" + ufrag + "\r\na=ice-pwd:" + pwd + "\r\na=mid:" + mid + "\r\na=rtpmap:111 opus/48000/2\r\n"
+	}
+
+	tests := []struct {
+		name          string
+		sdp           string
+		expectedUfrag string
+		expectedPwd   string
+		expectedErr   error
+	}{
+		{
+			// a browser gives a rejected section its own credentials in an ICE restart offer
+			name:          "rejected section outside the bundle",
+			sdp:           header + "a=group:BUNDLE 0 2\r\n" + section("9", "0", "new0", "newpwd0") + section("0", "1", "rej1", "rejpwd1") + section("9", "2", "new0", "newpwd0"),
+			expectedUfrag: "new0",
+			expectedPwd:   "newpwd0",
+		},
+		{
+			name:          "bundle-tagged section is not the first",
+			sdp:           header + "a=group:BUNDLE 1 0\r\n" + section("9", "0", "other", "otherpwd") + section("9", "1", "tagged", "taggedpwd"),
+			expectedUfrag: "tagged",
+			expectedPwd:   "taggedpwd",
+		},
+		{
+			name:          "session-level credentials",
+			sdp:           header + "a=group:BUNDLE 0\r\na=ice-ufrag:session\r\na=ice-pwd:sessionpwd\r\n" + section("9", "0", "media", "mediapwd"),
+			expectedUfrag: "session",
+			expectedPwd:   "sessionpwd",
+		},
+		{
+			name:          "first section without bundle",
+			sdp:           header + section("9", "0", "first", "firstpwd") + section("9", "1", "second", "secondpwd"),
+			expectedUfrag: "first",
+			expectedPwd:   "firstpwd",
+		},
+		{
+			name:        "bundle-tagged section without credentials",
+			sdp:         header + "a=group:BUNDLE 1 0\r\n" + section("9", "0", "other", "otherpwd") + "m=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4 0.0.0.0\r\na=mid:1\r\na=rtpmap:111 opus/48000/2\r\n",
+			expectedErr: webrtc.ErrSessionDescriptionMissingIceUfrag,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed, err := (&webrtc.SessionDescription{Type: webrtc.SDPTypeOffer, SDP: tc.sdp}).Unmarshal()
+			require.NoError(t, err)
+
+			ufrag, pwd, err := ExtractICECredential(parsed)
+			require.ErrorIs(t, err, tc.expectedErr)
+			require.Equal(t, tc.expectedUfrag, ufrag)
+			require.Equal(t, tc.expectedPwd, pwd)
+		})
+	}
+}
+
 func TestCodecsFromMediaDescriptionRepeatedFormats(t *testing.T) {
 	sd := webrtc.SessionDescription{
 		Type: webrtc.SDPTypeOffer,

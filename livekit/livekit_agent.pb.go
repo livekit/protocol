@@ -550,9 +550,16 @@ type JobState struct {
 	// attempt's start to the next attempt's start, in nanoseconds
 	AgentFailedAttemptsNs int64 `protobuf:"varint,14,opt,name=agent_failed_attempts_ns,json=agentFailedAttemptsNs,proto3" json:"agent_failed_attempts_ns,omitempty"`
 	// workers asked to take this attempt, the one that took it included
-	WorkersAsked  uint32 `protobuf:"varint,15,opt,name=workers_asked,json=workersAsked,proto3" json:"workers_asked,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	WorkersAsked uint32 `protobuf:"varint,15,opt,name=workers_asked,json=workersAsked,proto3" json:"workers_asked,omitempty"`
+	// when a room node wrote the job's join report as connected, cancelled or
+	// failed, in Unix nanoseconds. Another room node does not write it again.
+	JoinReportedAt int64 `protobuf:"varint,16,opt,name=join_reported_at,json=joinReportedAt,proto3" json:"join_reported_at,omitempty"`
+	// when a room node wrote the job's join report as an abandoned join that
+	// counts, in Unix nanoseconds. Another room node does not write a second
+	// abandoned join, but still writes a connected one.
+	JoinAbandonedAt int64 `protobuf:"varint,17,opt,name=join_abandoned_at,json=joinAbandonedAt,proto3" json:"join_abandoned_at,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *JobState) Reset() {
@@ -686,6 +693,20 @@ func (x *JobState) GetAgentFailedAttemptsNs() int64 {
 func (x *JobState) GetWorkersAsked() uint32 {
 	if x != nil {
 		return x.WorkersAsked
+	}
+	return 0
+}
+
+func (x *JobState) GetJoinReportedAt() int64 {
+	if x != nil {
+		return x.JoinReportedAt
+	}
+	return 0
+}
+
+func (x *JobState) GetJoinAbandonedAt() int64 {
+	if x != nil {
+		return x.JoinAbandonedAt
 	}
 	return 0
 }
@@ -2462,7 +2483,7 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
-	"\f_participant\"\xc0\x04\n" +
+	"\f_participant\"\x96\x05\n" +
 	"\bJobState\x12*\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x12.livekit.JobStatusR\x06status\x12\x14\n" +
 	"\x05error\x18\x02 \x01(\tR\x05error\x12\x1d\n" +
@@ -2484,7 +2505,9 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\battempts\x18\f \x01(\rR\battempts\x12(\n" +
 	"\x10first_started_at\x18\r \x01(\x03R\x0efirstStartedAt\x127\n" +
 	"\x18agent_failed_attempts_ns\x18\x0e \x01(\x03R\x15agentFailedAttemptsNs\x12#\n" +
-	"\rworkers_asked\x18\x0f \x01(\rR\fworkersAsked\"\x94\x04\n" +
+	"\rworkers_asked\x18\x0f \x01(\rR\fworkersAsked\x12(\n" +
+	"\x10join_reported_at\x18\x10 \x01(\x03R\x0ejoinReportedAt\x12*\n" +
+	"\x11join_abandoned_at\x18\x11 \x01(\x03R\x0fjoinAbandonedAt\"\x94\x04\n" +
 	"\rWorkerMessage\x12<\n" +
 	"\bregister\x18\x01 \x01(\v2\x1e.livekit.RegisterWorkerRequestH\x00R\bregister\x12C\n" +
 	"\favailability\x18\x02 \x01(\v2\x1d.livekit.AvailabilityResponseH\x00R\favailability\x12B\n" +

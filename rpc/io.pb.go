@@ -1152,12 +1152,15 @@ func (x *EvaluateSIPDispatchRulesResponse) GetFeatureFlags() map[string]string {
 }
 
 type SIPCallObservability struct {
-	state         protoimpl.MessageState  `protogen:"open.v1"`
-	Destination   string                  `protobuf:"bytes,1,opt,name=destination,proto3" json:"destination,omitempty"`
-	LifetimeDays  uint32                  `protobuf:"varint,2,opt,name=lifetime_days,json=lifetimeDays,proto3" json:"lifetime_days,omitempty"`
-	CarrierId     string                  `protobuf:"bytes,3,opt,name=carrier_id,json=carrierId,proto3" json:"carrier_id,omitempty"`
-	CountryCode   string                  `protobuf:"bytes,4,opt,name=country_code,json=countryCode,proto3" json:"country_code,omitempty"`
-	NumberType    livekit.PhoneNumberType `protobuf:"varint,5,opt,name=number_type,json=numberType,proto3,enum=livekit.PhoneNumberType" json:"number_type,omitempty"`
+	state        protoimpl.MessageState  `protogen:"open.v1"`
+	Destination  string                  `protobuf:"bytes,1,opt,name=destination,proto3" json:"destination,omitempty"`
+	LifetimeDays uint32                  `protobuf:"varint,2,opt,name=lifetime_days,json=lifetimeDays,proto3" json:"lifetime_days,omitempty"`
+	CarrierId    string                  `protobuf:"bytes,3,opt,name=carrier_id,json=carrierId,proto3" json:"carrier_id,omitempty"`
+	CountryCode  string                  `protobuf:"bytes,4,opt,name=country_code,json=countryCode,proto3" json:"country_code,omitempty"`
+	NumberType   livekit.PhoneNumberType `protobuf:"varint,5,opt,name=number_type,json=numberType,proto3,enum=livekit.PhoneNumberType" json:"number_type,omitempty"`
+	// In E.164. For outbound calls, this should be the true `From`
+	// number even when the From header shows another caller ID.
+	PhoneNumber   string `protobuf:"bytes,6,opt,name=phone_number,json=phoneNumber,proto3" json:"phone_number,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1225,6 +1228,13 @@ func (x *SIPCallObservability) GetNumberType() livekit.PhoneNumberType {
 		return x.NumberType
 	}
 	return livekit.PhoneNumberType(0)
+}
+
+func (x *SIPCallObservability) GetPhoneNumber() string {
+	if x != nil {
+		return x.PhoneNumber
+	}
+	return ""
 }
 
 type UpdateSIPCallStateRequest struct {
@@ -1563,7 +1573,7 @@ const file_rpc_io_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
 	"\x11FeatureFlagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xda\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xfd\x01\n" +
 	"\x14SIPCallObservability\x12 \n" +
 	"\vdestination\x18\x01 \x01(\tR\vdestination\x12#\n" +
 	"\rlifetime_days\x18\x02 \x01(\rR\flifetimeDays\x12\x1d\n" +
@@ -1571,7 +1581,8 @@ const file_rpc_io_proto_rawDesc = "" +
 	"carrier_id\x18\x03 \x01(\tR\tcarrierId\x12!\n" +
 	"\fcountry_code\x18\x04 \x01(\tR\vcountryCode\x129\n" +
 	"\vnumber_type\x18\x05 \x01(\x0e2\x18.livekit.PhoneNumberTypeR\n" +
-	"numberType\"\x8d\x01\n" +
+	"numberType\x12!\n" +
+	"\fphone_number\x18\x06 \x01(\tR\vphoneNumber\"\x8d\x01\n" +
 	"\x19UpdateSIPCallStateRequest\x121\n" +
 	"\tcall_info\x18\x01 \x01(\v2\x14.livekit.SIPCallInfoR\bcallInfo\x12=\n" +
 	"\rtransfer_info\x18\x02 \x01(\v2\x18.livekit.SIPTransferInfoR\ftransferInfo\"M\n" +

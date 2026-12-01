@@ -787,10 +787,10 @@ func (s *AgentThreadGrant) CanList(scope string) bool {
 	return s != nil && s.List && s.inScope(scope)
 }
 
-// CanUpdate reports whether the holder may change any thread's attributes and
-// idle TTL, which only a project-wide grant may.
-func (s *AgentThreadGrant) CanUpdate() bool {
-	return s != nil && s.All && s.Write
+// CanUpdate reports whether the holder may change threadID's attributes and
+// idle TTL.
+func (s *AgentThreadGrant) CanUpdate(threadID string) bool {
+	return s != nil && s.Write && s.includes(threadID)
 }
 
 // CanRead reports whether the holder may read threadID.
