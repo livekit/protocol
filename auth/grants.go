@@ -292,6 +292,9 @@ type VideoGrant struct {
 	// if a participant can manage an agent session via RemoteSession
 	CanManageAgentSession *bool `json:"canManageAgentSession,omitempty"`
 
+	// Sensitivity classes of data packets a participant may receive, e.g. ["call_input"] for SC_CALL_INPUT
+	CanReceiveSensitiveData []string `json:"canReceiveSensitiveData,omitempty"`
+
 	// destination room which this participant can forward to
 	DestinationRoom string `json:"destinationRoom,omitempty"`
 }
@@ -325,6 +328,13 @@ func (v *VideoGrant) SetCanSubscribeMetrics(val bool) {
 
 func (v *VideoGrant) SetCanManageAgentSession(val bool) {
 	v.CanManageAgentSession = &val
+}
+
+func (v *VideoGrant) SetCanReceiveSensitiveData(classes []livekit.SensitivityClass) {
+	v.CanReceiveSensitiveData = nil
+	for _, c := range normalizeSensitivityClasses(classes) {
+		v.CanReceiveSensitiveData = append(v.CanReceiveSensitiveData, sensitivityClassToString(c))
+	}
 }
 
 func (v *VideoGrant) GetCanPublish() bool {
@@ -398,6 +408,26 @@ func (v *VideoGrant) GetCanManageAgentSession() bool {
 	return *v.CanManageAgentSession
 }
 
+func (v *VideoGrant) GetCanReceiveSensitiveData() []livekit.SensitivityClass {
+	var classes []livekit.SensitivityClass
+	for _, s := range v.CanReceiveSensitiveData {
+		classes = append(classes, sensitivityClassToProto(s))
+	}
+	return normalizeSensitivityClasses(classes)
+}
+
+func (v *VideoGrant) CanReceiveSensitivityClass(c livekit.SensitivityClass) bool {
+	if c == livekit.SensitivityClass_SC_NONE {
+		return false
+	}
+	for _, s := range v.CanReceiveSensitiveData {
+		if sensitivityClassToProto(s) == c {
+			return true
+		}
+	}
+	return false
+}
+
 func (v *VideoGrant) MatchesPermission(permission *livekit.ParticipantPermission) bool {
 	if permission == nil {
 		return false
@@ -431,6 +461,9 @@ func (v *VideoGrant) MatchesPermission(permission *livekit.ParticipantPermission
 	if v.GetCanManageAgentSession() != permission.CanManageAgentSession {
 		return false
 	}
+	if !slices.Equal(v.GetCanReceiveSensitiveData(), normalizeSensitivityClasses(permission.CanReceiveSensitiveData)) {
+		return false
+	}
 
 	return true
 }
@@ -450,20 +483,22 @@ func (v *VideoGrant) UpdateFromPermission(permission *livekit.ParticipantPermiss
 	// Agent is skipped, it comes only from a signed token
 	v.SetCanSubscribeMetrics(permission.CanSubscribeMetrics)
 	v.SetCanManageAgentSession(permission.CanManageAgentSession)
+	v.SetCanReceiveSensitiveData(permission.CanReceiveSensitiveData)
 }
 
 func (v *VideoGrant) ToPermission() *livekit.ParticipantPermission {
 	return &livekit.ParticipantPermission{
-		CanPublish:            v.GetCanPublish(),
-		CanPublishData:        v.GetCanPublishData(),
-		CanSubscribe:          v.GetCanSubscribe(),
-		CanPublishSources:     v.GetCanPublishSources(),
-		CanUpdateMetadata:     v.GetCanUpdateOwnMetadata(),
-		Hidden:                v.Hidden,
-		Recorder:              v.Recorder,
-		Agent:                 v.Agent,
-		CanSubscribeMetrics:   v.GetCanSubscribeMetrics(),
-		CanManageAgentSession: v.GetCanManageAgentSession(),
+		CanPublish:              v.GetCanPublish(),
+		CanPublishData:          v.GetCanPublishData(),
+		CanSubscribe:            v.GetCanSubscribe(),
+		CanPublishSources:       v.GetCanPublishSources(),
+		CanUpdateMetadata:       v.GetCanUpdateOwnMetadata(),
+		Hidden:                  v.Hidden,
+		Recorder:                v.Recorder,
+		Agent:                   v.Agent,
+		CanSubscribeMetrics:     v.GetCanSubscribeMetrics(),
+		CanManageAgentSession:   v.GetCanManageAgentSession(),
+		CanReceiveSensitiveData: v.GetCanReceiveSensitiveData(),
 	}
 }
 
@@ -509,6 +544,8 @@ func (v *VideoGrant) Clone() *VideoGrant {
 		clone.CanManageAgentSession = &canManageAgentSession
 	}
 
+	clone.CanReceiveSensitiveData = slices.Clone(v.CanReceiveSensitiveData)
+
 	return &clone
 }
 
@@ -547,6 +584,7 @@ func (v *VideoGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 
 	logBoolPtr("CanSubscribeMetrics", v.CanSubscribeMetrics)
 	logBoolPtr("CanManageAgentSession", v.CanManageAgentSession)
+	e.AddArray("CanReceiveSensitiveData", logger.StringSlice(v.CanReceiveSensitiveData))
 	e.AddString("DestinationRoom", v.DestinationRoom)
 	return nil
 }
@@ -895,6 +933,32 @@ func sourceToProto(sourceStr string) livekit.TrackSource {
 		return livekit.TrackSource(val)
 	}
 	return livekit.TrackSource_UNKNOWN
+}
+
+const sensitivityClassPrefix = "SC_"
+
+func sensitivityClassToString(c livekit.SensitivityClass) string {
+	return strings.ToLower(strings.TrimPrefix(c.String(), sensitivityClassPrefix))
+}
+
+func sensitivityClassToProto(s string) livekit.SensitivityClass {
+	for v, name := range livekit.SensitivityClass_name {
+		if strings.EqualFold(strings.TrimPrefix(name, sensitivityClassPrefix), s) {
+			return livekit.SensitivityClass(v)
+		}
+	}
+	return livekit.SensitivityClass_SC_NONE
+}
+
+func normalizeSensitivityClasses(classes []livekit.SensitivityClass) []livekit.SensitivityClass {
+	var out []livekit.SensitivityClass
+	for _, c := range classes {
+		if _, known := livekit.SensitivityClass_name[int32(c)]; known && c != livekit.SensitivityClass_SC_NONE {
+			out = append(out, c)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 func kindFromProto(source livekit.ParticipantInfo_Kind) string {
