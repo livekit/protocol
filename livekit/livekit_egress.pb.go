@@ -2675,6 +2675,8 @@ type AzureBlobUpload struct {
 	AccountName   string                 `protobuf:"bytes,1,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
 	AccountKey    string                 `protobuf:"bytes,2,opt,name=account_key,json=accountKey,proto3" json:"account_key,omitempty"`
 	ContainerName string                 `protobuf:"bytes,3,opt,name=container_name,json=containerName,proto3" json:"container_name,omitempty"`
+	// Shared access signature (SAS) token, used instead of account_key. Scope it to the container, with write and create permissions.
+	SasToken      string `protobuf:"bytes,4,opt,name=sas_token,json=sasToken,proto3" json:"sas_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2726,6 +2728,13 @@ func (x *AzureBlobUpload) GetAccountKey() string {
 func (x *AzureBlobUpload) GetContainerName() string {
 	if x != nil {
 		return x.ContainerName
+	}
+	return ""
+}
+
+func (x *AzureBlobUpload) GetSasToken() string {
+	if x != nil {
+		return x.SasToken
 	}
 	return ""
 }
@@ -5956,12 +5965,13 @@ const file_livekit_egress_proto_rawDesc = "" +
 	"\tGCPUpload\x12(\n" +
 	"\vcredentials\x18\x01 \x01(\tB\x06\xc0P\x02\xc8P\x01R\vcredentials\x12\x16\n" +
 	"\x06bucket\x18\x02 \x01(\tR\x06bucket\x12*\n" +
-	"\x05proxy\x18\x03 \x01(\v2\x14.livekit.ProxyConfigR\x05proxy\"\x89\x01\n" +
+	"\x05proxy\x18\x03 \x01(\v2\x14.livekit.ProxyConfigR\x05proxy\"\xae\x01\n" +
 	"\x0fAzureBlobUpload\x12&\n" +
 	"\faccount_name\x18\x01 \x01(\tB\x03\xc0P\x01R\vaccountName\x12'\n" +
 	"\vaccount_key\x18\x02 \x01(\tB\x06\xc0P\x02\xc8P\x01R\n" +
 	"accountKey\x12%\n" +
-	"\x0econtainer_name\x18\x03 \x01(\tR\rcontainerName\"\xa1\x01\n" +
+	"\x0econtainer_name\x18\x03 \x01(\tR\rcontainerName\x12#\n" +
+	"\tsas_token\x18\x04 \x01(\tB\x06\xc0P\x02\xc8P\x01R\bsasToken\"\xa1\x01\n" +
 	"\fAliOSSUpload\x12%\n" +
 	"\n" +
 	"access_key\x18\x01 \x01(\tB\x06\xc0P\x02\xc8P\x01R\taccessKey\x12\x1e\n" +

@@ -312,6 +312,27 @@ func TestRoomConfiguration_CheckCredentials(t *testing.T) {
 		require.ErrorIs(t, config.CheckCredentials(), ErrSensitiveCredentials)
 	})
 
+	t.Run("room file output with Azure SAS token fails", func(t *testing.T) {
+		config := &RoomConfiguration{
+			Egress: &livekit.RoomEgress{
+				Room: &livekit.RoomCompositeEgressRequest{
+					FileOutputs: []*livekit.EncodedFileOutput{
+						{
+							Output: &livekit.EncodedFileOutput_Azure{
+								Azure: &livekit.AzureBlobUpload{
+									AccountName:   "account",
+									SasToken:      "sv=2024-11-04&sig=abc", // This should trigger error
+									ContainerName: "container",
+								},
+							},
+						},
+					},
+				},
+			},
+		}
+		require.ErrorIs(t, config.CheckCredentials(), ErrSensitiveCredentials)
+	})
+
 	t.Run("room segment output with AliOSS secret fails", func(t *testing.T) {
 		config := &RoomConfiguration{
 			Egress: &livekit.RoomEgress{
