@@ -3493,8 +3493,44 @@ type DataPacket struct {
 	Sequence uint32 `protobuf:"varint,16,opt,name=sequence,proto3" json:"sequence,omitempty"`
 	// sid of the user that sent the message
 	ParticipantSid string `protobuf:"bytes,17,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Set exclusively by the SFU when an agent sends a packet "on behalf" of another participant, a
+	// concept (as of late 2026) exclusively used with data streams / encrypted pacets which may contain
+	// data streams. These fields make it possible to validate (on the client end) that every packet in a
+	// data stream is being sent consistently by the same participant.
+	//
+	// In server protocol versions <= 19:
+	//   - The SFU doesn't know about `data_stream_on_behalf_of_identity` or `data_stream_actual_sender_identity`,
+	//     so it forwards whatever a client put in them. Receivers must ignore their contents by convention.
+	//   - For a text stream header sent on behalf of another participant, the SFU leaves `participant_identity`
+	//     as that participant (instead of overwriting it with the agent's identity) and sets `generated` in the
+	//     data stream header to signify this. Note that a data stream's chunks and trailer still are tagged with
+	//     the agent's identity by the client.
+	//   - For an encrypted packet, the SFU can't see inside the payload, so `participant_identity` is always
+	//     overwritten with the agent's identity.
+	//
+	// In server protocol versions >= 20:
+	//   - The SFU clears both `data_stream_*` fields on every packet it forwards, replacing anything a
+	//     client sent, so they're empty unless the packet was sent on behalf of another participant.
+	//   - If an agent sends a text stream header or encrypted packet on behalf of another participant:
+	//   - For backwards compatibility, `participant_identity` keeps the same meaning as in protocol <= 19
+	//     (the other participant for header, the agent for encrypted packets).
+	//   - The participant it was sent on behalf of is written into `data_stream_on_behalf_of_identity`.
+	//   - The agent that actually sent it is written into `data_stream_actual_sender_identity` ("" if the
+	//     agent is hidden).
+	//   - Receivers that read these `data_stream_*` fields should ignore `participant_identity` whenever
+	//     `data_stream_on_behalf_of_identity` is set, and should:
+	//   - Check that a stream's chunks and trailer come from the same actual sender as its header.
+	//   - For encrypted packets, only accept `data_stream_on_behalf_of_identity` after decrypting and
+	//     confirming the payload is a data stream packet.
+	//   - Only start relying on these fields once every server node is on protocol >= 20, since they're
+	//     set on the publisher's node.
+	//
+	// The participant this packet was sent on behalf of.
+	DataStreamOnBehalfOfIdentity string `protobuf:"bytes,19,opt,name=data_stream_on_behalf_of_identity,json=dataStreamOnBehalfOfIdentity,proto3" json:"data_stream_on_behalf_of_identity,omitempty"`
+	// The participant that actually sent this packet ("" if it is hidden).
+	DataStreamActualSenderIdentity string `protobuf:"bytes,20,opt,name=data_stream_actual_sender_identity,json=dataStreamActualSenderIdentity,proto3" json:"data_stream_actual_sender_identity,omitempty"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
 }
 
 func (x *DataPacket) Reset() {
@@ -3684,6 +3720,20 @@ func (x *DataPacket) GetSequence() uint32 {
 func (x *DataPacket) GetParticipantSid() string {
 	if x != nil {
 		return x.ParticipantSid
+	}
+	return ""
+}
+
+func (x *DataPacket) GetDataStreamOnBehalfOfIdentity() string {
+	if x != nil {
+		return x.DataStreamOnBehalfOfIdentity
+	}
+	return ""
+}
+
+func (x *DataPacket) GetDataStreamActualSenderIdentity() string {
+	if x != nil {
+		return x.DataStreamActualSenderIdentity
 	}
 	return ""
 }
@@ -7182,7 +7232,7 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\vMODE_UNUSED\x10\x00\x12 \n" +
 	"\x1cONE_SPATIAL_LAYER_PER_STREAM\x10\x01\x12&\n" +
 	"\"MULTIPLE_SPATIAL_LAYERS_PER_STREAM\x10\x02\x123\n" +
-	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\x8c\b\n" +
+	"/ONE_SPATIAL_LAYER_PER_STREAM_INCOMPLETE_RTCP_SR\x10\x03\"\xa1\t\n" +
 	"\n" +
 	"DataPacket\x120\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x18.livekit.DataPacket.KindB\x02\x18\x01R\x04kind\x121\n" +
@@ -7204,7 +7254,9 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\x0estream_trailer\x18\x0f \x01(\v2\x1b.livekit.DataStream.TrailerH\x00R\rstreamTrailer\x12E\n" +
 	"\x10encrypted_packet\x18\x12 \x01(\v2\x18.livekit.EncryptedPacketH\x00R\x0fencryptedPacket\x12\x1a\n" +
 	"\bsequence\x18\x10 \x01(\rR\bsequence\x12'\n" +
-	"\x0fparticipant_sid\x18\x11 \x01(\tR\x0eparticipantSid\"\x1f\n" +
+	"\x0fparticipant_sid\x18\x11 \x01(\tR\x0eparticipantSid\x12G\n" +
+	"!data_stream_on_behalf_of_identity\x18\x13 \x01(\tR\x1cdataStreamOnBehalfOfIdentity\x12J\n" +
+	"\"data_stream_actual_sender_identity\x18\x14 \x01(\tR\x1edataStreamActualSenderIdentity\"\x1f\n" +
 	"\x04Kind\x12\f\n" +
 	"\bRELIABLE\x10\x00\x12\t\n" +
 	"\x05LOSSY\x10\x01B\a\n" +
