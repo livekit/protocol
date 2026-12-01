@@ -75,7 +75,7 @@ const (
 	ScenarioGroupPrefix                = "SCNG_"
 	AgentThreadPrefix                  = "AT_"
 	AgentStreamPrefix                  = "AST_" // ST_ is SIPTrunkPrefix
-	SecureInputPrefix                  = "SI_"
+	SensitiveInputPrefix               = "SI_"
 )
 
 const (

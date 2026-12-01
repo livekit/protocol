@@ -1016,32 +1016,32 @@ message SubscribedAudioCodec {
   bool enabled = 2;
 }
 
-message SecureInputInfo {
-  string secure_input_id = 1 [(logger.name) = "secureInputID"];
+message SensitiveInputInfo {
+  string sensitive_input_id = 1 [(logger.name) = "sensitiveInputID"];
 }
 
-message StopSecureInputResponse {}
+message StopSensitiveInputResponse {}
 
-message ListSecureInputsResponse {
-  repeated SecureInputInfo secure_inputs = 1;
+message ListSensitiveInputsResponse {
+  repeated SensitiveInputInfo sensitive_inputs = 1;
 }
 
-// Why a secure input request failed, attached to the error.
-message SecureInputError {
-  SecureInputErrorReason reason = 1;
+// Why a sensitive input request failed, attached to the error.
+message SensitiveInputError {
+  SensitiveInputErrorReason reason = 1;
 }
 
-enum SecureInputErrorReason {
-  SECURE_INPUT_ERROR_UNKNOWN = 0;
-  // Secure input is turned off. Start only.
-  SECURE_INPUT_ERROR_DISABLED = 1;
-  // The secure input ID was already stopped. Start only.
-  SECURE_INPUT_ERROR_INPUT_STOPPED = 2;
-  SECURE_INPUT_ERROR_CALL_NOT_ANSWERED = 3;
+enum SensitiveInputErrorReason {
+  SIE_UNKNOWN = 0;
+  // Sensitive input is turned off. Start only.
+  SIE_DISABLED = 1;
+  // The sensitive input ID was already stopped. Start only.
+  SIE_INPUT_STOPPED = 2;
+  SIE_CALL_NOT_ANSWERED = 3;
   // The call did not negotiate RFC 4733 telephone events, so its digits exist only in the audio.
-  SECURE_INPUT_ERROR_NO_TELEPHONE_EVENTS = 4;
+  SIE_NO_TELEPHONE_EVENTS = 4;
   // The project has no call with this ID in a room.
-  SECURE_INPUT_ERROR_CALL_NOT_FOUND = 5;
-  // The call has no secure input with this ID. Stop only.
-  SECURE_INPUT_ERROR_INPUT_NOT_FOUND = 6;
+  SIE_CALL_NOT_FOUND = 5;
+  // The call has no sensitive input with this ID. Stop only.
+  SIE_INPUT_NOT_FOUND = 6;
 }

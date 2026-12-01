@@ -78,14 +78,14 @@ service SIP {
   rpc CreateSIPParticipant(CreateSIPParticipantRequest) returns (SIPParticipantInfo);
   rpc TransferSIPParticipant(TransferSIPParticipantRequest) returns (TransferSIPParticipantResponse);
 
-  // LiveKit Cloud only. Requires SIP `call` permission. While a call has a secure input, the
+  // LiveKit Cloud only. Requires SIP `call` permission. While a call has a sensitive input, the
   // caller's voice is silenced and their keypad digits reach only participants that can receive
   // SC_CALL_INPUT.
-  rpc StartSIPSecureInput(StartSIPSecureInputRequest) returns (SecureInputInfo);
+  rpc StartSIPSensitiveInput(StartSIPSensitiveInputRequest) returns (SensitiveInputInfo);
   // LiveKit Cloud only. Requires SIP `call` permission.
-  rpc StopSIPSecureInput(StopSIPSecureInputRequest) returns (StopSecureInputResponse);
+  rpc StopSIPSensitiveInput(StopSIPSensitiveInputRequest) returns (StopSensitiveInputResponse);
   // LiveKit Cloud only. Requires SIP `call` permission.
-  rpc ListSIPSecureInputs(ListSIPSecureInputsRequest) returns (ListSecureInputsResponse);
+  rpc ListSIPSensitiveInputs(ListSIPSensitiveInputsRequest) returns (ListSensitiveInputsResponse);
 }
 
 enum SIPStatusCode {
@@ -929,18 +929,18 @@ message TransferSIPParticipantResponse {
   // NEXT ID: 5
 }
 
-message StartSIPSecureInputRequest {
+message StartSIPSensitiveInputRequest {
   // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
   string sip_call_id = 1 [(logger.name) = "sipCallID"];
 }
 
-message StopSIPSecureInputRequest {
+message StopSIPSensitiveInputRequest {
   // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
   string sip_call_id = 1 [(logger.name) = "sipCallID"];
-  string secure_input_id = 2 [(logger.name) = "secureInputID"];
+  string sensitive_input_id = 2 [(logger.name) = "sensitiveInputID"];
 }
 
-message ListSIPSecureInputsRequest {
+message ListSIPSensitiveInputsRequest {
   // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
   string sip_call_id = 1 [(logger.name) = "sipCallID"];
 }

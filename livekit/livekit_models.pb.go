@@ -985,69 +985,69 @@ func (PacketTrailerFeature) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{16}
 }
 
-type SecureInputErrorReason int32
+type SensitiveInputErrorReason int32
 
 const (
-	SecureInputErrorReason_SECURE_INPUT_ERROR_UNKNOWN SecureInputErrorReason = 0
-	// Secure input is turned off. Start only.
-	SecureInputErrorReason_SECURE_INPUT_ERROR_DISABLED SecureInputErrorReason = 1
-	// The secure input ID was already stopped. Start only.
-	SecureInputErrorReason_SECURE_INPUT_ERROR_INPUT_STOPPED     SecureInputErrorReason = 2
-	SecureInputErrorReason_SECURE_INPUT_ERROR_CALL_NOT_ANSWERED SecureInputErrorReason = 3
+	SensitiveInputErrorReason_SIE_UNKNOWN SensitiveInputErrorReason = 0
+	// Sensitive input is turned off. Start only.
+	SensitiveInputErrorReason_SIE_DISABLED SensitiveInputErrorReason = 1
+	// The sensitive input ID was already stopped. Start only.
+	SensitiveInputErrorReason_SIE_INPUT_STOPPED     SensitiveInputErrorReason = 2
+	SensitiveInputErrorReason_SIE_CALL_NOT_ANSWERED SensitiveInputErrorReason = 3
 	// The call did not negotiate RFC 4733 telephone events, so its digits exist only in the audio.
-	SecureInputErrorReason_SECURE_INPUT_ERROR_NO_TELEPHONE_EVENTS SecureInputErrorReason = 4
+	SensitiveInputErrorReason_SIE_NO_TELEPHONE_EVENTS SensitiveInputErrorReason = 4
 	// The project has no call with this ID in a room.
-	SecureInputErrorReason_SECURE_INPUT_ERROR_CALL_NOT_FOUND SecureInputErrorReason = 5
-	// The call has no secure input with this ID. Stop only.
-	SecureInputErrorReason_SECURE_INPUT_ERROR_INPUT_NOT_FOUND SecureInputErrorReason = 6
+	SensitiveInputErrorReason_SIE_CALL_NOT_FOUND SensitiveInputErrorReason = 5
+	// The call has no sensitive input with this ID. Stop only.
+	SensitiveInputErrorReason_SIE_INPUT_NOT_FOUND SensitiveInputErrorReason = 6
 )
 
-// Enum value maps for SecureInputErrorReason.
+// Enum value maps for SensitiveInputErrorReason.
 var (
-	SecureInputErrorReason_name = map[int32]string{
-		0: "SECURE_INPUT_ERROR_UNKNOWN",
-		1: "SECURE_INPUT_ERROR_DISABLED",
-		2: "SECURE_INPUT_ERROR_INPUT_STOPPED",
-		3: "SECURE_INPUT_ERROR_CALL_NOT_ANSWERED",
-		4: "SECURE_INPUT_ERROR_NO_TELEPHONE_EVENTS",
-		5: "SECURE_INPUT_ERROR_CALL_NOT_FOUND",
-		6: "SECURE_INPUT_ERROR_INPUT_NOT_FOUND",
+	SensitiveInputErrorReason_name = map[int32]string{
+		0: "SIE_UNKNOWN",
+		1: "SIE_DISABLED",
+		2: "SIE_INPUT_STOPPED",
+		3: "SIE_CALL_NOT_ANSWERED",
+		4: "SIE_NO_TELEPHONE_EVENTS",
+		5: "SIE_CALL_NOT_FOUND",
+		6: "SIE_INPUT_NOT_FOUND",
 	}
-	SecureInputErrorReason_value = map[string]int32{
-		"SECURE_INPUT_ERROR_UNKNOWN":             0,
-		"SECURE_INPUT_ERROR_DISABLED":            1,
-		"SECURE_INPUT_ERROR_INPUT_STOPPED":       2,
-		"SECURE_INPUT_ERROR_CALL_NOT_ANSWERED":   3,
-		"SECURE_INPUT_ERROR_NO_TELEPHONE_EVENTS": 4,
-		"SECURE_INPUT_ERROR_CALL_NOT_FOUND":      5,
-		"SECURE_INPUT_ERROR_INPUT_NOT_FOUND":     6,
+	SensitiveInputErrorReason_value = map[string]int32{
+		"SIE_UNKNOWN":             0,
+		"SIE_DISABLED":            1,
+		"SIE_INPUT_STOPPED":       2,
+		"SIE_CALL_NOT_ANSWERED":   3,
+		"SIE_NO_TELEPHONE_EVENTS": 4,
+		"SIE_CALL_NOT_FOUND":      5,
+		"SIE_INPUT_NOT_FOUND":     6,
 	}
 )
 
-func (x SecureInputErrorReason) Enum() *SecureInputErrorReason {
-	p := new(SecureInputErrorReason)
+func (x SensitiveInputErrorReason) Enum() *SensitiveInputErrorReason {
+	p := new(SensitiveInputErrorReason)
 	*p = x
 	return p
 }
 
-func (x SecureInputErrorReason) String() string {
+func (x SensitiveInputErrorReason) String() string {
 	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (SecureInputErrorReason) Descriptor() protoreflect.EnumDescriptor {
+func (SensitiveInputErrorReason) Descriptor() protoreflect.EnumDescriptor {
 	return file_livekit_models_proto_enumTypes[17].Descriptor()
 }
 
-func (SecureInputErrorReason) Type() protoreflect.EnumType {
+func (SensitiveInputErrorReason) Type() protoreflect.EnumType {
 	return &file_livekit_models_proto_enumTypes[17]
 }
 
-func (x SecureInputErrorReason) Number() protoreflect.EnumNumber {
+func (x SensitiveInputErrorReason) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use SecureInputErrorReason.Descriptor instead.
-func (SecureInputErrorReason) EnumDescriptor() ([]byte, []int) {
+// Deprecated: Use SensitiveInputErrorReason.Descriptor instead.
+func (SensitiveInputErrorReason) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{17}
 }
 
@@ -6668,27 +6668,27 @@ func (x *SubscribedAudioCodec) GetEnabled() bool {
 	return false
 }
 
-type SecureInputInfo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SecureInputId string                 `protobuf:"bytes,1,opt,name=secure_input_id,json=secureInputId,proto3" json:"secure_input_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+type SensitiveInputInfo struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	SensitiveInputId string                 `protobuf:"bytes,1,opt,name=sensitive_input_id,json=sensitiveInputId,proto3" json:"sensitive_input_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
-func (x *SecureInputInfo) Reset() {
-	*x = SecureInputInfo{}
+func (x *SensitiveInputInfo) Reset() {
+	*x = SensitiveInputInfo{}
 	mi := &file_livekit_models_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SecureInputInfo) String() string {
+func (x *SensitiveInputInfo) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SecureInputInfo) ProtoMessage() {}
+func (*SensitiveInputInfo) ProtoMessage() {}
 
-func (x *SecureInputInfo) ProtoReflect() protoreflect.Message {
+func (x *SensitiveInputInfo) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_models_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -6700,38 +6700,38 @@ func (x *SecureInputInfo) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SecureInputInfo.ProtoReflect.Descriptor instead.
-func (*SecureInputInfo) Descriptor() ([]byte, []int) {
+// Deprecated: Use SensitiveInputInfo.ProtoReflect.Descriptor instead.
+func (*SensitiveInputInfo) Descriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{52}
 }
 
-func (x *SecureInputInfo) GetSecureInputId() string {
+func (x *SensitiveInputInfo) GetSensitiveInputId() string {
 	if x != nil {
-		return x.SecureInputId
+		return x.SensitiveInputId
 	}
 	return ""
 }
 
-type StopSecureInputResponse struct {
+type StopSensitiveInputResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *StopSecureInputResponse) Reset() {
-	*x = StopSecureInputResponse{}
+func (x *StopSensitiveInputResponse) Reset() {
+	*x = StopSensitiveInputResponse{}
 	mi := &file_livekit_models_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StopSecureInputResponse) String() string {
+func (x *StopSensitiveInputResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StopSecureInputResponse) ProtoMessage() {}
+func (*StopSensitiveInputResponse) ProtoMessage() {}
 
-func (x *StopSecureInputResponse) ProtoReflect() protoreflect.Message {
+func (x *StopSensitiveInputResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_models_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -6743,32 +6743,32 @@ func (x *StopSecureInputResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StopSecureInputResponse.ProtoReflect.Descriptor instead.
-func (*StopSecureInputResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use StopSensitiveInputResponse.ProtoReflect.Descriptor instead.
+func (*StopSensitiveInputResponse) Descriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{53}
 }
 
-type ListSecureInputsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SecureInputs  []*SecureInputInfo     `protobuf:"bytes,1,rep,name=secure_inputs,json=secureInputs,proto3" json:"secure_inputs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+type ListSensitiveInputsResponse struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	SensitiveInputs []*SensitiveInputInfo  `protobuf:"bytes,1,rep,name=sensitive_inputs,json=sensitiveInputs,proto3" json:"sensitive_inputs,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
-func (x *ListSecureInputsResponse) Reset() {
-	*x = ListSecureInputsResponse{}
+func (x *ListSensitiveInputsResponse) Reset() {
+	*x = ListSensitiveInputsResponse{}
 	mi := &file_livekit_models_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListSecureInputsResponse) String() string {
+func (x *ListSensitiveInputsResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListSecureInputsResponse) ProtoMessage() {}
+func (*ListSensitiveInputsResponse) ProtoMessage() {}
 
-func (x *ListSecureInputsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListSensitiveInputsResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_models_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -6780,40 +6780,40 @@ func (x *ListSecureInputsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListSecureInputsResponse.ProtoReflect.Descriptor instead.
-func (*ListSecureInputsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListSensitiveInputsResponse.ProtoReflect.Descriptor instead.
+func (*ListSensitiveInputsResponse) Descriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{54}
 }
 
-func (x *ListSecureInputsResponse) GetSecureInputs() []*SecureInputInfo {
+func (x *ListSensitiveInputsResponse) GetSensitiveInputs() []*SensitiveInputInfo {
 	if x != nil {
-		return x.SecureInputs
+		return x.SensitiveInputs
 	}
 	return nil
 }
 
-// Why a secure input request failed, attached to the error.
-type SecureInputError struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Reason        SecureInputErrorReason `protobuf:"varint,1,opt,name=reason,proto3,enum=livekit.SecureInputErrorReason" json:"reason,omitempty"`
+// Why a sensitive input request failed, attached to the error.
+type SensitiveInputError struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	Reason        SensitiveInputErrorReason `protobuf:"varint,1,opt,name=reason,proto3,enum=livekit.SensitiveInputErrorReason" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *SecureInputError) Reset() {
-	*x = SecureInputError{}
+func (x *SensitiveInputError) Reset() {
+	*x = SensitiveInputError{}
 	mi := &file_livekit_models_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *SecureInputError) String() string {
+func (x *SensitiveInputError) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*SecureInputError) ProtoMessage() {}
+func (*SensitiveInputError) ProtoMessage() {}
 
-func (x *SecureInputError) ProtoReflect() protoreflect.Message {
+func (x *SensitiveInputError) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_models_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -6825,16 +6825,16 @@ func (x *SecureInputError) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use SecureInputError.ProtoReflect.Descriptor instead.
-func (*SecureInputError) Descriptor() ([]byte, []int) {
+// Deprecated: Use SensitiveInputError.ProtoReflect.Descriptor instead.
+func (*SensitiveInputError) Descriptor() ([]byte, []int) {
 	return file_livekit_models_proto_rawDescGZIP(), []int{55}
 }
 
-func (x *SecureInputError) GetReason() SecureInputErrorReason {
+func (x *SensitiveInputError) GetReason() SensitiveInputErrorReason {
 	if x != nil {
 		return x.Reason
 	}
-	return SecureInputErrorReason_SECURE_INPUT_ERROR_UNKNOWN
+	return SensitiveInputErrorReason_SIE_UNKNOWN
 }
 
 // header properties specific to text streams
@@ -7866,14 +7866,14 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\rfilter_params\x18\x03 \x01(\v2\x15.livekit.FilterParamsR\ffilterParams\"F\n" +
 	"\x14SubscribedAudioCodec\x12\x14\n" +
 	"\x05codec\x18\x01 \x01(\tR\x05codec\x12\x18\n" +
-	"\aenabled\x18\x02 \x01(\bR\aenabled\"K\n" +
-	"\x0fSecureInputInfo\x128\n" +
-	"\x0fsecure_input_id\x18\x01 \x01(\tB\x10\xbaP\rsecureInputIDR\rsecureInputId\"\x19\n" +
-	"\x17StopSecureInputResponse\"Y\n" +
-	"\x18ListSecureInputsResponse\x12=\n" +
-	"\rsecure_inputs\x18\x01 \x03(\v2\x18.livekit.SecureInputInfoR\fsecureInputs\"K\n" +
-	"\x10SecureInputError\x127\n" +
-	"\x06reason\x18\x01 \x01(\x0e2\x1f.livekit.SecureInputErrorReasonR\x06reason*;\n" +
+	"\aenabled\x18\x02 \x01(\bR\aenabled\"W\n" +
+	"\x12SensitiveInputInfo\x12A\n" +
+	"\x12sensitive_input_id\x18\x01 \x01(\tB\x13\xbaP\x10sensitiveInputIDR\x10sensitiveInputId\"\x1c\n" +
+	"\x1aStopSensitiveInputResponse\"e\n" +
+	"\x1bListSensitiveInputsResponse\x12F\n" +
+	"\x10sensitive_inputs\x18\x01 \x03(\v2\x1b.livekit.SensitiveInputInfoR\x0fsensitiveInputs\"Q\n" +
+	"\x13SensitiveInputError\x12:\n" +
+	"\x06reason\x18\x01 \x01(\x0e2\".livekit.SensitiveInputErrorReasonR\x06reason*;\n" +
 	"\n" +
 	"AudioCodec\x12\x0e\n" +
 	"\n" +
@@ -7984,15 +7984,15 @@ const file_livekit_models_proto_rawDesc = "" +
 	"\x14PacketTrailerFeature\x12\x16\n" +
 	"\x12PTF_USER_TIMESTAMP\x10\x00\x12\x10\n" +
 	"\fPTF_FRAME_ID\x10\x01\x12\x11\n" +
-	"\rPTF_USER_DATA\x10\x02*\xa4\x02\n" +
-	"\x16SecureInputErrorReason\x12\x1e\n" +
-	"\x1aSECURE_INPUT_ERROR_UNKNOWN\x10\x00\x12\x1f\n" +
-	"\x1bSECURE_INPUT_ERROR_DISABLED\x10\x01\x12$\n" +
-	" SECURE_INPUT_ERROR_INPUT_STOPPED\x10\x02\x12(\n" +
-	"$SECURE_INPUT_ERROR_CALL_NOT_ANSWERED\x10\x03\x12*\n" +
-	"&SECURE_INPUT_ERROR_NO_TELEPHONE_EVENTS\x10\x04\x12%\n" +
-	"!SECURE_INPUT_ERROR_CALL_NOT_FOUND\x10\x05\x12&\n" +
-	"\"SECURE_INPUT_ERROR_INPUT_NOT_FOUND\x10\x06BFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
+	"\rPTF_USER_DATA\x10\x02*\xbe\x01\n" +
+	"\x19SensitiveInputErrorReason\x12\x0f\n" +
+	"\vSIE_UNKNOWN\x10\x00\x12\x10\n" +
+	"\fSIE_DISABLED\x10\x01\x12\x15\n" +
+	"\x11SIE_INPUT_STOPPED\x10\x02\x12\x19\n" +
+	"\x15SIE_CALL_NOT_ANSWERED\x10\x03\x12\x1b\n" +
+	"\x17SIE_NO_TELEPHONE_EVENTS\x10\x04\x12\x16\n" +
+	"\x12SIE_CALL_NOT_FOUND\x10\x05\x12\x17\n" +
+	"\x13SIE_INPUT_NOT_FOUND\x10\x06BFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
 var (
 	file_livekit_models_proto_rawDescOnce sync.Once
@@ -8026,7 +8026,7 @@ var file_livekit_models_proto_goTypes = []any{
 	(SubscriptionError)(0),                               // 14: livekit.SubscriptionError
 	(AudioTrackFeature)(0),                               // 15: livekit.AudioTrackFeature
 	(PacketTrailerFeature)(0),                            // 16: livekit.PacketTrailerFeature
-	(SecureInputErrorReason)(0),                          // 17: livekit.SecureInputErrorReason
+	(SensitiveInputErrorReason)(0),                       // 17: livekit.SensitiveInputErrorReason
 	(ParticipantInfo_State)(0),                           // 18: livekit.ParticipantInfo.State
 	(ParticipantInfo_Kind)(0),                            // 19: livekit.ParticipantInfo.Kind
 	(ParticipantInfo_KindDetail)(0),                      // 20: livekit.ParticipantInfo.KindDetail
@@ -8092,10 +8092,10 @@ var file_livekit_models_proto_goTypes = []any{
 	(*FilterParams)(nil),                                 // 80: livekit.FilterParams
 	(*WebhookConfig)(nil),                                // 81: livekit.WebhookConfig
 	(*SubscribedAudioCodec)(nil),                         // 82: livekit.SubscribedAudioCodec
-	(*SecureInputInfo)(nil),                              // 83: livekit.SecureInputInfo
-	(*StopSecureInputResponse)(nil),                      // 84: livekit.StopSecureInputResponse
-	(*ListSecureInputsResponse)(nil),                     // 85: livekit.ListSecureInputsResponse
-	(*SecureInputError)(nil),                             // 86: livekit.SecureInputError
+	(*SensitiveInputInfo)(nil),                           // 83: livekit.SensitiveInputInfo
+	(*StopSensitiveInputResponse)(nil),                   // 84: livekit.StopSensitiveInputResponse
+	(*ListSensitiveInputsResponse)(nil),                  // 85: livekit.ListSensitiveInputsResponse
+	(*SensitiveInputError)(nil),                          // 86: livekit.SensitiveInputError
 	nil,                                                  // 87: livekit.ParticipantInfo.AttributesEntry
 	nil,                                                  // 88: livekit.DataPacket.MetadataEntry
 	nil,                                                  // 89: livekit.RTPStats.GapHistogramEntry
@@ -8200,8 +8200,8 @@ var file_livekit_models_proto_depIdxs = []int32{
 	73, // 87: livekit.RTPForwarderState.sender_report_state:type_name -> livekit.RTCPSenderReportState
 	75, // 88: livekit.RTPForwarderState.dependency_descriptor_forwarder:type_name -> livekit.DependencyDescriptorForwarderState
 	80, // 89: livekit.WebhookConfig.filter_params:type_name -> livekit.FilterParams
-	83, // 90: livekit.ListSecureInputsResponse.secure_inputs:type_name -> livekit.SecureInputInfo
-	17, // 91: livekit.SecureInputError.reason:type_name -> livekit.SecureInputErrorReason
+	83, // 90: livekit.ListSensitiveInputsResponse.sensitive_inputs:type_name -> livekit.SensitiveInputInfo
+	17, // 91: livekit.SensitiveInputError.reason:type_name -> livekit.SensitiveInputErrorReason
 	29, // 92: livekit.DataStream.TextHeader.operation_type:type_name -> livekit.DataStream.OperationType
 	21, // 93: livekit.DataStream.Header.encryption_type:type_name -> livekit.Encryption.Type
 	95, // 94: livekit.DataStream.Header.attributes:type_name -> livekit.DataStream.Header.AttributesEntry
