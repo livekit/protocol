@@ -7,10 +7,10 @@ option ruby_package = "LiveKit::Proto";
 
 import "google/protobuf/descriptor.proto";
 
-// Which generated API surfaces leave out a field. It is separate from
-// logger.sensitivity, which controls only what the logs record. The API itself
-// still takes and returns the field: a generator or a server that serves one
-// of these surfaces reads the option and applies it.
+// Which public surfaces leave out a field. It is separate from
+// logger.sensitivity, which controls only what the logs record. A generator or
+// a server that serves one of these surfaces reads the option and applies it.
+// Internal services and the SDKs still take and return the field.
 //
 // The values are ordered: each one hides the field from every surface that
 // the values before it hide.
@@ -24,9 +24,10 @@ enum Hide {
   // model, such as a password or an access key.
   HIDE_AGENT_TOOLS = 1;
 
-  // Left out of the agent tools and of the published API reference, such as
-  // an OpenAPI spec.
-  HIDE_AGENT_TOOLS_AND_API_REFERENCE = 2;
+  // Not part of the public API: left out of the agent tools and of the
+  // published API reference, such as an OpenAPI spec. The public API refuses a
+  // request that sets the field and leaves it out of each response.
+  HIDE_AGENT_TOOLS_AND_API = 2;
 }
 
 extend google.protobuf.FieldOptions {

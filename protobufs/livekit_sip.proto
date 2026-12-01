@@ -302,9 +302,9 @@ message SIPTrunkInfo {
   // Username and password used to authenticate inbound and outbound SIP invites
   // May be empty to have no Authentication
   string inbound_username = 6 [(logger.sensitivity) = SENSITIVITY_PII];
-  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string outbound_username = 8 [(logger.sensitivity) = SENSITIVITY_PII];
-  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Human-readable name for the Trunk.
   string name = 11;
