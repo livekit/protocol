@@ -37,15 +37,15 @@ type Connector interface {
 
 	ConnectTwilioCall(context.Context, *ConnectTwilioCallRequest) (*ConnectTwilioCallResponse, error)
 
-	// LiveKit Cloud only, not supported yet. Requires `roomCreate` permission. StartSIPSecureInput
+	// LiveKit Cloud only, not supported yet. Requires `roomCreate` permission. StartSIPSensitiveInput
 	// for WhatsApp and Twilio calls.
-	StartConnectorSecureInput(context.Context, *StartConnectorSecureInputRequest) (*SecureInputInfo, error)
+	StartConnectorSensitiveInput(context.Context, *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error)
 
 	// LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
-	StopConnectorSecureInput(context.Context, *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error)
+	StopConnectorSensitiveInput(context.Context, *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error)
 
 	// LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
-	ListConnectorSecureInputs(context.Context, *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error)
+	ListConnectorSensitiveInputs(context.Context, *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error)
 }
 
 // =========================
@@ -88,9 +88,9 @@ func NewConnectorProtobufClient(baseURL string, client HTTPClient, opts ...twirp
 		serviceURL + "ConnectWhatsAppCall",
 		serviceURL + "AcceptWhatsAppCall",
 		serviceURL + "ConnectTwilioCall",
-		serviceURL + "StartConnectorSecureInput",
-		serviceURL + "StopConnectorSecureInput",
-		serviceURL + "ListConnectorSecureInputs",
+		serviceURL + "StartConnectorSensitiveInput",
+		serviceURL + "StopConnectorSensitiveInput",
+		serviceURL + "ListConnectorSensitiveInputs",
 	}
 
 	return &connectorProtobufClient{
@@ -331,26 +331,26 @@ func (c *connectorProtobufClient) callConnectTwilioCall(ctx context.Context, in 
 	return out, nil
 }
 
-func (c *connectorProtobufClient) StartConnectorSecureInput(ctx context.Context, in *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+func (c *connectorProtobufClient) StartConnectorSensitiveInput(ctx context.Context, in *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSecureInput")
-	caller := c.callStartConnectorSecureInput
+	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSensitiveInput")
+	caller := c.callStartConnectorSensitiveInput
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+		caller = func(ctx context.Context, req *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StartConnectorSecureInputRequest)
+					typedReq, ok := req.(*StartConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return c.callStartConnectorSecureInput(ctx, typedReq)
+					return c.callStartConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*SecureInputInfo)
+				typedResp, ok := resp.(*SensitiveInputInfo)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*SecureInputInfo) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*SensitiveInputInfo) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -360,8 +360,8 @@ func (c *connectorProtobufClient) StartConnectorSecureInput(ctx context.Context,
 	return caller(ctx, in)
 }
 
-func (c *connectorProtobufClient) callStartConnectorSecureInput(ctx context.Context, in *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
-	out := new(SecureInputInfo)
+func (c *connectorProtobufClient) callStartConnectorSensitiveInput(ctx context.Context, in *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
+	out := new(SensitiveInputInfo)
 	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -377,26 +377,26 @@ func (c *connectorProtobufClient) callStartConnectorSecureInput(ctx context.Cont
 	return out, nil
 }
 
-func (c *connectorProtobufClient) StopConnectorSecureInput(ctx context.Context, in *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+func (c *connectorProtobufClient) StopConnectorSensitiveInput(ctx context.Context, in *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSecureInput")
-	caller := c.callStopConnectorSecureInput
+	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSensitiveInput")
+	caller := c.callStopConnectorSensitiveInput
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+		caller = func(ctx context.Context, req *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StopConnectorSecureInputRequest)
+					typedReq, ok := req.(*StopConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return c.callStopConnectorSecureInput(ctx, typedReq)
+					return c.callStopConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*StopSecureInputResponse)
+				typedResp, ok := resp.(*StopSensitiveInputResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*StopSecureInputResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*StopSensitiveInputResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -406,8 +406,8 @@ func (c *connectorProtobufClient) StopConnectorSecureInput(ctx context.Context, 
 	return caller(ctx, in)
 }
 
-func (c *connectorProtobufClient) callStopConnectorSecureInput(ctx context.Context, in *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
-	out := new(StopSecureInputResponse)
+func (c *connectorProtobufClient) callStopConnectorSensitiveInput(ctx context.Context, in *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
+	out := new(StopSensitiveInputResponse)
 	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -423,26 +423,26 @@ func (c *connectorProtobufClient) callStopConnectorSecureInput(ctx context.Conte
 	return out, nil
 }
 
-func (c *connectorProtobufClient) ListConnectorSecureInputs(ctx context.Context, in *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+func (c *connectorProtobufClient) ListConnectorSensitiveInputs(ctx context.Context, in *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSecureInputs")
-	caller := c.callListConnectorSecureInputs
+	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSensitiveInputs")
+	caller := c.callListConnectorSensitiveInputs
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+		caller = func(ctx context.Context, req *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*ListConnectorSecureInputsRequest)
+					typedReq, ok := req.(*ListConnectorSensitiveInputsRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSecureInputsRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSensitiveInputsRequest) when calling interceptor")
 					}
-					return c.callListConnectorSecureInputs(ctx, typedReq)
+					return c.callListConnectorSensitiveInputs(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*ListSecureInputsResponse)
+				typedResp, ok := resp.(*ListSensitiveInputsResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*ListSecureInputsResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*ListSensitiveInputsResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -452,8 +452,8 @@ func (c *connectorProtobufClient) ListConnectorSecureInputs(ctx context.Context,
 	return caller(ctx, in)
 }
 
-func (c *connectorProtobufClient) callListConnectorSecureInputs(ctx context.Context, in *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
-	out := new(ListSecureInputsResponse)
+func (c *connectorProtobufClient) callListConnectorSensitiveInputs(ctx context.Context, in *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
+	out := new(ListSensitiveInputsResponse)
 	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -509,9 +509,9 @@ func NewConnectorJSONClient(baseURL string, client HTTPClient, opts ...twirp.Cli
 		serviceURL + "ConnectWhatsAppCall",
 		serviceURL + "AcceptWhatsAppCall",
 		serviceURL + "ConnectTwilioCall",
-		serviceURL + "StartConnectorSecureInput",
-		serviceURL + "StopConnectorSecureInput",
-		serviceURL + "ListConnectorSecureInputs",
+		serviceURL + "StartConnectorSensitiveInput",
+		serviceURL + "StopConnectorSensitiveInput",
+		serviceURL + "ListConnectorSensitiveInputs",
 	}
 
 	return &connectorJSONClient{
@@ -752,26 +752,26 @@ func (c *connectorJSONClient) callConnectTwilioCall(ctx context.Context, in *Con
 	return out, nil
 }
 
-func (c *connectorJSONClient) StartConnectorSecureInput(ctx context.Context, in *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+func (c *connectorJSONClient) StartConnectorSensitiveInput(ctx context.Context, in *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSecureInput")
-	caller := c.callStartConnectorSecureInput
+	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSensitiveInput")
+	caller := c.callStartConnectorSensitiveInput
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+		caller = func(ctx context.Context, req *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StartConnectorSecureInputRequest)
+					typedReq, ok := req.(*StartConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return c.callStartConnectorSecureInput(ctx, typedReq)
+					return c.callStartConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*SecureInputInfo)
+				typedResp, ok := resp.(*SensitiveInputInfo)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*SecureInputInfo) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*SensitiveInputInfo) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -781,8 +781,8 @@ func (c *connectorJSONClient) StartConnectorSecureInput(ctx context.Context, in 
 	return caller(ctx, in)
 }
 
-func (c *connectorJSONClient) callStartConnectorSecureInput(ctx context.Context, in *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
-	out := new(SecureInputInfo)
+func (c *connectorJSONClient) callStartConnectorSensitiveInput(ctx context.Context, in *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
+	out := new(SensitiveInputInfo)
 	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -798,26 +798,26 @@ func (c *connectorJSONClient) callStartConnectorSecureInput(ctx context.Context,
 	return out, nil
 }
 
-func (c *connectorJSONClient) StopConnectorSecureInput(ctx context.Context, in *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+func (c *connectorJSONClient) StopConnectorSensitiveInput(ctx context.Context, in *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSecureInput")
-	caller := c.callStopConnectorSecureInput
+	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSensitiveInput")
+	caller := c.callStopConnectorSensitiveInput
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+		caller = func(ctx context.Context, req *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StopConnectorSecureInputRequest)
+					typedReq, ok := req.(*StopConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return c.callStopConnectorSecureInput(ctx, typedReq)
+					return c.callStopConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*StopSecureInputResponse)
+				typedResp, ok := resp.(*StopSensitiveInputResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*StopSecureInputResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*StopSensitiveInputResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -827,8 +827,8 @@ func (c *connectorJSONClient) StopConnectorSecureInput(ctx context.Context, in *
 	return caller(ctx, in)
 }
 
-func (c *connectorJSONClient) callStopConnectorSecureInput(ctx context.Context, in *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
-	out := new(StopSecureInputResponse)
+func (c *connectorJSONClient) callStopConnectorSensitiveInput(ctx context.Context, in *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
+	out := new(StopSensitiveInputResponse)
 	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -844,26 +844,26 @@ func (c *connectorJSONClient) callStopConnectorSecureInput(ctx context.Context, 
 	return out, nil
 }
 
-func (c *connectorJSONClient) ListConnectorSecureInputs(ctx context.Context, in *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+func (c *connectorJSONClient) ListConnectorSensitiveInputs(ctx context.Context, in *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Connector")
-	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSecureInputs")
-	caller := c.callListConnectorSecureInputs
+	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSensitiveInputs")
+	caller := c.callListConnectorSensitiveInputs
 	if c.interceptor != nil {
-		caller = func(ctx context.Context, req *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+		caller = func(ctx context.Context, req *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 			resp, err := c.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*ListConnectorSecureInputsRequest)
+					typedReq, ok := req.(*ListConnectorSensitiveInputsRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSecureInputsRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSensitiveInputsRequest) when calling interceptor")
 					}
-					return c.callListConnectorSecureInputs(ctx, typedReq)
+					return c.callListConnectorSensitiveInputs(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*ListSecureInputsResponse)
+				typedResp, ok := resp.(*ListSensitiveInputsResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*ListSecureInputsResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*ListSensitiveInputsResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -873,8 +873,8 @@ func (c *connectorJSONClient) ListConnectorSecureInputs(ctx context.Context, in 
 	return caller(ctx, in)
 }
 
-func (c *connectorJSONClient) callListConnectorSecureInputs(ctx context.Context, in *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
-	out := new(ListSecureInputsResponse)
+func (c *connectorJSONClient) callListConnectorSensitiveInputs(ctx context.Context, in *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
+	out := new(ListSensitiveInputsResponse)
 	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
@@ -1002,14 +1002,14 @@ func (s *connectorServer) ServeHTTP(resp http.ResponseWriter, req *http.Request)
 	case "ConnectTwilioCall":
 		s.serveConnectTwilioCall(ctx, resp, req)
 		return
-	case "StartConnectorSecureInput":
-		s.serveStartConnectorSecureInput(ctx, resp, req)
+	case "StartConnectorSensitiveInput":
+		s.serveStartConnectorSensitiveInput(ctx, resp, req)
 		return
-	case "StopConnectorSecureInput":
-		s.serveStopConnectorSecureInput(ctx, resp, req)
+	case "StopConnectorSensitiveInput":
+		s.serveStopConnectorSensitiveInput(ctx, resp, req)
 		return
-	case "ListConnectorSecureInputs":
-		s.serveListConnectorSecureInputs(ctx, resp, req)
+	case "ListConnectorSensitiveInputs":
+		s.serveListConnectorSensitiveInputs(ctx, resp, req)
 		return
 	default:
 		msg := fmt.Sprintf("no handler for path %q", req.URL.Path)
@@ -1918,7 +1918,7 @@ func (s *connectorServer) serveConnectTwilioCallProtobuf(ctx context.Context, re
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveStartConnectorSecureInput(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStartConnectorSensitiveInput(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	header := req.Header.Get("Content-Type")
 	i := strings.Index(header, ";")
 	if i == -1 {
@@ -1926,9 +1926,9 @@ func (s *connectorServer) serveStartConnectorSecureInput(ctx context.Context, re
 	}
 	switch strings.TrimSpace(strings.ToLower(header[:i])) {
 	case "application/json":
-		s.serveStartConnectorSecureInputJSON(ctx, resp, req)
+		s.serveStartConnectorSensitiveInputJSON(ctx, resp, req)
 	case "application/protobuf":
-		s.serveStartConnectorSecureInputProtobuf(ctx, resp, req)
+		s.serveStartConnectorSensitiveInputProtobuf(ctx, resp, req)
 	default:
 		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
 		twerr := badRouteError(msg, req.Method, req.URL.Path)
@@ -1936,9 +1936,9 @@ func (s *connectorServer) serveStartConnectorSecureInput(ctx context.Context, re
 	}
 }
 
-func (s *connectorServer) serveStartConnectorSecureInputJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStartConnectorSensitiveInputJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSecureInput")
+	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSensitiveInput")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -1951,29 +1951,29 @@ func (s *connectorServer) serveStartConnectorSecureInputJSON(ctx context.Context
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
-	reqContent := new(StartConnectorSecureInputRequest)
+	reqContent := new(StartConnectorSensitiveInputRequest)
 	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
 	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
 
-	handler := s.Connector.StartConnectorSecureInput
+	handler := s.Connector.StartConnectorSensitiveInput
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+		handler = func(ctx context.Context, req *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StartConnectorSecureInputRequest)
+					typedReq, ok := req.(*StartConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return s.Connector.StartConnectorSecureInput(ctx, typedReq)
+					return s.Connector.StartConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*SecureInputInfo)
+				typedResp, ok := resp.(*SensitiveInputInfo)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*SecureInputInfo) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*SensitiveInputInfo) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -1982,7 +1982,7 @@ func (s *connectorServer) serveStartConnectorSecureInputJSON(ctx context.Context
 	}
 
 	// Call service method
-	var respContent *SecureInputInfo
+	var respContent *SensitiveInputInfo
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -1993,7 +1993,7 @@ func (s *connectorServer) serveStartConnectorSecureInputJSON(ctx context.Context
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *SecureInputInfo and nil error while calling StartConnectorSecureInput. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *SensitiveInputInfo and nil error while calling StartConnectorSensitiveInput. nil responses are not supported"))
 		return
 	}
 
@@ -2019,9 +2019,9 @@ func (s *connectorServer) serveStartConnectorSecureInputJSON(ctx context.Context
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveStartConnectorSecureInputProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStartConnectorSensitiveInputProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSecureInput")
+	ctx = ctxsetters.WithMethodName(ctx, "StartConnectorSensitiveInput")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -2033,28 +2033,28 @@ func (s *connectorServer) serveStartConnectorSecureInputProtobuf(ctx context.Con
 		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
 		return
 	}
-	reqContent := new(StartConnectorSecureInputRequest)
+	reqContent := new(StartConnectorSensitiveInputRequest)
 	if err = proto.Unmarshal(buf, reqContent); err != nil {
 		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
 		return
 	}
 
-	handler := s.Connector.StartConnectorSecureInput
+	handler := s.Connector.StartConnectorSensitiveInput
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *StartConnectorSecureInputRequest) (*SecureInputInfo, error) {
+		handler = func(ctx context.Context, req *StartConnectorSensitiveInputRequest) (*SensitiveInputInfo, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StartConnectorSecureInputRequest)
+					typedReq, ok := req.(*StartConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StartConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return s.Connector.StartConnectorSecureInput(ctx, typedReq)
+					return s.Connector.StartConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*SecureInputInfo)
+				typedResp, ok := resp.(*SensitiveInputInfo)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*SecureInputInfo) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*SensitiveInputInfo) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -2063,7 +2063,7 @@ func (s *connectorServer) serveStartConnectorSecureInputProtobuf(ctx context.Con
 	}
 
 	// Call service method
-	var respContent *SecureInputInfo
+	var respContent *SensitiveInputInfo
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -2074,7 +2074,7 @@ func (s *connectorServer) serveStartConnectorSecureInputProtobuf(ctx context.Con
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *SecureInputInfo and nil error while calling StartConnectorSecureInput. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *SensitiveInputInfo and nil error while calling StartConnectorSensitiveInput. nil responses are not supported"))
 		return
 	}
 
@@ -2098,7 +2098,7 @@ func (s *connectorServer) serveStartConnectorSecureInputProtobuf(ctx context.Con
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveStopConnectorSecureInput(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStopConnectorSensitiveInput(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	header := req.Header.Get("Content-Type")
 	i := strings.Index(header, ";")
 	if i == -1 {
@@ -2106,9 +2106,9 @@ func (s *connectorServer) serveStopConnectorSecureInput(ctx context.Context, res
 	}
 	switch strings.TrimSpace(strings.ToLower(header[:i])) {
 	case "application/json":
-		s.serveStopConnectorSecureInputJSON(ctx, resp, req)
+		s.serveStopConnectorSensitiveInputJSON(ctx, resp, req)
 	case "application/protobuf":
-		s.serveStopConnectorSecureInputProtobuf(ctx, resp, req)
+		s.serveStopConnectorSensitiveInputProtobuf(ctx, resp, req)
 	default:
 		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
 		twerr := badRouteError(msg, req.Method, req.URL.Path)
@@ -2116,9 +2116,9 @@ func (s *connectorServer) serveStopConnectorSecureInput(ctx context.Context, res
 	}
 }
 
-func (s *connectorServer) serveStopConnectorSecureInputJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStopConnectorSensitiveInputJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSecureInput")
+	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSensitiveInput")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -2131,29 +2131,29 @@ func (s *connectorServer) serveStopConnectorSecureInputJSON(ctx context.Context,
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
-	reqContent := new(StopConnectorSecureInputRequest)
+	reqContent := new(StopConnectorSensitiveInputRequest)
 	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
 	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
 
-	handler := s.Connector.StopConnectorSecureInput
+	handler := s.Connector.StopConnectorSensitiveInput
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+		handler = func(ctx context.Context, req *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StopConnectorSecureInputRequest)
+					typedReq, ok := req.(*StopConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return s.Connector.StopConnectorSecureInput(ctx, typedReq)
+					return s.Connector.StopConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*StopSecureInputResponse)
+				typedResp, ok := resp.(*StopSensitiveInputResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*StopSecureInputResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*StopSensitiveInputResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -2162,7 +2162,7 @@ func (s *connectorServer) serveStopConnectorSecureInputJSON(ctx context.Context,
 	}
 
 	// Call service method
-	var respContent *StopSecureInputResponse
+	var respContent *StopSensitiveInputResponse
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -2173,7 +2173,7 @@ func (s *connectorServer) serveStopConnectorSecureInputJSON(ctx context.Context,
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *StopSecureInputResponse and nil error while calling StopConnectorSecureInput. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *StopSensitiveInputResponse and nil error while calling StopConnectorSensitiveInput. nil responses are not supported"))
 		return
 	}
 
@@ -2199,9 +2199,9 @@ func (s *connectorServer) serveStopConnectorSecureInputJSON(ctx context.Context,
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveStopConnectorSecureInputProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveStopConnectorSensitiveInputProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSecureInput")
+	ctx = ctxsetters.WithMethodName(ctx, "StopConnectorSensitiveInput")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -2213,28 +2213,28 @@ func (s *connectorServer) serveStopConnectorSecureInputProtobuf(ctx context.Cont
 		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
 		return
 	}
-	reqContent := new(StopConnectorSecureInputRequest)
+	reqContent := new(StopConnectorSensitiveInputRequest)
 	if err = proto.Unmarshal(buf, reqContent); err != nil {
 		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
 		return
 	}
 
-	handler := s.Connector.StopConnectorSecureInput
+	handler := s.Connector.StopConnectorSensitiveInput
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *StopConnectorSecureInputRequest) (*StopSecureInputResponse, error) {
+		handler = func(ctx context.Context, req *StopConnectorSensitiveInputRequest) (*StopSensitiveInputResponse, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*StopConnectorSecureInputRequest)
+					typedReq, ok := req.(*StopConnectorSensitiveInputRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSecureInputRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*StopConnectorSensitiveInputRequest) when calling interceptor")
 					}
-					return s.Connector.StopConnectorSecureInput(ctx, typedReq)
+					return s.Connector.StopConnectorSensitiveInput(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*StopSecureInputResponse)
+				typedResp, ok := resp.(*StopSensitiveInputResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*StopSecureInputResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*StopSensitiveInputResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -2243,7 +2243,7 @@ func (s *connectorServer) serveStopConnectorSecureInputProtobuf(ctx context.Cont
 	}
 
 	// Call service method
-	var respContent *StopSecureInputResponse
+	var respContent *StopSensitiveInputResponse
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -2254,7 +2254,7 @@ func (s *connectorServer) serveStopConnectorSecureInputProtobuf(ctx context.Cont
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *StopSecureInputResponse and nil error while calling StopConnectorSecureInput. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *StopSensitiveInputResponse and nil error while calling StopConnectorSensitiveInput. nil responses are not supported"))
 		return
 	}
 
@@ -2278,7 +2278,7 @@ func (s *connectorServer) serveStopConnectorSecureInputProtobuf(ctx context.Cont
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveListConnectorSecureInputs(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveListConnectorSensitiveInputs(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	header := req.Header.Get("Content-Type")
 	i := strings.Index(header, ";")
 	if i == -1 {
@@ -2286,9 +2286,9 @@ func (s *connectorServer) serveListConnectorSecureInputs(ctx context.Context, re
 	}
 	switch strings.TrimSpace(strings.ToLower(header[:i])) {
 	case "application/json":
-		s.serveListConnectorSecureInputsJSON(ctx, resp, req)
+		s.serveListConnectorSensitiveInputsJSON(ctx, resp, req)
 	case "application/protobuf":
-		s.serveListConnectorSecureInputsProtobuf(ctx, resp, req)
+		s.serveListConnectorSensitiveInputsProtobuf(ctx, resp, req)
 	default:
 		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
 		twerr := badRouteError(msg, req.Method, req.URL.Path)
@@ -2296,9 +2296,9 @@ func (s *connectorServer) serveListConnectorSecureInputs(ctx context.Context, re
 	}
 }
 
-func (s *connectorServer) serveListConnectorSecureInputsJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveListConnectorSensitiveInputsJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSecureInputs")
+	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSensitiveInputs")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -2311,29 +2311,29 @@ func (s *connectorServer) serveListConnectorSecureInputsJSON(ctx context.Context
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
-	reqContent := new(ListConnectorSecureInputsRequest)
+	reqContent := new(ListConnectorSensitiveInputsRequest)
 	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
 	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
 		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
 		return
 	}
 
-	handler := s.Connector.ListConnectorSecureInputs
+	handler := s.Connector.ListConnectorSensitiveInputs
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+		handler = func(ctx context.Context, req *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*ListConnectorSecureInputsRequest)
+					typedReq, ok := req.(*ListConnectorSensitiveInputsRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSecureInputsRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSensitiveInputsRequest) when calling interceptor")
 					}
-					return s.Connector.ListConnectorSecureInputs(ctx, typedReq)
+					return s.Connector.ListConnectorSensitiveInputs(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*ListSecureInputsResponse)
+				typedResp, ok := resp.(*ListSensitiveInputsResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*ListSecureInputsResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*ListSensitiveInputsResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -2342,7 +2342,7 @@ func (s *connectorServer) serveListConnectorSecureInputsJSON(ctx context.Context
 	}
 
 	// Call service method
-	var respContent *ListSecureInputsResponse
+	var respContent *ListSensitiveInputsResponse
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -2353,7 +2353,7 @@ func (s *connectorServer) serveListConnectorSecureInputsJSON(ctx context.Context
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListSecureInputsResponse and nil error while calling ListConnectorSecureInputs. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListSensitiveInputsResponse and nil error while calling ListConnectorSensitiveInputs. nil responses are not supported"))
 		return
 	}
 
@@ -2379,9 +2379,9 @@ func (s *connectorServer) serveListConnectorSecureInputsJSON(ctx context.Context
 	callResponseSent(ctx, s.hooks)
 }
 
-func (s *connectorServer) serveListConnectorSecureInputsProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+func (s *connectorServer) serveListConnectorSensitiveInputsProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	var err error
-	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSecureInputs")
+	ctx = ctxsetters.WithMethodName(ctx, "ListConnectorSensitiveInputs")
 	ctx, err = callRequestRouted(ctx, s.hooks)
 	if err != nil {
 		s.writeError(ctx, resp, err)
@@ -2393,28 +2393,28 @@ func (s *connectorServer) serveListConnectorSecureInputsProtobuf(ctx context.Con
 		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
 		return
 	}
-	reqContent := new(ListConnectorSecureInputsRequest)
+	reqContent := new(ListConnectorSensitiveInputsRequest)
 	if err = proto.Unmarshal(buf, reqContent); err != nil {
 		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
 		return
 	}
 
-	handler := s.Connector.ListConnectorSecureInputs
+	handler := s.Connector.ListConnectorSensitiveInputs
 	if s.interceptor != nil {
-		handler = func(ctx context.Context, req *ListConnectorSecureInputsRequest) (*ListSecureInputsResponse, error) {
+		handler = func(ctx context.Context, req *ListConnectorSensitiveInputsRequest) (*ListSensitiveInputsResponse, error) {
 			resp, err := s.interceptor(
 				func(ctx context.Context, req interface{}) (interface{}, error) {
-					typedReq, ok := req.(*ListConnectorSecureInputsRequest)
+					typedReq, ok := req.(*ListConnectorSensitiveInputsRequest)
 					if !ok {
-						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSecureInputsRequest) when calling interceptor")
+						return nil, twirp.InternalError("failed type assertion req.(*ListConnectorSensitiveInputsRequest) when calling interceptor")
 					}
-					return s.Connector.ListConnectorSecureInputs(ctx, typedReq)
+					return s.Connector.ListConnectorSensitiveInputs(ctx, typedReq)
 				},
 			)(ctx, req)
 			if resp != nil {
-				typedResp, ok := resp.(*ListSecureInputsResponse)
+				typedResp, ok := resp.(*ListSensitiveInputsResponse)
 				if !ok {
-					return nil, twirp.InternalError("failed type assertion resp.(*ListSecureInputsResponse) when calling interceptor")
+					return nil, twirp.InternalError("failed type assertion resp.(*ListSensitiveInputsResponse) when calling interceptor")
 				}
 				return typedResp, err
 			}
@@ -2423,7 +2423,7 @@ func (s *connectorServer) serveListConnectorSecureInputsProtobuf(ctx context.Con
 	}
 
 	// Call service method
-	var respContent *ListSecureInputsResponse
+	var respContent *ListSensitiveInputsResponse
 	func() {
 		defer ensurePanicResponses(ctx, resp, s.hooks)
 		respContent, err = handler(ctx, reqContent)
@@ -2434,7 +2434,7 @@ func (s *connectorServer) serveListConnectorSecureInputsProtobuf(ctx context.Con
 		return
 	}
 	if respContent == nil {
-		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListSecureInputsResponse and nil error while calling ListConnectorSecureInputs. nil responses are not supported"))
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListSensitiveInputsResponse and nil error while calling ListConnectorSensitiveInputs. nil responses are not supported"))
 		return
 	}
 
@@ -2474,38 +2474,39 @@ func (s *connectorServer) PathPrefix() string {
 }
 
 var twirpFileDescriptor8 = []byte{
-	// 528 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xcc, 0x54, 0xd1, 0x6e, 0xd3, 0x30,
-	0x14, 0x5d, 0x0a, 0x2a, 0xec, 0xb2, 0xb6, 0x99, 0x41, 0xd0, 0xe5, 0x01, 0xb2, 0x16, 0xc1, 0xe0,
-	0x21, 0x95, 0xe0, 0x01, 0x54, 0x89, 0x87, 0xb5, 0x15, 0xa2, 0x62, 0x0f, 0x55, 0x5b, 0x34, 0x69,
-	0x12, 0x0a, 0x59, 0xe2, 0x76, 0x16, 0x59, 0x6c, 0x62, 0x77, 0x13, 0x9f, 0x03, 0x8f, 0x7c, 0x42,
-	0x7f, 0x85, 0x3f, 0xe0, 0x2b, 0x50, 0x52, 0xdb, 0x4d, 0xd6, 0x36, 0x7d, 0xdd, 0x63, 0xee, 0x39,
-	0xe7, 0x9e, 0xe3, 0xd8, 0xf7, 0xc2, 0x93, 0x90, 0x5c, 0xe1, 0xef, 0x44, 0xb8, 0x3e, 0x8d, 0x22,
-	0xec, 0x0b, 0x1a, 0x3b, 0x2c, 0xa6, 0x82, 0xa2, 0x7b, 0x12, 0xb0, 0xec, 0x15, 0x86, 0x7b, 0x7d,
-	0xe1, 0x09, 0xee, 0x31, 0xb6, 0xa0, 0x5a, 0x4f, 0x57, 0x19, 0xe2, 0x9a, 0x84, 0x84, 0x4a, 0xfc,
-	0x91, 0xc2, 0x2f, 0x69, 0x80, 0x43, 0xae, 0xab, 0x74, 0x3a, 0xc5, 0x71, 0x8b, 0x32, 0x41, 0x68,
-	0x24, 0xab, 0x8d, 0xdf, 0x06, 0xd8, 0x23, 0xe1, 0xc5, 0xa2, 0xab, 0x7a, 0x8d, 0xb0, 0x3f, 0x8b,
-	0x71, 0x3f, 0x62, 0x33, 0x31, 0xc4, 0x3f, 0x66, 0x98, 0x0b, 0xf4, 0x01, 0x4c, 0x15, 0xc1, 0xf5,
-	0xbd, 0x30, 0x74, 0x49, 0x50, 0x37, 0x6c, 0xe3, 0x68, 0xb7, 0xb3, 0x3f, 0x1f, 0x54, 0x15, 0xd4,
-	0xf5, 0xc2, 0xb0, 0xdf, 0xfb, 0xb4, 0x33, 0xcc, 0x57, 0x02, 0xf4, 0x0e, 0xaa, 0x8b, 0x7c, 0x5a,
-	0x5c, 0x4a, 0xc5, 0xb5, 0xf9, 0x60, 0x6f, 0x01, 0x68, 0x69, 0xf6, 0x3b, 0xe8, 0x94, 0xe1, 0x6e,
-	0xa2, 0x68, 0xfc, 0x35, 0xe0, 0xd9, 0x48, 0x50, 0x76, 0x0b, 0x33, 0xa2, 0xf7, 0x50, 0xe3, 0x69,
-	0x1a, 0x97, 0x24, 0x71, 0x12, 0xe5, 0x9d, 0x54, 0x69, 0xce, 0x07, 0x15, 0xbe, 0xcc, 0xd9, 0xef,
-	0x0d, 0x73, 0x9f, 0xcb, 0xd3, 0x25, 0x57, 0x70, 0x42, 0xf8, 0xda, 0x1b, 0xe0, 0xb7, 0xe4, 0x0a,
-	0x5e, 0xb7, 0xa1, 0xa2, 0xf3, 0x8d, 0x7f, 0x32, 0x8c, 0x6a, 0xf0, 0xe0, 0x4b, 0xc4, 0x19, 0xf6,
-	0xc9, 0x84, 0xe0, 0xc0, 0xdc, 0x41, 0x7b, 0x70, 0xff, 0x34, 0x31, 0x3d, 0x66, 0xcc, 0x34, 0x10,
-	0x40, 0x79, 0x9c, 0xf6, 0x31, 0x4b, 0x6f, 0x7e, 0x95, 0x61, 0x57, 0x8b, 0xd1, 0x29, 0x98, 0x3d,
-	0xe2, 0x85, 0x8a, 0x9b, 0xf8, 0x20, 0xdb, 0x91, 0x4f, 0xd6, 0xb9, 0x09, 0xc9, 0xf3, 0x5b, 0x87,
-	0x05, 0x0c, 0xce, 0x68, 0xc4, 0x31, 0x22, 0xf0, 0xb8, 0x47, 0xb8, 0x9c, 0x89, 0x5c, 0xfb, 0x17,
-	0x19, 0xf1, 0x3a, 0x82, 0x32, 0x79, 0xb9, 0x95, 0x27, 0xad, 0xbe, 0xc1, 0xc3, 0xee, 0x1a, 0x9f,
-	0xa6, 0xd6, 0x77, 0x37, 0x9b, 0x3c, 0x2f, 0x26, 0x49, 0x87, 0xaf, 0x80, 0x8e, 0x7d, 0x1f, 0xb3,
-	0xbc, 0x41, 0x43, 0x6b, 0x57, 0x41, 0xd5, 0xbf, 0x59, 0xc8, 0x91, 0xed, 0xcf, 0x60, 0x5f, 0xba,
-	0x8f, 0xf5, 0x6d, 0xa3, 0xc3, 0x9b, 0xc9, 0x96, 0x98, 0x6a, 0xde, 0x28, 0xa2, 0xe8, 0x9f, 0x73,
-	0xb0, 0x71, 0xa3, 0xa0, 0x57, 0xba, 0xc1, 0xb6, 0xad, 0x63, 0xd5, 0x97, 0xd4, 0xcc, 0xdc, 0x44,
-	0x13, 0x8a, 0x26, 0x50, 0xdf, 0xb4, 0x0e, 0xd0, 0x51, 0xc6, 0xa0, 0x70, 0x63, 0x58, 0x76, 0x8e,
-	0x99, 0x23, 0xe8, 0x17, 0x75, 0xb0, 0x71, 0x30, 0x33, 0x27, 0xd9, 0x36, 0xbc, 0x99, 0xc7, 0x9b,
-	0x50, 0xf3, 0x8c, 0x85, 0x55, 0xe7, 0xe3, 0x59, 0x73, 0x4a, 0xc4, 0xc5, 0xec, 0xdc, 0xf1, 0xe9,
-	0x65, 0x4b, 0xd2, 0x5b, 0xe9, 0x8e, 0xf6, 0x69, 0xa8, 0x0a, 0x7f, 0x4a, 0x95, 0x13, 0x72, 0x85,
-	0x3f, 0x13, 0xe1, 0x0c, 0x12, 0xe8, 0x5f, 0xa9, 0x2a, 0xbf, 0xdb, 0xed, 0xb4, 0x70, 0x5e, 0x4e,
-	0x25, 0x6f, 0xff, 0x07, 0x00, 0x00, 0xff, 0xff, 0xbd, 0xd1, 0x3d, 0x09, 0x68, 0x06, 0x00, 0x00,
+	// 532 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xcc, 0x54, 0x5d, 0x6f, 0xd3, 0x30,
+	0x14, 0x5d, 0x0a, 0x2a, 0xec, 0xb2, 0x75, 0x99, 0x87, 0x00, 0x75, 0x13, 0xea, 0x52, 0x04, 0x08,
+	0x50, 0x2a, 0xc1, 0x03, 0x52, 0x25, 0x1e, 0xfa, 0x21, 0x44, 0xc5, 0x1e, 0xaa, 0xb6, 0x68, 0xd2,
+	0x24, 0x14, 0xb2, 0xc4, 0xeb, 0x2c, 0xb2, 0xd8, 0xc4, 0x6e, 0x27, 0x7e, 0x10, 0x2f, 0xfc, 0x84,
+	0x8a, 0xff, 0x83, 0xc4, 0xaf, 0x40, 0x4e, 0x6d, 0x37, 0x69, 0xb7, 0x6c, 0x8f, 0x7d, 0xcc, 0x3d,
+	0xe7, 0xdc, 0x73, 0x9c, 0x6b, 0x5f, 0x78, 0x1c, 0x91, 0x29, 0xfe, 0x4e, 0x84, 0x17, 0xd0, 0x38,
+	0xc6, 0x81, 0xa0, 0x89, 0xcb, 0x12, 0x2a, 0x28, 0xba, 0xa7, 0x80, 0x6a, 0x6d, 0x85, 0xe1, 0x5d,
+	0x9e, 0xfb, 0x82, 0xfb, 0x8c, 0xcd, 0xa9, 0xd5, 0xa7, 0xab, 0x0c, 0x71, 0x49, 0x22, 0x42, 0x15,
+	0xfe, 0x50, 0xe3, 0x17, 0x34, 0xc4, 0x11, 0x37, 0x55, 0x3a, 0x1e, 0xe3, 0xa4, 0x41, 0x99, 0x20,
+	0x34, 0x56, 0x55, 0xe7, 0x97, 0x05, 0xf5, 0xa1, 0xf0, 0x13, 0xd1, 0xd1, 0xbd, 0x86, 0x38, 0xe6,
+	0x44, 0x90, 0x29, 0xee, 0xc5, 0x6c, 0x22, 0x06, 0xf8, 0xc7, 0x04, 0x73, 0x81, 0x3e, 0x80, 0xad,
+	0x53, 0x78, 0x81, 0x1f, 0x45, 0x1e, 0x09, 0x9f, 0x58, 0x35, 0xeb, 0xe5, 0x66, 0x7b, 0x77, 0xd6,
+	0xaf, 0x68, 0xa8, 0xe3, 0x47, 0x51, 0xaf, 0xfb, 0x69, 0x63, 0x90, 0xaf, 0x84, 0xe8, 0x3d, 0x54,
+	0xe6, 0x11, 0x8d, 0xb8, 0x94, 0x8a, 0x77, 0x66, 0xfd, 0xad, 0x39, 0x60, 0xa4, 0xd9, 0xef, 0xb0,
+	0x5d, 0x86, 0xbb, 0x52, 0xe1, 0xfc, 0xb5, 0xc0, 0x19, 0x0a, 0xca, 0xd6, 0x33, 0x26, 0x6a, 0x01,
+	0xe2, 0x3a, 0x90, 0x47, 0x64, 0x22, 0x29, 0xbe, 0x93, 0x8a, 0xf7, 0x66, 0x7d, 0x9b, 0xe7, 0xd2,
+	0xf6, 0xba, 0x83, 0xe5, 0xca, 0xe2, 0xa4, 0x72, 0x22, 0x47, 0x84, 0x5f, 0x37, 0x10, 0xbe, 0x26,
+	0x13, 0x79, 0xd5, 0x84, 0x6d, 0x13, 0x71, 0xf4, 0x93, 0x61, 0xb4, 0x03, 0x0f, 0xbe, 0xc4, 0x9c,
+	0xe1, 0x80, 0x9c, 0x11, 0x1c, 0xda, 0x1b, 0x68, 0x0b, 0xee, 0x1f, 0x4b, 0xd3, 0x16, 0x63, 0xb6,
+	0x85, 0x00, 0xca, 0xa3, 0xb4, 0x8f, 0x5d, 0x7a, 0xfb, 0xa7, 0x0c, 0x9b, 0x46, 0x8c, 0x8e, 0xc1,
+	0xee, 0x12, 0x3f, 0xd2, 0x5c, 0xe9, 0x83, 0x6a, 0xae, 0xba, 0xc4, 0xee, 0x32, 0xa4, 0xce, 0x5f,
+	0x3d, 0x2c, 0x60, 0x70, 0x46, 0x63, 0x8e, 0x11, 0x81, 0x47, 0x5d, 0xc2, 0xd5, 0x2b, 0xc9, 0xb5,
+	0x7f, 0x9e, 0x11, 0x5f, 0x45, 0xd0, 0x26, 0x2f, 0x6e, 0xe4, 0x29, 0xab, 0x6f, 0xb0, 0xd7, 0xb9,
+	0xc2, 0xa7, 0x6e, 0xf4, 0x9d, 0xeb, 0x4d, 0x9e, 0x15, 0x93, 0x94, 0xc3, 0x57, 0x40, 0xad, 0x20,
+	0xc0, 0x2c, 0x6f, 0xe0, 0x18, 0xed, 0x2a, 0xa8, 0xfb, 0xd7, 0x0b, 0x39, 0xaa, 0xfd, 0x09, 0xec,
+	0x2a, 0xf7, 0x91, 0x99, 0x36, 0x3a, 0x5c, 0x4e, 0xb6, 0xc0, 0x74, 0x73, 0xa7, 0x88, 0x62, 0xe6,
+	0x70, 0x50, 0xb4, 0x63, 0xd0, 0x1b, 0xd3, 0xe3, 0x16, 0xab, 0xa8, 0xba, 0xbf, 0x60, 0xe7, 0xdf,
+	0x50, 0x7c, 0x46, 0x11, 0x85, 0xfd, 0x82, 0x35, 0x81, 0x5e, 0x67, 0x9c, 0x6e, 0x5a, 0x26, 0x99,
+	0xff, 0x26, 0xc9, 0xcb, 0x1c, 0x75, 0xb6, 0x04, 0x0e, 0x8a, 0x5e, 0x6b, 0xe6, 0x6c, 0xb7, 0x78,
+	0xd4, 0x99, 0xab, 0x20, 0xd9, 0x2b, 0xa4, 0xb9, 0x67, 0xfb, 0xe3, 0x49, 0x7d, 0x4c, 0xc4, 0xf9,
+	0xe4, 0xd4, 0x0d, 0xe8, 0x45, 0x43, 0x29, 0x1a, 0xe9, 0x42, 0x0f, 0x68, 0xa4, 0x0b, 0xbf, 0x4b,
+	0xdb, 0x47, 0x64, 0x8a, 0x3f, 0x13, 0xe1, 0xf6, 0x25, 0xf4, 0xaf, 0x54, 0x51, 0xdf, 0xcd, 0x66,
+	0x5a, 0x38, 0x2d, 0xa7, 0x92, 0x77, 0xff, 0x03, 0x00, 0x00, 0xff, 0xff, 0xc4, 0xac, 0xb9, 0x8b,
+	0x95, 0x06, 0x00, 0x00,
 }

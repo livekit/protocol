@@ -85,31 +85,31 @@ func (ConnectorType) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_connector_proto_rawDescGZIP(), []int{0}
 }
 
-type StartConnectorSecureInputRequest struct {
+type StartConnectorSensitiveInputRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Call:
 	//
-	//	*StartConnectorSecureInputRequest_WhatsappCallId
-	//	*StartConnectorSecureInputRequest_TwilioCallId
-	Call          isStartConnectorSecureInputRequest_Call `protobuf_oneof:"call"`
+	//	*StartConnectorSensitiveInputRequest_WhatsappCallId
+	//	*StartConnectorSensitiveInputRequest_TwilioCallId
+	Call          isStartConnectorSensitiveInputRequest_Call `protobuf_oneof:"call"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *StartConnectorSecureInputRequest) Reset() {
-	*x = StartConnectorSecureInputRequest{}
+func (x *StartConnectorSensitiveInputRequest) Reset() {
+	*x = StartConnectorSensitiveInputRequest{}
 	mi := &file_livekit_connector_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StartConnectorSecureInputRequest) String() string {
+func (x *StartConnectorSensitiveInputRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StartConnectorSecureInputRequest) ProtoMessage() {}
+func (*StartConnectorSensitiveInputRequest) ProtoMessage() {}
 
-func (x *StartConnectorSecureInputRequest) ProtoReflect() protoreflect.Message {
+func (x *StartConnectorSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_connector_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -121,80 +121,82 @@ func (x *StartConnectorSecureInputRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StartConnectorSecureInputRequest.ProtoReflect.Descriptor instead.
-func (*StartConnectorSecureInputRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use StartConnectorSensitiveInputRequest.ProtoReflect.Descriptor instead.
+func (*StartConnectorSensitiveInputRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_connector_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *StartConnectorSecureInputRequest) GetCall() isStartConnectorSecureInputRequest_Call {
+func (x *StartConnectorSensitiveInputRequest) GetCall() isStartConnectorSensitiveInputRequest_Call {
 	if x != nil {
 		return x.Call
 	}
 	return nil
 }
 
-func (x *StartConnectorSecureInputRequest) GetWhatsappCallId() string {
+func (x *StartConnectorSensitiveInputRequest) GetWhatsappCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*StartConnectorSecureInputRequest_WhatsappCallId); ok {
+		if x, ok := x.Call.(*StartConnectorSensitiveInputRequest_WhatsappCallId); ok {
 			return x.WhatsappCallId
 		}
 	}
 	return ""
 }
 
-func (x *StartConnectorSecureInputRequest) GetTwilioCallId() string {
+func (x *StartConnectorSensitiveInputRequest) GetTwilioCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*StartConnectorSecureInputRequest_TwilioCallId); ok {
+		if x, ok := x.Call.(*StartConnectorSensitiveInputRequest_TwilioCallId); ok {
 			return x.TwilioCallId
 		}
 	}
 	return ""
 }
 
-type isStartConnectorSecureInputRequest_Call interface {
-	isStartConnectorSecureInputRequest_Call()
+type isStartConnectorSensitiveInputRequest_Call interface {
+	isStartConnectorSensitiveInputRequest_Call()
 }
 
-type StartConnectorSecureInputRequest_WhatsappCallId struct {
+type StartConnectorSensitiveInputRequest_WhatsappCallId struct {
 	// DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
 	WhatsappCallId string `protobuf:"bytes,1,opt,name=whatsapp_call_id,json=whatsappCallId,proto3,oneof"`
 }
 
-type StartConnectorSecureInputRequest_TwilioCallId struct {
+type StartConnectorSensitiveInputRequest_TwilioCallId struct {
 	// ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
 	TwilioCallId string `protobuf:"bytes,2,opt,name=twilio_call_id,json=twilioCallId,proto3,oneof"`
 }
 
-func (*StartConnectorSecureInputRequest_WhatsappCallId) isStartConnectorSecureInputRequest_Call() {}
+func (*StartConnectorSensitiveInputRequest_WhatsappCallId) isStartConnectorSensitiveInputRequest_Call() {
+}
 
-func (*StartConnectorSecureInputRequest_TwilioCallId) isStartConnectorSecureInputRequest_Call() {}
+func (*StartConnectorSensitiveInputRequest_TwilioCallId) isStartConnectorSensitiveInputRequest_Call() {
+}
 
-type StopConnectorSecureInputRequest struct {
+type StopConnectorSensitiveInputRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Call:
 	//
-	//	*StopConnectorSecureInputRequest_WhatsappCallId
-	//	*StopConnectorSecureInputRequest_TwilioCallId
-	Call          isStopConnectorSecureInputRequest_Call `protobuf_oneof:"call"`
-	SecureInputId string                                 `protobuf:"bytes,3,opt,name=secure_input_id,json=secureInputId,proto3" json:"secure_input_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	//	*StopConnectorSensitiveInputRequest_WhatsappCallId
+	//	*StopConnectorSensitiveInputRequest_TwilioCallId
+	Call             isStopConnectorSensitiveInputRequest_Call `protobuf_oneof:"call"`
+	SensitiveInputId string                                    `protobuf:"bytes,3,opt,name=sensitive_input_id,json=sensitiveInputId,proto3" json:"sensitive_input_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
-func (x *StopConnectorSecureInputRequest) Reset() {
-	*x = StopConnectorSecureInputRequest{}
+func (x *StopConnectorSensitiveInputRequest) Reset() {
+	*x = StopConnectorSensitiveInputRequest{}
 	mi := &file_livekit_connector_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StopConnectorSecureInputRequest) String() string {
+func (x *StopConnectorSensitiveInputRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StopConnectorSecureInputRequest) ProtoMessage() {}
+func (*StopConnectorSensitiveInputRequest) ProtoMessage() {}
 
-func (x *StopConnectorSecureInputRequest) ProtoReflect() protoreflect.Message {
+func (x *StopConnectorSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_connector_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -206,86 +208,87 @@ func (x *StopConnectorSecureInputRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StopConnectorSecureInputRequest.ProtoReflect.Descriptor instead.
-func (*StopConnectorSecureInputRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use StopConnectorSensitiveInputRequest.ProtoReflect.Descriptor instead.
+func (*StopConnectorSensitiveInputRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_connector_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *StopConnectorSecureInputRequest) GetCall() isStopConnectorSecureInputRequest_Call {
+func (x *StopConnectorSensitiveInputRequest) GetCall() isStopConnectorSensitiveInputRequest_Call {
 	if x != nil {
 		return x.Call
 	}
 	return nil
 }
 
-func (x *StopConnectorSecureInputRequest) GetWhatsappCallId() string {
+func (x *StopConnectorSensitiveInputRequest) GetWhatsappCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*StopConnectorSecureInputRequest_WhatsappCallId); ok {
+		if x, ok := x.Call.(*StopConnectorSensitiveInputRequest_WhatsappCallId); ok {
 			return x.WhatsappCallId
 		}
 	}
 	return ""
 }
 
-func (x *StopConnectorSecureInputRequest) GetTwilioCallId() string {
+func (x *StopConnectorSensitiveInputRequest) GetTwilioCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*StopConnectorSecureInputRequest_TwilioCallId); ok {
+		if x, ok := x.Call.(*StopConnectorSensitiveInputRequest_TwilioCallId); ok {
 			return x.TwilioCallId
 		}
 	}
 	return ""
 }
 
-func (x *StopConnectorSecureInputRequest) GetSecureInputId() string {
+func (x *StopConnectorSensitiveInputRequest) GetSensitiveInputId() string {
 	if x != nil {
-		return x.SecureInputId
+		return x.SensitiveInputId
 	}
 	return ""
 }
 
-type isStopConnectorSecureInputRequest_Call interface {
-	isStopConnectorSecureInputRequest_Call()
+type isStopConnectorSensitiveInputRequest_Call interface {
+	isStopConnectorSensitiveInputRequest_Call()
 }
 
-type StopConnectorSecureInputRequest_WhatsappCallId struct {
+type StopConnectorSensitiveInputRequest_WhatsappCallId struct {
 	// DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
 	WhatsappCallId string `protobuf:"bytes,1,opt,name=whatsapp_call_id,json=whatsappCallId,proto3,oneof"`
 }
 
-type StopConnectorSecureInputRequest_TwilioCallId struct {
+type StopConnectorSensitiveInputRequest_TwilioCallId struct {
 	// ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
 	TwilioCallId string `protobuf:"bytes,2,opt,name=twilio_call_id,json=twilioCallId,proto3,oneof"`
 }
 
-func (*StopConnectorSecureInputRequest_WhatsappCallId) isStopConnectorSecureInputRequest_Call() {}
+func (*StopConnectorSensitiveInputRequest_WhatsappCallId) isStopConnectorSensitiveInputRequest_Call() {
+}
 
-func (*StopConnectorSecureInputRequest_TwilioCallId) isStopConnectorSecureInputRequest_Call() {}
+func (*StopConnectorSensitiveInputRequest_TwilioCallId) isStopConnectorSensitiveInputRequest_Call() {}
 
-type ListConnectorSecureInputsRequest struct {
+type ListConnectorSensitiveInputsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Call:
 	//
-	//	*ListConnectorSecureInputsRequest_WhatsappCallId
-	//	*ListConnectorSecureInputsRequest_TwilioCallId
-	Call          isListConnectorSecureInputsRequest_Call `protobuf_oneof:"call"`
+	//	*ListConnectorSensitiveInputsRequest_WhatsappCallId
+	//	*ListConnectorSensitiveInputsRequest_TwilioCallId
+	Call          isListConnectorSensitiveInputsRequest_Call `protobuf_oneof:"call"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListConnectorSecureInputsRequest) Reset() {
-	*x = ListConnectorSecureInputsRequest{}
+func (x *ListConnectorSensitiveInputsRequest) Reset() {
+	*x = ListConnectorSensitiveInputsRequest{}
 	mi := &file_livekit_connector_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListConnectorSecureInputsRequest) String() string {
+func (x *ListConnectorSensitiveInputsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListConnectorSecureInputsRequest) ProtoMessage() {}
+func (*ListConnectorSensitiveInputsRequest) ProtoMessage() {}
 
-func (x *ListConnectorSecureInputsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListConnectorSensitiveInputsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_connector_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -297,69 +300,71 @@ func (x *ListConnectorSecureInputsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListConnectorSecureInputsRequest.ProtoReflect.Descriptor instead.
-func (*ListConnectorSecureInputsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListConnectorSensitiveInputsRequest.ProtoReflect.Descriptor instead.
+func (*ListConnectorSensitiveInputsRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_connector_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *ListConnectorSecureInputsRequest) GetCall() isListConnectorSecureInputsRequest_Call {
+func (x *ListConnectorSensitiveInputsRequest) GetCall() isListConnectorSensitiveInputsRequest_Call {
 	if x != nil {
 		return x.Call
 	}
 	return nil
 }
 
-func (x *ListConnectorSecureInputsRequest) GetWhatsappCallId() string {
+func (x *ListConnectorSensitiveInputsRequest) GetWhatsappCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*ListConnectorSecureInputsRequest_WhatsappCallId); ok {
+		if x, ok := x.Call.(*ListConnectorSensitiveInputsRequest_WhatsappCallId); ok {
 			return x.WhatsappCallId
 		}
 	}
 	return ""
 }
 
-func (x *ListConnectorSecureInputsRequest) GetTwilioCallId() string {
+func (x *ListConnectorSensitiveInputsRequest) GetTwilioCallId() string {
 	if x != nil {
-		if x, ok := x.Call.(*ListConnectorSecureInputsRequest_TwilioCallId); ok {
+		if x, ok := x.Call.(*ListConnectorSensitiveInputsRequest_TwilioCallId); ok {
 			return x.TwilioCallId
 		}
 	}
 	return ""
 }
 
-type isListConnectorSecureInputsRequest_Call interface {
-	isListConnectorSecureInputsRequest_Call()
+type isListConnectorSensitiveInputsRequest_Call interface {
+	isListConnectorSensitiveInputsRequest_Call()
 }
 
-type ListConnectorSecureInputsRequest_WhatsappCallId struct {
+type ListConnectorSensitiveInputsRequest_WhatsappCallId struct {
 	// DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
 	WhatsappCallId string `protobuf:"bytes,1,opt,name=whatsapp_call_id,json=whatsappCallId,proto3,oneof"`
 }
 
-type ListConnectorSecureInputsRequest_TwilioCallId struct {
+type ListConnectorSensitiveInputsRequest_TwilioCallId struct {
 	// ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
 	TwilioCallId string `protobuf:"bytes,2,opt,name=twilio_call_id,json=twilioCallId,proto3,oneof"`
 }
 
-func (*ListConnectorSecureInputsRequest_WhatsappCallId) isListConnectorSecureInputsRequest_Call() {}
+func (*ListConnectorSensitiveInputsRequest_WhatsappCallId) isListConnectorSensitiveInputsRequest_Call() {
+}
 
-func (*ListConnectorSecureInputsRequest_TwilioCallId) isListConnectorSecureInputsRequest_Call() {}
+func (*ListConnectorSensitiveInputsRequest_TwilioCallId) isListConnectorSensitiveInputsRequest_Call() {
+}
 
 var File_livekit_connector_proto protoreflect.FileDescriptor
 
 const file_livekit_connector_proto_rawDesc = "" +
 	"\n" +
-	"\x17livekit_connector.proto\x12\alivekit\x1a livekit_connector_whatsapp.proto\x1a\x1elivekit_connector_twilio.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xa2\x01\n" +
-	" StartConnectorSecureInputRequest\x12=\n" +
+	"\x17livekit_connector.proto\x12\alivekit\x1a livekit_connector_whatsapp.proto\x1a\x1elivekit_connector_twilio.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xa5\x01\n" +
+	"#StartConnectorSensitiveInputRequest\x12=\n" +
 	"\x10whatsapp_call_id\x18\x01 \x01(\tB\x11\xbaP\x0ewhatsappCallIDH\x00R\x0ewhatsappCallId\x127\n" +
 	"\x0etwilio_call_id\x18\x02 \x01(\tB\x0f\xbaP\ftwilioCallIDH\x00R\ftwilioCallIdB\x06\n" +
-	"\x04call\"\xdb\x01\n" +
-	"\x1fStopConnectorSecureInputRequest\x12=\n" +
+	"\x04call\"\xe7\x01\n" +
+	"\"StopConnectorSensitiveInputRequest\x12=\n" +
 	"\x10whatsapp_call_id\x18\x01 \x01(\tB\x11\xbaP\x0ewhatsappCallIDH\x00R\x0ewhatsappCallId\x127\n" +
-	"\x0etwilio_call_id\x18\x02 \x01(\tB\x0f\xbaP\ftwilioCallIDH\x00R\ftwilioCallId\x128\n" +
-	"\x0fsecure_input_id\x18\x03 \x01(\tB\x10\xbaP\rsecureInputIDR\rsecureInputIdB\x06\n" +
-	"\x04call\"\xa2\x01\n" +
-	" ListConnectorSecureInputsRequest\x12=\n" +
+	"\x0etwilio_call_id\x18\x02 \x01(\tB\x0f\xbaP\ftwilioCallIDH\x00R\ftwilioCallId\x12A\n" +
+	"\x12sensitive_input_id\x18\x03 \x01(\tB\x13\xbaP\x10sensitiveInputIDR\x10sensitiveInputIdB\x06\n" +
+	"\x04call\"\xa5\x01\n" +
+	"#ListConnectorSensitiveInputsRequest\x12=\n" +
 	"\x10whatsapp_call_id\x18\x01 \x01(\tB\x11\xbaP\x0ewhatsappCallIDH\x00R\x0ewhatsappCallId\x127\n" +
 	"\x0etwilio_call_id\x18\x02 \x01(\tB\x0f\xbaP\ftwilioCallIDH\x00R\ftwilioCallIdB\x06\n" +
 	"\x04call*:\n" +
@@ -367,16 +372,16 @@ const file_livekit_connector_proto_rawDesc = "" +
 	"\vUnspecified\x10\x00\x12\f\n" +
 	"\bWhatsApp\x10\x01\x12\n" +
 	"\n" +
-	"\x06Twilio\x10\x022\xa1\x06\n" +
+	"\x06Twilio\x10\x022\xbc\x06\n" +
 	"\tConnector\x12W\n" +
 	"\x10DialWhatsAppCall\x12 .livekit.DialWhatsAppCallRequest\x1a!.livekit.DialWhatsAppCallResponse\x12i\n" +
 	"\x16DisconnectWhatsAppCall\x12&.livekit.DisconnectWhatsAppCallRequest\x1a'.livekit.DisconnectWhatsAppCallResponse\x12`\n" +
 	"\x13ConnectWhatsAppCall\x12#.livekit.ConnectWhatsAppCallRequest\x1a$.livekit.ConnectWhatsAppCallResponse\x12]\n" +
 	"\x12AcceptWhatsAppCall\x12\".livekit.AcceptWhatsAppCallRequest\x1a#.livekit.AcceptWhatsAppCallResponse\x12Z\n" +
-	"\x11ConnectTwilioCall\x12!.livekit.ConnectTwilioCallRequest\x1a\".livekit.ConnectTwilioCallResponse\x12`\n" +
-	"\x19StartConnectorSecureInput\x12).livekit.StartConnectorSecureInputRequest\x1a\x18.livekit.SecureInputInfo\x12f\n" +
-	"\x18StopConnectorSecureInput\x12(.livekit.StopConnectorSecureInputRequest\x1a .livekit.StopSecureInputResponse\x12i\n" +
-	"\x19ListConnectorSecureInputs\x12).livekit.ListConnectorSecureInputsRequest\x1a!.livekit.ListSecureInputsResponseBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
+	"\x11ConnectTwilioCall\x12!.livekit.ConnectTwilioCallRequest\x1a\".livekit.ConnectTwilioCallResponse\x12i\n" +
+	"\x1cStartConnectorSensitiveInput\x12,.livekit.StartConnectorSensitiveInputRequest\x1a\x1b.livekit.SensitiveInputInfo\x12o\n" +
+	"\x1bStopConnectorSensitiveInput\x12+.livekit.StopConnectorSensitiveInputRequest\x1a#.livekit.StopSensitiveInputResponse\x12r\n" +
+	"\x1cListConnectorSensitiveInputs\x12,.livekit.ListConnectorSensitiveInputsRequest\x1a$.livekit.ListSensitiveInputsResponseBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
 var (
 	file_livekit_connector_proto_rawDescOnce sync.Once
@@ -393,23 +398,23 @@ func file_livekit_connector_proto_rawDescGZIP() []byte {
 var file_livekit_connector_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
 var file_livekit_connector_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_livekit_connector_proto_goTypes = []any{
-	(ConnectorType)(0),                       // 0: livekit.ConnectorType
-	(*StartConnectorSecureInputRequest)(nil), // 1: livekit.StartConnectorSecureInputRequest
-	(*StopConnectorSecureInputRequest)(nil),  // 2: livekit.StopConnectorSecureInputRequest
-	(*ListConnectorSecureInputsRequest)(nil), // 3: livekit.ListConnectorSecureInputsRequest
-	(*DialWhatsAppCallRequest)(nil),          // 4: livekit.DialWhatsAppCallRequest
-	(*DisconnectWhatsAppCallRequest)(nil),    // 5: livekit.DisconnectWhatsAppCallRequest
-	(*ConnectWhatsAppCallRequest)(nil),       // 6: livekit.ConnectWhatsAppCallRequest
-	(*AcceptWhatsAppCallRequest)(nil),        // 7: livekit.AcceptWhatsAppCallRequest
-	(*ConnectTwilioCallRequest)(nil),         // 8: livekit.ConnectTwilioCallRequest
-	(*DialWhatsAppCallResponse)(nil),         // 9: livekit.DialWhatsAppCallResponse
-	(*DisconnectWhatsAppCallResponse)(nil),   // 10: livekit.DisconnectWhatsAppCallResponse
-	(*ConnectWhatsAppCallResponse)(nil),      // 11: livekit.ConnectWhatsAppCallResponse
-	(*AcceptWhatsAppCallResponse)(nil),       // 12: livekit.AcceptWhatsAppCallResponse
-	(*ConnectTwilioCallResponse)(nil),        // 13: livekit.ConnectTwilioCallResponse
-	(*SecureInputInfo)(nil),                  // 14: livekit.SecureInputInfo
-	(*StopSecureInputResponse)(nil),          // 15: livekit.StopSecureInputResponse
-	(*ListSecureInputsResponse)(nil),         // 16: livekit.ListSecureInputsResponse
+	(ConnectorType)(0),                          // 0: livekit.ConnectorType
+	(*StartConnectorSensitiveInputRequest)(nil), // 1: livekit.StartConnectorSensitiveInputRequest
+	(*StopConnectorSensitiveInputRequest)(nil),  // 2: livekit.StopConnectorSensitiveInputRequest
+	(*ListConnectorSensitiveInputsRequest)(nil), // 3: livekit.ListConnectorSensitiveInputsRequest
+	(*DialWhatsAppCallRequest)(nil),             // 4: livekit.DialWhatsAppCallRequest
+	(*DisconnectWhatsAppCallRequest)(nil),       // 5: livekit.DisconnectWhatsAppCallRequest
+	(*ConnectWhatsAppCallRequest)(nil),          // 6: livekit.ConnectWhatsAppCallRequest
+	(*AcceptWhatsAppCallRequest)(nil),           // 7: livekit.AcceptWhatsAppCallRequest
+	(*ConnectTwilioCallRequest)(nil),            // 8: livekit.ConnectTwilioCallRequest
+	(*DialWhatsAppCallResponse)(nil),            // 9: livekit.DialWhatsAppCallResponse
+	(*DisconnectWhatsAppCallResponse)(nil),      // 10: livekit.DisconnectWhatsAppCallResponse
+	(*ConnectWhatsAppCallResponse)(nil),         // 11: livekit.ConnectWhatsAppCallResponse
+	(*AcceptWhatsAppCallResponse)(nil),          // 12: livekit.AcceptWhatsAppCallResponse
+	(*ConnectTwilioCallResponse)(nil),           // 13: livekit.ConnectTwilioCallResponse
+	(*SensitiveInputInfo)(nil),                  // 14: livekit.SensitiveInputInfo
+	(*StopSensitiveInputResponse)(nil),          // 15: livekit.StopSensitiveInputResponse
+	(*ListSensitiveInputsResponse)(nil),         // 16: livekit.ListSensitiveInputsResponse
 }
 var file_livekit_connector_proto_depIdxs = []int32{
 	4,  // 0: livekit.Connector.DialWhatsAppCall:input_type -> livekit.DialWhatsAppCallRequest
@@ -417,17 +422,17 @@ var file_livekit_connector_proto_depIdxs = []int32{
 	6,  // 2: livekit.Connector.ConnectWhatsAppCall:input_type -> livekit.ConnectWhatsAppCallRequest
 	7,  // 3: livekit.Connector.AcceptWhatsAppCall:input_type -> livekit.AcceptWhatsAppCallRequest
 	8,  // 4: livekit.Connector.ConnectTwilioCall:input_type -> livekit.ConnectTwilioCallRequest
-	1,  // 5: livekit.Connector.StartConnectorSecureInput:input_type -> livekit.StartConnectorSecureInputRequest
-	2,  // 6: livekit.Connector.StopConnectorSecureInput:input_type -> livekit.StopConnectorSecureInputRequest
-	3,  // 7: livekit.Connector.ListConnectorSecureInputs:input_type -> livekit.ListConnectorSecureInputsRequest
+	1,  // 5: livekit.Connector.StartConnectorSensitiveInput:input_type -> livekit.StartConnectorSensitiveInputRequest
+	2,  // 6: livekit.Connector.StopConnectorSensitiveInput:input_type -> livekit.StopConnectorSensitiveInputRequest
+	3,  // 7: livekit.Connector.ListConnectorSensitiveInputs:input_type -> livekit.ListConnectorSensitiveInputsRequest
 	9,  // 8: livekit.Connector.DialWhatsAppCall:output_type -> livekit.DialWhatsAppCallResponse
 	10, // 9: livekit.Connector.DisconnectWhatsAppCall:output_type -> livekit.DisconnectWhatsAppCallResponse
 	11, // 10: livekit.Connector.ConnectWhatsAppCall:output_type -> livekit.ConnectWhatsAppCallResponse
 	12, // 11: livekit.Connector.AcceptWhatsAppCall:output_type -> livekit.AcceptWhatsAppCallResponse
 	13, // 12: livekit.Connector.ConnectTwilioCall:output_type -> livekit.ConnectTwilioCallResponse
-	14, // 13: livekit.Connector.StartConnectorSecureInput:output_type -> livekit.SecureInputInfo
-	15, // 14: livekit.Connector.StopConnectorSecureInput:output_type -> livekit.StopSecureInputResponse
-	16, // 15: livekit.Connector.ListConnectorSecureInputs:output_type -> livekit.ListSecureInputsResponse
+	14, // 13: livekit.Connector.StartConnectorSensitiveInput:output_type -> livekit.SensitiveInputInfo
+	15, // 14: livekit.Connector.StopConnectorSensitiveInput:output_type -> livekit.StopSensitiveInputResponse
+	16, // 15: livekit.Connector.ListConnectorSensitiveInputs:output_type -> livekit.ListSensitiveInputsResponse
 	8,  // [8:16] is the sub-list for method output_type
 	0,  // [0:8] is the sub-list for method input_type
 	0,  // [0:0] is the sub-list for extension type_name
@@ -444,16 +449,16 @@ func file_livekit_connector_proto_init() {
 	file_livekit_connector_twilio_proto_init()
 	file_livekit_models_proto_init()
 	file_livekit_connector_proto_msgTypes[0].OneofWrappers = []any{
-		(*StartConnectorSecureInputRequest_WhatsappCallId)(nil),
-		(*StartConnectorSecureInputRequest_TwilioCallId)(nil),
+		(*StartConnectorSensitiveInputRequest_WhatsappCallId)(nil),
+		(*StartConnectorSensitiveInputRequest_TwilioCallId)(nil),
 	}
 	file_livekit_connector_proto_msgTypes[1].OneofWrappers = []any{
-		(*StopConnectorSecureInputRequest_WhatsappCallId)(nil),
-		(*StopConnectorSecureInputRequest_TwilioCallId)(nil),
+		(*StopConnectorSensitiveInputRequest_WhatsappCallId)(nil),
+		(*StopConnectorSensitiveInputRequest_TwilioCallId)(nil),
 	}
 	file_livekit_connector_proto_msgTypes[2].OneofWrappers = []any{
-		(*ListConnectorSecureInputsRequest_WhatsappCallId)(nil),
-		(*ListConnectorSecureInputsRequest_TwilioCallId)(nil),
+		(*ListConnectorSensitiveInputsRequest_WhatsappCallId)(nil),
+		(*ListConnectorSensitiveInputsRequest_TwilioCallId)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

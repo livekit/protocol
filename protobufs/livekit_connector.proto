@@ -35,13 +35,13 @@ service Connector {
 
   rpc ConnectTwilioCall(ConnectTwilioCallRequest) returns (ConnectTwilioCallResponse);
 
-  // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission. StartSIPSecureInput
+  // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission. StartSIPSensitiveInput
   // for WhatsApp and Twilio calls.
-  rpc StartConnectorSecureInput(StartConnectorSecureInputRequest) returns (SecureInputInfo);
+  rpc StartConnectorSensitiveInput(StartConnectorSensitiveInputRequest) returns (SensitiveInputInfo);
   // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
-  rpc StopConnectorSecureInput(StopConnectorSecureInputRequest) returns (StopSecureInputResponse);
+  rpc StopConnectorSensitiveInput(StopConnectorSensitiveInputRequest) returns (StopSensitiveInputResponse);
   // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
-  rpc ListConnectorSecureInputs(ListConnectorSecureInputsRequest) returns (ListSecureInputsResponse);
+  rpc ListConnectorSensitiveInputs(ListConnectorSensitiveInputsRequest) returns (ListSensitiveInputsResponse);
 }
 
 enum ConnectorType {
@@ -50,7 +50,7 @@ enum ConnectorType {
   Twilio = 2;
 }
 
-message StartConnectorSecureInputRequest {
+message StartConnectorSensitiveInputRequest {
   oneof call {
     // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
     string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];
@@ -59,17 +59,17 @@ message StartConnectorSecureInputRequest {
   }
 }
 
-message StopConnectorSecureInputRequest {
+message StopConnectorSensitiveInputRequest {
   oneof call {
     // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
     string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];
     // ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
     string twilio_call_id = 2 [(logger.name) = "twilioCallID"];
   }
-  string secure_input_id = 3 [(logger.name) = "secureInputID"];
+  string sensitive_input_id = 3 [(logger.name) = "sensitiveInputID"];
 }
 
-message ListConnectorSecureInputsRequest {
+message ListConnectorSensitiveInputsRequest {
   oneof call {
     // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
     string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];

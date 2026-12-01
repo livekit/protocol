@@ -4530,7 +4530,7 @@ func (x *TransferSIPParticipantResponse) GetSipStatus() *SIPStatus {
 	return nil
 }
 
-type StartSIPSecureInputRequest struct {
+type StartSIPSensitiveInputRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
 	SipCallId     string `protobuf:"bytes,1,opt,name=sip_call_id,json=sipCallId,proto3" json:"sip_call_id,omitempty"`
@@ -4538,20 +4538,20 @@ type StartSIPSecureInputRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *StartSIPSecureInputRequest) Reset() {
-	*x = StartSIPSecureInputRequest{}
+func (x *StartSIPSensitiveInputRequest) Reset() {
+	*x = StartSIPSensitiveInputRequest{}
 	mi := &file_livekit_sip_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StartSIPSecureInputRequest) String() string {
+func (x *StartSIPSensitiveInputRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StartSIPSecureInputRequest) ProtoMessage() {}
+func (*StartSIPSensitiveInputRequest) ProtoMessage() {}
 
-func (x *StartSIPSecureInputRequest) ProtoReflect() protoreflect.Message {
+func (x *StartSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_sip_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4563,41 +4563,41 @@ func (x *StartSIPSecureInputRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StartSIPSecureInputRequest.ProtoReflect.Descriptor instead.
-func (*StartSIPSecureInputRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use StartSIPSensitiveInputRequest.ProtoReflect.Descriptor instead.
+func (*StartSIPSensitiveInputRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_sip_proto_rawDescGZIP(), []int{41}
 }
 
-func (x *StartSIPSecureInputRequest) GetSipCallId() string {
+func (x *StartSIPSensitiveInputRequest) GetSipCallId() string {
 	if x != nil {
 		return x.SipCallId
 	}
 	return ""
 }
 
-type StopSIPSecureInputRequest struct {
+type StopSIPSensitiveInputRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
-	SipCallId     string `protobuf:"bytes,1,opt,name=sip_call_id,json=sipCallId,proto3" json:"sip_call_id,omitempty"`
-	SecureInputId string `protobuf:"bytes,2,opt,name=secure_input_id,json=secureInputId,proto3" json:"secure_input_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SipCallId        string `protobuf:"bytes,1,opt,name=sip_call_id,json=sipCallId,proto3" json:"sip_call_id,omitempty"`
+	SensitiveInputId string `protobuf:"bytes,2,opt,name=sensitive_input_id,json=sensitiveInputId,proto3" json:"sensitive_input_id,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
-func (x *StopSIPSecureInputRequest) Reset() {
-	*x = StopSIPSecureInputRequest{}
+func (x *StopSIPSensitiveInputRequest) Reset() {
+	*x = StopSIPSensitiveInputRequest{}
 	mi := &file_livekit_sip_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StopSIPSecureInputRequest) String() string {
+func (x *StopSIPSensitiveInputRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StopSIPSecureInputRequest) ProtoMessage() {}
+func (*StopSIPSensitiveInputRequest) ProtoMessage() {}
 
-func (x *StopSIPSecureInputRequest) ProtoReflect() protoreflect.Message {
+func (x *StopSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_sip_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4609,26 +4609,26 @@ func (x *StopSIPSecureInputRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StopSIPSecureInputRequest.ProtoReflect.Descriptor instead.
-func (*StopSIPSecureInputRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use StopSIPSensitiveInputRequest.ProtoReflect.Descriptor instead.
+func (*StopSIPSensitiveInputRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_sip_proto_rawDescGZIP(), []int{42}
 }
 
-func (x *StopSIPSecureInputRequest) GetSipCallId() string {
+func (x *StopSIPSensitiveInputRequest) GetSipCallId() string {
 	if x != nil {
 		return x.SipCallId
 	}
 	return ""
 }
 
-func (x *StopSIPSecureInputRequest) GetSecureInputId() string {
+func (x *StopSIPSensitiveInputRequest) GetSensitiveInputId() string {
 	if x != nil {
-		return x.SecureInputId
+		return x.SensitiveInputId
 	}
 	return ""
 }
 
-type ListSIPSecureInputsRequest struct {
+type ListSIPSensitiveInputsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
 	SipCallId     string `protobuf:"bytes,1,opt,name=sip_call_id,json=sipCallId,proto3" json:"sip_call_id,omitempty"`
@@ -4636,20 +4636,20 @@ type ListSIPSecureInputsRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListSIPSecureInputsRequest) Reset() {
-	*x = ListSIPSecureInputsRequest{}
+func (x *ListSIPSensitiveInputsRequest) Reset() {
+	*x = ListSIPSensitiveInputsRequest{}
 	mi := &file_livekit_sip_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListSIPSecureInputsRequest) String() string {
+func (x *ListSIPSensitiveInputsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListSIPSecureInputsRequest) ProtoMessage() {}
+func (*ListSIPSensitiveInputsRequest) ProtoMessage() {}
 
-func (x *ListSIPSecureInputsRequest) ProtoReflect() protoreflect.Message {
+func (x *ListSIPSensitiveInputsRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_livekit_sip_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4661,12 +4661,12 @@ func (x *ListSIPSecureInputsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListSIPSecureInputsRequest.ProtoReflect.Descriptor instead.
-func (*ListSIPSecureInputsRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListSIPSensitiveInputsRequest.ProtoReflect.Descriptor instead.
+func (*ListSIPSensitiveInputsRequest) Descriptor() ([]byte, []int) {
 	return file_livekit_sip_proto_rawDescGZIP(), []int{43}
 }
 
-func (x *ListSIPSecureInputsRequest) GetSipCallId() string {
+func (x *ListSIPSensitiveInputsRequest) GetSipCallId() string {
 	if x != nil {
 		return x.SipCallId
 	}
@@ -5816,13 +5816,13 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x06status\x18\x02 \x01(\x0e2\x1a.livekit.SIPTransferStatusR\x06status\x122\n" +
 	"\x06reason\x18\x03 \x01(\x0e2\x1a.livekit.SIPTransferReasonR\x06reason\x121\n" +
 	"\n" +
-	"sip_status\x18\x04 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus\"J\n" +
-	"\x1aStartSIPSecureInputRequest\x12,\n" +
-	"\vsip_call_id\x18\x01 \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\"\x83\x01\n" +
-	"\x19StopSIPSecureInputRequest\x12,\n" +
-	"\vsip_call_id\x18\x01 \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\x128\n" +
-	"\x0fsecure_input_id\x18\x02 \x01(\tB\x10\xbaP\rsecureInputIDR\rsecureInputId\"J\n" +
-	"\x1aListSIPSecureInputsRequest\x12,\n" +
+	"sip_status\x18\x04 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus\"M\n" +
+	"\x1dStartSIPSensitiveInputRequest\x12,\n" +
+	"\vsip_call_id\x18\x01 \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\"\x8f\x01\n" +
+	"\x1cStopSIPSensitiveInputRequest\x12,\n" +
+	"\vsip_call_id\x18\x01 \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\x12A\n" +
+	"\x12sensitive_input_id\x18\x02 \x01(\tB\x13\xbaP\x10sensitiveInputIDR\x10sensitiveInputId\"M\n" +
+	"\x1dListSIPSensitiveInputsRequest\x12,\n" +
 	"\vsip_call_id\x18\x01 \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\"\xa9\x01\n" +
 	"\x10SIPTransferError\x12.\n" +
 	"\vtransfer_id\x18\x01 \x01(\tB\r\xbaP\n" +
@@ -6029,7 +6029,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x10SIPCallDirection\x12\x0f\n" +
 	"\vSCD_UNKNOWN\x10\x00\x12\x0f\n" +
 	"\vSCD_INBOUND\x10\x01\x12\x10\n" +
-	"\fSCD_OUTBOUND\x10\x022\xf9\r\n" +
+	"\fSCD_OUTBOUND\x10\x022\x94\x0e\n" +
 	"\x03SIP\x12P\n" +
 	"\fListSIPTrunk\x12\x1c.livekit.ListSIPTrunkRequest\x1a\x1d.livekit.ListSIPTrunkResponse\"\x03\x88\x02\x01\x12\\\n" +
 	"\x15CreateSIPInboundTrunk\x12%.livekit.CreateSIPInboundTrunkRequest\x1a\x1c.livekit.SIPInboundTrunkInfo\x12_\n" +
@@ -6046,10 +6046,10 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x13ListSIPDispatchRule\x12#.livekit.ListSIPDispatchRuleRequest\x1a$.livekit.ListSIPDispatchRuleResponse\x12\\\n" +
 	"\x15DeleteSIPDispatchRule\x12%.livekit.DeleteSIPDispatchRuleRequest\x1a\x1c.livekit.SIPDispatchRuleInfo\x12Y\n" +
 	"\x14CreateSIPParticipant\x12$.livekit.CreateSIPParticipantRequest\x1a\x1b.livekit.SIPParticipantInfo\x12i\n" +
-	"\x16TransferSIPParticipant\x12&.livekit.TransferSIPParticipantRequest\x1a'.livekit.TransferSIPParticipantResponse\x12T\n" +
-	"\x13StartSIPSecureInput\x12#.livekit.StartSIPSecureInputRequest\x1a\x18.livekit.SecureInputInfo\x12Z\n" +
-	"\x12StopSIPSecureInput\x12\".livekit.StopSIPSecureInputRequest\x1a .livekit.StopSecureInputResponse\x12]\n" +
-	"\x13ListSIPSecureInputs\x12#.livekit.ListSIPSecureInputsRequest\x1a!.livekit.ListSecureInputsResponseBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
+	"\x16TransferSIPParticipant\x12&.livekit.TransferSIPParticipantRequest\x1a'.livekit.TransferSIPParticipantResponse\x12]\n" +
+	"\x16StartSIPSensitiveInput\x12&.livekit.StartSIPSensitiveInputRequest\x1a\x1b.livekit.SensitiveInputInfo\x12c\n" +
+	"\x15StopSIPSensitiveInput\x12%.livekit.StopSIPSensitiveInputRequest\x1a#.livekit.StopSensitiveInputResponse\x12f\n" +
+	"\x16ListSIPSensitiveInputs\x12&.livekit.ListSIPSensitiveInputsRequest\x1a$.livekit.ListSensitiveInputsResponseBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
 var (
 	file_livekit_sip_proto_rawDescOnce sync.Once
@@ -6119,9 +6119,9 @@ var file_livekit_sip_proto_goTypes = []any{
 	(*SIPParticipantInfo)(nil),             // 50: livekit.SIPParticipantInfo
 	(*TransferSIPParticipantRequest)(nil),  // 51: livekit.TransferSIPParticipantRequest
 	(*TransferSIPParticipantResponse)(nil), // 52: livekit.TransferSIPParticipantResponse
-	(*StartSIPSecureInputRequest)(nil),     // 53: livekit.StartSIPSecureInputRequest
-	(*StopSIPSecureInputRequest)(nil),      // 54: livekit.StopSIPSecureInputRequest
-	(*ListSIPSecureInputsRequest)(nil),     // 55: livekit.ListSIPSecureInputsRequest
+	(*StartSIPSensitiveInputRequest)(nil),  // 53: livekit.StartSIPSensitiveInputRequest
+	(*StopSIPSensitiveInputRequest)(nil),   // 54: livekit.StopSIPSensitiveInputRequest
+	(*ListSIPSensitiveInputsRequest)(nil),  // 55: livekit.ListSIPSensitiveInputsRequest
 	(*SIPTransferError)(nil),               // 56: livekit.SIPTransferError
 	(*SIPCallInfo)(nil),                    // 57: livekit.SIPCallInfo
 	(*SIPTransferInfo)(nil),                // 58: livekit.SIPTransferInfo
@@ -6151,9 +6151,9 @@ var file_livekit_sip_proto_goTypes = []any{
 	(*RoomConfiguration)(nil),              // 82: livekit.RoomConfiguration
 	(DisconnectReason)(0),                  // 83: livekit.DisconnectReason
 	(*anypb.Any)(nil),                      // 84: google.protobuf.Any
-	(*SecureInputInfo)(nil),                // 85: livekit.SecureInputInfo
-	(*StopSecureInputResponse)(nil),        // 86: livekit.StopSecureInputResponse
-	(*ListSecureInputsResponse)(nil),       // 87: livekit.ListSecureInputsResponse
+	(*SensitiveInputInfo)(nil),             // 85: livekit.SensitiveInputInfo
+	(*StopSensitiveInputResponse)(nil),     // 86: livekit.StopSensitiveInputResponse
+	(*ListSensitiveInputsResponse)(nil),    // 87: livekit.ListSensitiveInputsResponse
 }
 var file_livekit_sip_proto_depIdxs = []int32{
 	0,   // 0: livekit.SIPStatus.code:type_name -> livekit.SIPStatusCode
@@ -6285,9 +6285,9 @@ var file_livekit_sip_proto_depIdxs = []int32{
 	47,  // 126: livekit.SIP.DeleteSIPDispatchRule:input_type -> livekit.DeleteSIPDispatchRuleRequest
 	49,  // 127: livekit.SIP.CreateSIPParticipant:input_type -> livekit.CreateSIPParticipantRequest
 	51,  // 128: livekit.SIP.TransferSIPParticipant:input_type -> livekit.TransferSIPParticipantRequest
-	53,  // 129: livekit.SIP.StartSIPSecureInput:input_type -> livekit.StartSIPSecureInputRequest
-	54,  // 130: livekit.SIP.StopSIPSecureInput:input_type -> livekit.StopSIPSecureInputRequest
-	55,  // 131: livekit.SIP.ListSIPSecureInputs:input_type -> livekit.ListSIPSecureInputsRequest
+	53,  // 129: livekit.SIP.StartSIPSensitiveInput:input_type -> livekit.StartSIPSensitiveInputRequest
+	54,  // 130: livekit.SIP.StopSIPSensitiveInput:input_type -> livekit.StopSIPSensitiveInputRequest
+	55,  // 131: livekit.SIP.ListSIPSensitiveInputs:input_type -> livekit.ListSIPSensitiveInputsRequest
 	31,  // 132: livekit.SIP.ListSIPTrunk:output_type -> livekit.ListSIPTrunkResponse
 	20,  // 133: livekit.SIP.CreateSIPInboundTrunk:output_type -> livekit.SIPInboundTrunkInfo
 	24,  // 134: livekit.SIP.CreateSIPOutboundTrunk:output_type -> livekit.SIPOutboundTrunkInfo
@@ -6304,9 +6304,9 @@ var file_livekit_sip_proto_depIdxs = []int32{
 	43,  // 145: livekit.SIP.DeleteSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
 	50,  // 146: livekit.SIP.CreateSIPParticipant:output_type -> livekit.SIPParticipantInfo
 	52,  // 147: livekit.SIP.TransferSIPParticipant:output_type -> livekit.TransferSIPParticipantResponse
-	85,  // 148: livekit.SIP.StartSIPSecureInput:output_type -> livekit.SecureInputInfo
-	86,  // 149: livekit.SIP.StopSIPSecureInput:output_type -> livekit.StopSecureInputResponse
-	87,  // 150: livekit.SIP.ListSIPSecureInputs:output_type -> livekit.ListSecureInputsResponse
+	85,  // 148: livekit.SIP.StartSIPSensitiveInput:output_type -> livekit.SensitiveInputInfo
+	86,  // 149: livekit.SIP.StopSIPSensitiveInput:output_type -> livekit.StopSensitiveInputResponse
+	87,  // 150: livekit.SIP.ListSIPSensitiveInputs:output_type -> livekit.ListSensitiveInputsResponse
 	132, // [132:151] is the sub-list for method output_type
 	113, // [113:132] is the sub-list for method input_type
 	113, // [113:113] is the sub-list for extension type_name
