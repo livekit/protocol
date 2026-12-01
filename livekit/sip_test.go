@@ -1970,7 +1970,8 @@ func TestSIPDispatchRuleAgentSplitValidate(t *testing.T) {
 		},
 		{name: "no targets", split: &SIPAgentSplit{}, err: true},
 		{name: "too many targets", split: &SIPAgentSplit{Targets: tooMany}, err: true},
-		{name: "zero weight", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 1), target("b", 0)}}, err: true},
+		{name: "zero weight", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 1), target("b", 0)}}},
+		{name: "all weights zero", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 0), target("b", 0)}}, err: true},
 		{name: "no agent", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{{Weight: 1}}}, err: true},
 		{name: "no agent name", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("", 1)}}, err: true},
 		{

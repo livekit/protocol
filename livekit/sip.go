@@ -1103,15 +1103,18 @@ func (p *SIPAgentSplit) Validate() error {
 	if len(p.Targets) > maxSIPAgentSplitTargets {
 		return fmt.Errorf("agent split must have at most %d targets", maxSIPAgentSplitTargets)
 	}
+	var total uint64
 	for i, t := range p.Targets {
 		// A target without an agent name is not dispatched when the project requires explicit dispatch.
 		if t.GetAgent().GetAgentName() == "" {
 			return fmt.Errorf("agent split target %d: missing agent name", i)
 		}
-		// A target with zero weight can never be selected.
-		if t.GetWeight() == 0 {
-			return fmt.Errorf("agent split target %d: weight must be positive", i)
-		}
+		total += uint64(t.GetWeight())
+	}
+	// A weight of zero is valid: it stops the calls to a target without removing it.
+	// But at least one target must be able to get calls.
+	if total == 0 {
+		return errors.New("agent split must have at least one target with a positive weight")
 	}
 	return nil
 }

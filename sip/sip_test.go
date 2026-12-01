@@ -1669,6 +1669,16 @@ func TestEvaluateDispatchRuleAgentSplit(t *testing.T) {
 		require.Equal(t, []string{"a", "a", "b", "c", "c", "c"}, got)
 	})
 
+	t.Run("zero weight gets no calls", func(t *testing.T) {
+		split := newSplit(map[string]uint32{"a": 0, "b": 2, "c": 0, "d": 1}, "a", "b", "c", "d")
+		require.EqualValues(t, 3, agentSplitTotalWeight(split))
+		var got []string
+		for n := range uint64(3) {
+			got = append(got, agentSplitTargetAt(split, n).Agent.AgentName)
+		}
+		require.Equal(t, []string{"b", "b", "d"}, got)
+	})
+
 	t.Run("zero total weight is ignored", func(t *testing.T) {
 		conf := &livekit.RoomConfiguration{Agents: []*livekit.RoomAgentDispatch{{AgentName: "x"}}}
 		d := &livekit.SIPDispatchRuleInfo{

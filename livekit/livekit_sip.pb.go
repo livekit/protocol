@@ -3434,6 +3434,108 @@ func (*UpdateSIPDispatchRuleRequest_Replace) isUpdateSIPDispatchRuleRequest_Acti
 
 func (*UpdateSIPDispatchRuleRequest_Update) isUpdateSIPDispatchRuleRequest_Action() {}
 
+// SIPAgentSplit divides calls between agents.
+// Each call gets exactly one of the targets, selected at random by weight.
+type SIPAgentSplit struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Targets       []*SIPAgentSplitTarget `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SIPAgentSplit) Reset() {
+	*x = SIPAgentSplit{}
+	mi := &file_livekit_sip_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SIPAgentSplit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SIPAgentSplit) ProtoMessage() {}
+
+func (x *SIPAgentSplit) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_sip_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SIPAgentSplit.ProtoReflect.Descriptor instead.
+func (*SIPAgentSplit) Descriptor() ([]byte, []int) {
+	return file_livekit_sip_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *SIPAgentSplit) GetTargets() []*SIPAgentSplitTarget {
+	if x != nil {
+		return x.Targets
+	}
+	return nil
+}
+
+type SIPAgentSplitTarget struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Agent to dispatch when this target is selected.
+	Agent *RoomAgentDispatch `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
+	// Share of calls for this target, relative to the sum of all weights.
+	// For example, weights 90 and 10 send 10% of calls to the second target.
+	// A target with weight 0 gets no calls. At least one weight must be positive.
+	Weight        uint32 `protobuf:"varint,2,opt,name=weight,proto3" json:"weight,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SIPAgentSplitTarget) Reset() {
+	*x = SIPAgentSplitTarget{}
+	mi := &file_livekit_sip_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SIPAgentSplitTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SIPAgentSplitTarget) ProtoMessage() {}
+
+func (x *SIPAgentSplitTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_sip_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SIPAgentSplitTarget.ProtoReflect.Descriptor instead.
+func (*SIPAgentSplitTarget) Descriptor() ([]byte, []int) {
+	return file_livekit_sip_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *SIPAgentSplitTarget) GetAgent() *RoomAgentDispatch {
+	if x != nil {
+		return x.Agent
+	}
+	return nil
+}
+
+func (x *SIPAgentSplitTarget) GetWeight() uint32 {
+	if x != nil {
+		return x.Weight
+	}
+	return 0
+}
+
 type SIPDispatchRuleInfo struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	SipDispatchRuleId string                 `protobuf:"bytes,1,opt,name=sip_dispatch_rule_id,json=sipDispatchRuleId,proto3" json:"sip_dispatch_rule_id,omitempty"`
@@ -3455,9 +3557,13 @@ type SIPDispatchRuleInfo struct {
 	// Cloud-only, config preset to use
 	RoomPreset string `protobuf:"bytes,9,opt,name=room_preset,json=roomPreset,proto3" json:"room_preset,omitempty"`
 	// RoomConfiguration to use if the participant initiates the room
-	RoomConfig   *RoomConfiguration `protobuf:"bytes,10,opt,name=room_config,json=roomConfig,proto3" json:"room_config,omitempty"`
-	Media        *SIPMediaConfig    `protobuf:"bytes,16,opt,name=media,proto3" json:"media,omitempty"`
-	KrispEnabled bool               `protobuf:"varint,11,opt,name=krisp_enabled,json=krispEnabled,proto3" json:"krisp_enabled,omitempty"`
+	RoomConfig *RoomConfiguration `protobuf:"bytes,10,opt,name=room_config,json=roomConfig,proto3" json:"room_config,omitempty"`
+	// Sends each call to one agent, selected at random by weight.
+	// Cannot be set together with agents in room_config.
+	// Like room_config, it only applies if the participant initiates the room.
+	AgentSplit   *SIPAgentSplit  `protobuf:"bytes,17,opt,name=agent_split,json=agentSplit,proto3" json:"agent_split,omitempty"`
+	Media        *SIPMediaConfig `protobuf:"bytes,16,opt,name=media,proto3" json:"media,omitempty"`
+	KrispEnabled bool            `protobuf:"varint,11,opt,name=krisp_enabled,json=krispEnabled,proto3" json:"krisp_enabled,omitempty"`
 	// Deprecated: Marked as deprecated in livekit_sip.proto.
 	MediaEncryption SIPMediaEncryption     `protobuf:"varint,12,opt,name=media_encryption,json=mediaEncryption,proto3,enum=livekit.SIPMediaEncryption" json:"media_encryption,omitempty"`
 	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
@@ -3468,7 +3574,7 @@ type SIPDispatchRuleInfo struct {
 
 func (x *SIPDispatchRuleInfo) Reset() {
 	*x = SIPDispatchRuleInfo{}
-	mi := &file_livekit_sip_proto_msgTypes[31]
+	mi := &file_livekit_sip_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3480,7 +3586,7 @@ func (x *SIPDispatchRuleInfo) String() string {
 func (*SIPDispatchRuleInfo) ProtoMessage() {}
 
 func (x *SIPDispatchRuleInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[31]
+	mi := &file_livekit_sip_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3493,7 +3599,7 @@ func (x *SIPDispatchRuleInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPDispatchRuleInfo.ProtoReflect.Descriptor instead.
 func (*SIPDispatchRuleInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{31}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SIPDispatchRuleInfo) GetSipDispatchRuleId() string {
@@ -3573,6 +3679,13 @@ func (x *SIPDispatchRuleInfo) GetRoomConfig() *RoomConfiguration {
 	return nil
 }
 
+func (x *SIPDispatchRuleInfo) GetAgentSplit() *SIPAgentSplit {
+	if x != nil {
+		return x.AgentSplit
+	}
+	return nil
+}
+
 func (x *SIPDispatchRuleInfo) GetMedia() *SIPMediaConfig {
 	if x != nil {
 		return x.Media
@@ -3625,7 +3738,7 @@ type SIPDispatchRuleUpdate struct {
 
 func (x *SIPDispatchRuleUpdate) Reset() {
 	*x = SIPDispatchRuleUpdate{}
-	mi := &file_livekit_sip_proto_msgTypes[32]
+	mi := &file_livekit_sip_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3637,7 +3750,7 @@ func (x *SIPDispatchRuleUpdate) String() string {
 func (*SIPDispatchRuleUpdate) ProtoMessage() {}
 
 func (x *SIPDispatchRuleUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[32]
+	mi := &file_livekit_sip_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3650,7 +3763,7 @@ func (x *SIPDispatchRuleUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPDispatchRuleUpdate.ProtoReflect.Descriptor instead.
 func (*SIPDispatchRuleUpdate) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{32}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *SIPDispatchRuleUpdate) GetTrunkIds() *ListUpdate {
@@ -3718,7 +3831,7 @@ type ListSIPDispatchRuleRequest struct {
 
 func (x *ListSIPDispatchRuleRequest) Reset() {
 	*x = ListSIPDispatchRuleRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[33]
+	mi := &file_livekit_sip_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3730,7 +3843,7 @@ func (x *ListSIPDispatchRuleRequest) String() string {
 func (*ListSIPDispatchRuleRequest) ProtoMessage() {}
 
 func (x *ListSIPDispatchRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[33]
+	mi := &file_livekit_sip_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3743,7 +3856,7 @@ func (x *ListSIPDispatchRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSIPDispatchRuleRequest.ProtoReflect.Descriptor instead.
 func (*ListSIPDispatchRuleRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{33}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListSIPDispatchRuleRequest) GetPage() *Pagination {
@@ -3776,7 +3889,7 @@ type ListSIPDispatchRuleResponse struct {
 
 func (x *ListSIPDispatchRuleResponse) Reset() {
 	*x = ListSIPDispatchRuleResponse{}
-	mi := &file_livekit_sip_proto_msgTypes[34]
+	mi := &file_livekit_sip_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3788,7 +3901,7 @@ func (x *ListSIPDispatchRuleResponse) String() string {
 func (*ListSIPDispatchRuleResponse) ProtoMessage() {}
 
 func (x *ListSIPDispatchRuleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[34]
+	mi := &file_livekit_sip_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3801,7 +3914,7 @@ func (x *ListSIPDispatchRuleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSIPDispatchRuleResponse.ProtoReflect.Descriptor instead.
 func (*ListSIPDispatchRuleResponse) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{34}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListSIPDispatchRuleResponse) GetItems() []*SIPDispatchRuleInfo {
@@ -3820,7 +3933,7 @@ type DeleteSIPDispatchRuleRequest struct {
 
 func (x *DeleteSIPDispatchRuleRequest) Reset() {
 	*x = DeleteSIPDispatchRuleRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[35]
+	mi := &file_livekit_sip_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3832,7 +3945,7 @@ func (x *DeleteSIPDispatchRuleRequest) String() string {
 func (*DeleteSIPDispatchRuleRequest) ProtoMessage() {}
 
 func (x *DeleteSIPDispatchRuleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[35]
+	mi := &file_livekit_sip_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3845,7 +3958,7 @@ func (x *DeleteSIPDispatchRuleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteSIPDispatchRuleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteSIPDispatchRuleRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{35}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *DeleteSIPDispatchRuleRequest) GetSipDispatchRuleId() string {
@@ -3881,7 +3994,7 @@ type SIPOutboundConfig struct {
 
 func (x *SIPOutboundConfig) Reset() {
 	*x = SIPOutboundConfig{}
-	mi := &file_livekit_sip_proto_msgTypes[36]
+	mi := &file_livekit_sip_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3893,7 +4006,7 @@ func (x *SIPOutboundConfig) String() string {
 func (*SIPOutboundConfig) ProtoMessage() {}
 
 func (x *SIPOutboundConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[36]
+	mi := &file_livekit_sip_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3906,7 +4019,7 @@ func (x *SIPOutboundConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPOutboundConfig.ProtoReflect.Descriptor instead.
 func (*SIPOutboundConfig) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{36}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *SIPOutboundConfig) GetHostname() string {
@@ -4057,7 +4170,7 @@ type CreateSIPParticipantRequest struct {
 
 func (x *CreateSIPParticipantRequest) Reset() {
 	*x = CreateSIPParticipantRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[37]
+	mi := &file_livekit_sip_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4069,7 +4182,7 @@ func (x *CreateSIPParticipantRequest) String() string {
 func (*CreateSIPParticipantRequest) ProtoMessage() {}
 
 func (x *CreateSIPParticipantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[37]
+	mi := &file_livekit_sip_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4082,7 +4195,7 @@ func (x *CreateSIPParticipantRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSIPParticipantRequest.ProtoReflect.Descriptor instead.
 func (*CreateSIPParticipantRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{37}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CreateSIPParticipantRequest) GetSipTrunkId() string {
@@ -4303,7 +4416,7 @@ type SIPParticipantInfo struct {
 
 func (x *SIPParticipantInfo) Reset() {
 	*x = SIPParticipantInfo{}
-	mi := &file_livekit_sip_proto_msgTypes[38]
+	mi := &file_livekit_sip_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4315,7 +4428,7 @@ func (x *SIPParticipantInfo) String() string {
 func (*SIPParticipantInfo) ProtoMessage() {}
 
 func (x *SIPParticipantInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[38]
+	mi := &file_livekit_sip_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4328,7 +4441,7 @@ func (x *SIPParticipantInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPParticipantInfo.ProtoReflect.Descriptor instead.
 func (*SIPParticipantInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{38}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *SIPParticipantInfo) GetParticipantId() string {
@@ -4380,7 +4493,7 @@ type TransferSIPParticipantRequest struct {
 
 func (x *TransferSIPParticipantRequest) Reset() {
 	*x = TransferSIPParticipantRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[39]
+	mi := &file_livekit_sip_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4392,7 +4505,7 @@ func (x *TransferSIPParticipantRequest) String() string {
 func (*TransferSIPParticipantRequest) ProtoMessage() {}
 
 func (x *TransferSIPParticipantRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[39]
+	mi := &file_livekit_sip_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4405,7 +4518,7 @@ func (x *TransferSIPParticipantRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferSIPParticipantRequest.ProtoReflect.Descriptor instead.
 func (*TransferSIPParticipantRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{39}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *TransferSIPParticipantRequest) GetParticipantIdentity() string {
@@ -4474,7 +4587,7 @@ type TransferSIPParticipantResponse struct {
 
 func (x *TransferSIPParticipantResponse) Reset() {
 	*x = TransferSIPParticipantResponse{}
-	mi := &file_livekit_sip_proto_msgTypes[40]
+	mi := &file_livekit_sip_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4486,7 +4599,7 @@ func (x *TransferSIPParticipantResponse) String() string {
 func (*TransferSIPParticipantResponse) ProtoMessage() {}
 
 func (x *TransferSIPParticipantResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[40]
+	mi := &file_livekit_sip_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4499,7 +4612,7 @@ func (x *TransferSIPParticipantResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferSIPParticipantResponse.ProtoReflect.Descriptor instead.
 func (*TransferSIPParticipantResponse) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{40}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *TransferSIPParticipantResponse) GetTransferId() string {
@@ -4540,7 +4653,7 @@ type StartSIPSensitiveInputRequest struct {
 
 func (x *StartSIPSensitiveInputRequest) Reset() {
 	*x = StartSIPSensitiveInputRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[41]
+	mi := &file_livekit_sip_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4552,7 +4665,7 @@ func (x *StartSIPSensitiveInputRequest) String() string {
 func (*StartSIPSensitiveInputRequest) ProtoMessage() {}
 
 func (x *StartSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[41]
+	mi := &file_livekit_sip_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4565,7 +4678,7 @@ func (x *StartSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartSIPSensitiveInputRequest.ProtoReflect.Descriptor instead.
 func (*StartSIPSensitiveInputRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{41}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *StartSIPSensitiveInputRequest) GetSipCallId() string {
@@ -4586,7 +4699,7 @@ type StopSIPSensitiveInputRequest struct {
 
 func (x *StopSIPSensitiveInputRequest) Reset() {
 	*x = StopSIPSensitiveInputRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[42]
+	mi := &file_livekit_sip_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4598,7 +4711,7 @@ func (x *StopSIPSensitiveInputRequest) String() string {
 func (*StopSIPSensitiveInputRequest) ProtoMessage() {}
 
 func (x *StopSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[42]
+	mi := &file_livekit_sip_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4611,7 +4724,7 @@ func (x *StopSIPSensitiveInputRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopSIPSensitiveInputRequest.ProtoReflect.Descriptor instead.
 func (*StopSIPSensitiveInputRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{42}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *StopSIPSensitiveInputRequest) GetSipCallId() string {
@@ -4638,7 +4751,7 @@ type ListSIPSensitiveInputsRequest struct {
 
 func (x *ListSIPSensitiveInputsRequest) Reset() {
 	*x = ListSIPSensitiveInputsRequest{}
-	mi := &file_livekit_sip_proto_msgTypes[43]
+	mi := &file_livekit_sip_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4650,7 +4763,7 @@ func (x *ListSIPSensitiveInputsRequest) String() string {
 func (*ListSIPSensitiveInputsRequest) ProtoMessage() {}
 
 func (x *ListSIPSensitiveInputsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[43]
+	mi := &file_livekit_sip_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4663,7 +4776,7 @@ func (x *ListSIPSensitiveInputsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSIPSensitiveInputsRequest.ProtoReflect.Descriptor instead.
 func (*ListSIPSensitiveInputsRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{43}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ListSIPSensitiveInputsRequest) GetSipCallId() string {
@@ -4686,7 +4799,7 @@ type SIPTransferError struct {
 
 func (x *SIPTransferError) Reset() {
 	*x = SIPTransferError{}
-	mi := &file_livekit_sip_proto_msgTypes[44]
+	mi := &file_livekit_sip_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4698,7 +4811,7 @@ func (x *SIPTransferError) String() string {
 func (*SIPTransferError) ProtoMessage() {}
 
 func (x *SIPTransferError) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[44]
+	mi := &file_livekit_sip_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4711,7 +4824,7 @@ func (x *SIPTransferError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPTransferError.ProtoReflect.Descriptor instead.
 func (*SIPTransferError) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{44}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *SIPTransferError) GetTransferId() string {
@@ -4774,7 +4887,7 @@ type SIPCallInfo struct {
 
 func (x *SIPCallInfo) Reset() {
 	*x = SIPCallInfo{}
-	mi := &file_livekit_sip_proto_msgTypes[45]
+	mi := &file_livekit_sip_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4786,7 +4899,7 @@ func (x *SIPCallInfo) String() string {
 func (*SIPCallInfo) ProtoMessage() {}
 
 func (x *SIPCallInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[45]
+	mi := &file_livekit_sip_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4799,7 +4912,7 @@ func (x *SIPCallInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPCallInfo.ProtoReflect.Descriptor instead.
 func (*SIPCallInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{45}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *SIPCallInfo) GetCallId() string {
@@ -5018,7 +5131,7 @@ type SIPTransferInfo struct {
 
 func (x *SIPTransferInfo) Reset() {
 	*x = SIPTransferInfo{}
-	mi := &file_livekit_sip_proto_msgTypes[46]
+	mi := &file_livekit_sip_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5030,7 +5143,7 @@ func (x *SIPTransferInfo) String() string {
 func (*SIPTransferInfo) ProtoMessage() {}
 
 func (x *SIPTransferInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[46]
+	mi := &file_livekit_sip_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5043,7 +5156,7 @@ func (x *SIPTransferInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPTransferInfo.ProtoReflect.Descriptor instead.
 func (*SIPTransferInfo) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{46}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *SIPTransferInfo) GetTransferId() string {
@@ -5122,7 +5235,7 @@ type SIPUri struct {
 
 func (x *SIPUri) Reset() {
 	*x = SIPUri{}
-	mi := &file_livekit_sip_proto_msgTypes[47]
+	mi := &file_livekit_sip_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5134,7 +5247,7 @@ func (x *SIPUri) String() string {
 func (*SIPUri) ProtoMessage() {}
 
 func (x *SIPUri) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[47]
+	mi := &file_livekit_sip_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5147,7 +5260,7 @@ func (x *SIPUri) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPUri.ProtoReflect.Descriptor instead.
 func (*SIPUri) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{47}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SIPUri) GetUser() string {
@@ -5198,7 +5311,7 @@ type SIPRequestDest struct {
 
 func (x *SIPRequestDest) Reset() {
 	*x = SIPRequestDest{}
-	mi := &file_livekit_sip_proto_msgTypes[48]
+	mi := &file_livekit_sip_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5210,7 +5323,7 @@ func (x *SIPRequestDest) String() string {
 func (*SIPRequestDest) ProtoMessage() {}
 
 func (x *SIPRequestDest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[48]
+	mi := &file_livekit_sip_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5223,7 +5336,7 @@ func (x *SIPRequestDest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPRequestDest.ProtoReflect.Descriptor instead.
 func (*SIPRequestDest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{48}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SIPRequestDest) GetUri() isSIPRequestDest_Uri {
@@ -5281,7 +5394,7 @@ type SIPNamedDest struct {
 
 func (x *SIPNamedDest) Reset() {
 	*x = SIPNamedDest{}
-	mi := &file_livekit_sip_proto_msgTypes[49]
+	mi := &file_livekit_sip_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5293,7 +5406,7 @@ func (x *SIPNamedDest) String() string {
 func (*SIPNamedDest) ProtoMessage() {}
 
 func (x *SIPNamedDest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[49]
+	mi := &file_livekit_sip_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5306,7 +5419,7 @@ func (x *SIPNamedDest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPNamedDest.ProtoReflect.Descriptor instead.
 func (*SIPNamedDest) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{49}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *SIPNamedDest) GetDisplayName() string {
@@ -5368,7 +5481,7 @@ type Destination struct {
 
 func (x *Destination) Reset() {
 	*x = Destination{}
-	mi := &file_livekit_sip_proto_msgTypes[50]
+	mi := &file_livekit_sip_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5380,7 +5493,7 @@ func (x *Destination) String() string {
 func (*Destination) ProtoMessage() {}
 
 func (x *Destination) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_sip_proto_msgTypes[50]
+	mi := &file_livekit_sip_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5393,7 +5506,7 @@ func (x *Destination) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Destination.ProtoReflect.Descriptor instead.
 func (*Destination) Descriptor() ([]byte, []int) {
-	return file_livekit_sip_proto_rawDescGZIP(), []int{50}
+	return file_livekit_sip_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *Destination) GetCity() string {
@@ -5421,7 +5534,7 @@ var File_livekit_sip_proto protoreflect.FileDescriptor
 
 const file_livekit_sip_proto_rawDesc = "" +
 	"\n" +
-	"\x11livekit_sip.proto\x12\alivekit\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16exposure/options.proto\x1a\x14livekit_models.proto\x1a\x12livekit_room.proto\x1a\x14logger/options.proto\"O\n" +
+	"\x11livekit_sip.proto\x12\alivekit\x1a\x19google/protobuf/any.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16exposure/options.proto\x1a\x1clivekit_agent_dispatch.proto\x1a\x14livekit_models.proto\x1a\x12livekit_room.proto\x1a\x14logger/options.proto\"O\n" +
 	"\tSIPStatus\x12*\n" +
 	"\x04code\x18\x01 \x01(\x0e2\x16.livekit.SIPStatusCodeR\x04code\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\"\x97\x04\n" +
@@ -5683,7 +5796,12 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x14sip_dispatch_rule_id\x18\x01 \x01(\tB\x14\xbaP\x11sipDispatchRuleIDR\x11sipDispatchRuleId\x128\n" +
 	"\areplace\x18\x02 \x01(\v2\x1c.livekit.SIPDispatchRuleInfoH\x00R\areplace\x128\n" +
 	"\x06update\x18\x03 \x01(\v2\x1e.livekit.SIPDispatchRuleUpdateH\x00R\x06updateB\b\n" +
-	"\x06action\"\x93\a\n" +
+	"\x06action\"G\n" +
+	"\rSIPAgentSplit\x126\n" +
+	"\atargets\x18\x01 \x03(\v2\x1c.livekit.SIPAgentSplitTargetR\atargets\"_\n" +
+	"\x13SIPAgentSplitTarget\x120\n" +
+	"\x05agent\x18\x01 \x01(\v2\x1a.livekit.RoomAgentDispatchR\x05agent\x12\x16\n" +
+	"\x06weight\x18\x02 \x01(\rR\x06weight\"\xcc\a\n" +
 	"\x13SIPDispatchRuleInfo\x12E\n" +
 	"\x14sip_dispatch_rule_id\x18\x01 \x01(\tB\x14\xbaP\x11sipDispatchRuleIDR\x11sipDispatchRuleId\x12,\n" +
 	"\x04rule\x18\x02 \x01(\v2\x18.livekit.SIPDispatchRuleR\x04rule\x12\x1b\n" +
@@ -5700,7 +5818,9 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"roomPreset\x12;\n" +
 	"\vroom_config\x18\n" +
 	" \x01(\v2\x1a.livekit.RoomConfigurationR\n" +
-	"roomConfig\x12-\n" +
+	"roomConfig\x127\n" +
+	"\vagent_split\x18\x11 \x01(\v2\x16.livekit.SIPAgentSplitR\n" +
+	"agentSplit\x12-\n" +
 	"\x05media\x18\x10 \x01(\v2\x17.livekit.SIPMediaConfigR\x05media\x12#\n" +
 	"\rkrisp_enabled\x18\v \x01(\bR\fkrispEnabled\x12J\n" +
 	"\x10media_encryption\x18\f \x01(\x0e2\x1b.livekit.SIPMediaEncryptionB\x02\x18\x01R\x0fmediaEncryption\x129\n" +
@@ -6064,7 +6184,7 @@ func file_livekit_sip_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_sip_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_livekit_sip_proto_msgTypes = make([]protoimpl.MessageInfo, 66)
+var file_livekit_sip_proto_msgTypes = make([]protoimpl.MessageInfo, 68)
 var file_livekit_sip_proto_goTypes = []any{
 	(SIPStatusCode)(0),                     // 0: livekit.SIPStatusCode
 	(SIPTransport)(0),                      // 1: livekit.SIPTransport
@@ -6109,209 +6229,215 @@ var file_livekit_sip_proto_goTypes = []any{
 	(*SIPDispatchRule)(nil),                // 40: livekit.SIPDispatchRule
 	(*CreateSIPDispatchRuleRequest)(nil),   // 41: livekit.CreateSIPDispatchRuleRequest
 	(*UpdateSIPDispatchRuleRequest)(nil),   // 42: livekit.UpdateSIPDispatchRuleRequest
-	(*SIPDispatchRuleInfo)(nil),            // 43: livekit.SIPDispatchRuleInfo
-	(*SIPDispatchRuleUpdate)(nil),          // 44: livekit.SIPDispatchRuleUpdate
-	(*ListSIPDispatchRuleRequest)(nil),     // 45: livekit.ListSIPDispatchRuleRequest
-	(*ListSIPDispatchRuleResponse)(nil),    // 46: livekit.ListSIPDispatchRuleResponse
-	(*DeleteSIPDispatchRuleRequest)(nil),   // 47: livekit.DeleteSIPDispatchRuleRequest
-	(*SIPOutboundConfig)(nil),              // 48: livekit.SIPOutboundConfig
-	(*CreateSIPParticipantRequest)(nil),    // 49: livekit.CreateSIPParticipantRequest
-	(*SIPParticipantInfo)(nil),             // 50: livekit.SIPParticipantInfo
-	(*TransferSIPParticipantRequest)(nil),  // 51: livekit.TransferSIPParticipantRequest
-	(*TransferSIPParticipantResponse)(nil), // 52: livekit.TransferSIPParticipantResponse
-	(*StartSIPSensitiveInputRequest)(nil),  // 53: livekit.StartSIPSensitiveInputRequest
-	(*StopSIPSensitiveInputRequest)(nil),   // 54: livekit.StopSIPSensitiveInputRequest
-	(*ListSIPSensitiveInputsRequest)(nil),  // 55: livekit.ListSIPSensitiveInputsRequest
-	(*SIPTransferError)(nil),               // 56: livekit.SIPTransferError
-	(*SIPCallInfo)(nil),                    // 57: livekit.SIPCallInfo
-	(*SIPTransferInfo)(nil),                // 58: livekit.SIPTransferInfo
-	(*SIPUri)(nil),                         // 59: livekit.SIPUri
-	(*SIPRequestDest)(nil),                 // 60: livekit.SIPRequestDest
-	(*SIPNamedDest)(nil),                   // 61: livekit.SIPNamedDest
-	(*Destination)(nil),                    // 62: livekit.Destination
-	nil,                                    // 63: livekit.SIPInboundTrunkInfo.HeadersEntry
-	nil,                                    // 64: livekit.SIPInboundTrunkInfo.HeadersToAttributesEntry
-	nil,                                    // 65: livekit.SIPInboundTrunkInfo.AttributesToHeadersEntry
-	nil,                                    // 66: livekit.SIPOutboundTrunkInfo.HeadersEntry
-	nil,                                    // 67: livekit.SIPOutboundTrunkInfo.HeadersToAttributesEntry
-	nil,                                    // 68: livekit.SIPOutboundTrunkInfo.AttributesToHeadersEntry
-	nil,                                    // 69: livekit.CreateSIPDispatchRuleRequest.AttributesEntry
-	nil,                                    // 70: livekit.SIPDispatchRuleInfo.AttributesEntry
-	nil,                                    // 71: livekit.SIPDispatchRuleUpdate.AttributesEntry
-	nil,                                    // 72: livekit.SIPOutboundConfig.HeadersToAttributesEntry
-	nil,                                    // 73: livekit.SIPOutboundConfig.AttributesToHeadersEntry
-	nil,                                    // 74: livekit.CreateSIPParticipantRequest.ParticipantAttributesEntry
-	nil,                                    // 75: livekit.CreateSIPParticipantRequest.HeadersEntry
-	nil,                                    // 76: livekit.TransferSIPParticipantRequest.HeadersEntry
-	nil,                                    // 77: livekit.SIPCallInfo.ParticipantAttributesEntry
-	(*durationpb.Duration)(nil),            // 78: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),          // 79: google.protobuf.Timestamp
-	(*ListUpdate)(nil),                     // 80: livekit.ListUpdate
-	(*Pagination)(nil),                     // 81: livekit.Pagination
-	(*RoomConfiguration)(nil),              // 82: livekit.RoomConfiguration
-	(DisconnectReason)(0),                  // 83: livekit.DisconnectReason
-	(*anypb.Any)(nil),                      // 84: google.protobuf.Any
-	(*SensitiveInputInfo)(nil),             // 85: livekit.SensitiveInputInfo
-	(*StopSensitiveInputResponse)(nil),     // 86: livekit.StopSensitiveInputResponse
-	(*ListSensitiveInputsResponse)(nil),    // 87: livekit.ListSensitiveInputsResponse
+	(*SIPAgentSplit)(nil),                  // 43: livekit.SIPAgentSplit
+	(*SIPAgentSplitTarget)(nil),            // 44: livekit.SIPAgentSplitTarget
+	(*SIPDispatchRuleInfo)(nil),            // 45: livekit.SIPDispatchRuleInfo
+	(*SIPDispatchRuleUpdate)(nil),          // 46: livekit.SIPDispatchRuleUpdate
+	(*ListSIPDispatchRuleRequest)(nil),     // 47: livekit.ListSIPDispatchRuleRequest
+	(*ListSIPDispatchRuleResponse)(nil),    // 48: livekit.ListSIPDispatchRuleResponse
+	(*DeleteSIPDispatchRuleRequest)(nil),   // 49: livekit.DeleteSIPDispatchRuleRequest
+	(*SIPOutboundConfig)(nil),              // 50: livekit.SIPOutboundConfig
+	(*CreateSIPParticipantRequest)(nil),    // 51: livekit.CreateSIPParticipantRequest
+	(*SIPParticipantInfo)(nil),             // 52: livekit.SIPParticipantInfo
+	(*TransferSIPParticipantRequest)(nil),  // 53: livekit.TransferSIPParticipantRequest
+	(*TransferSIPParticipantResponse)(nil), // 54: livekit.TransferSIPParticipantResponse
+	(*StartSIPSensitiveInputRequest)(nil),  // 55: livekit.StartSIPSensitiveInputRequest
+	(*StopSIPSensitiveInputRequest)(nil),   // 56: livekit.StopSIPSensitiveInputRequest
+	(*ListSIPSensitiveInputsRequest)(nil),  // 57: livekit.ListSIPSensitiveInputsRequest
+	(*SIPTransferError)(nil),               // 58: livekit.SIPTransferError
+	(*SIPCallInfo)(nil),                    // 59: livekit.SIPCallInfo
+	(*SIPTransferInfo)(nil),                // 60: livekit.SIPTransferInfo
+	(*SIPUri)(nil),                         // 61: livekit.SIPUri
+	(*SIPRequestDest)(nil),                 // 62: livekit.SIPRequestDest
+	(*SIPNamedDest)(nil),                   // 63: livekit.SIPNamedDest
+	(*Destination)(nil),                    // 64: livekit.Destination
+	nil,                                    // 65: livekit.SIPInboundTrunkInfo.HeadersEntry
+	nil,                                    // 66: livekit.SIPInboundTrunkInfo.HeadersToAttributesEntry
+	nil,                                    // 67: livekit.SIPInboundTrunkInfo.AttributesToHeadersEntry
+	nil,                                    // 68: livekit.SIPOutboundTrunkInfo.HeadersEntry
+	nil,                                    // 69: livekit.SIPOutboundTrunkInfo.HeadersToAttributesEntry
+	nil,                                    // 70: livekit.SIPOutboundTrunkInfo.AttributesToHeadersEntry
+	nil,                                    // 71: livekit.CreateSIPDispatchRuleRequest.AttributesEntry
+	nil,                                    // 72: livekit.SIPDispatchRuleInfo.AttributesEntry
+	nil,                                    // 73: livekit.SIPDispatchRuleUpdate.AttributesEntry
+	nil,                                    // 74: livekit.SIPOutboundConfig.HeadersToAttributesEntry
+	nil,                                    // 75: livekit.SIPOutboundConfig.AttributesToHeadersEntry
+	nil,                                    // 76: livekit.CreateSIPParticipantRequest.ParticipantAttributesEntry
+	nil,                                    // 77: livekit.CreateSIPParticipantRequest.HeadersEntry
+	nil,                                    // 78: livekit.TransferSIPParticipantRequest.HeadersEntry
+	nil,                                    // 79: livekit.SIPCallInfo.ParticipantAttributesEntry
+	(*durationpb.Duration)(nil),            // 80: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),          // 81: google.protobuf.Timestamp
+	(*ListUpdate)(nil),                     // 82: livekit.ListUpdate
+	(*Pagination)(nil),                     // 83: livekit.Pagination
+	(*RoomConfiguration)(nil),              // 84: livekit.RoomConfiguration
+	(*RoomAgentDispatch)(nil),              // 85: livekit.RoomAgentDispatch
+	(DisconnectReason)(0),                  // 86: livekit.DisconnectReason
+	(*anypb.Any)(nil),                      // 87: google.protobuf.Any
+	(*SensitiveInputInfo)(nil),             // 88: livekit.SensitiveInputInfo
+	(*StopSensitiveInputResponse)(nil),     // 89: livekit.StopSensitiveInputResponse
+	(*ListSensitiveInputsResponse)(nil),    // 90: livekit.ListSensitiveInputsResponse
 }
 var file_livekit_sip_proto_depIdxs = []int32{
 	0,   // 0: livekit.SIPStatus.code:type_name -> livekit.SIPStatusCode
 	14,  // 1: livekit.SIPMediaConfig.codecs:type_name -> livekit.SIPCodec
 	3,   // 2: livekit.SIPMediaConfig.encryption:type_name -> livekit.SIPMediaEncryption
-	78,  // 3: livekit.SIPMediaConfig.media_timeout:type_name -> google.protobuf.Duration
+	80,  // 3: livekit.SIPMediaConfig.media_timeout:type_name -> google.protobuf.Duration
 	5,   // 4: livekit.ProviderInfo.type:type_name -> livekit.ProviderType
 	11,  // 5: livekit.SIPTrunkInfo.kind:type_name -> livekit.SIPTrunkInfo.TrunkKind
 	1,   // 6: livekit.SIPTrunkInfo.transport:type_name -> livekit.SIPTransport
 	20,  // 7: livekit.CreateSIPInboundTrunkRequest.trunk:type_name -> livekit.SIPInboundTrunkInfo
 	20,  // 8: livekit.UpdateSIPInboundTrunkRequest.replace:type_name -> livekit.SIPInboundTrunkInfo
 	21,  // 9: livekit.UpdateSIPInboundTrunkRequest.update:type_name -> livekit.SIPInboundTrunkUpdate
-	63,  // 10: livekit.SIPInboundTrunkInfo.headers:type_name -> livekit.SIPInboundTrunkInfo.HeadersEntry
-	64,  // 11: livekit.SIPInboundTrunkInfo.headers_to_attributes:type_name -> livekit.SIPInboundTrunkInfo.HeadersToAttributesEntry
-	65,  // 12: livekit.SIPInboundTrunkInfo.attributes_to_headers:type_name -> livekit.SIPInboundTrunkInfo.AttributesToHeadersEntry
+	65,  // 10: livekit.SIPInboundTrunkInfo.headers:type_name -> livekit.SIPInboundTrunkInfo.HeadersEntry
+	66,  // 11: livekit.SIPInboundTrunkInfo.headers_to_attributes:type_name -> livekit.SIPInboundTrunkInfo.HeadersToAttributesEntry
+	67,  // 12: livekit.SIPInboundTrunkInfo.attributes_to_headers:type_name -> livekit.SIPInboundTrunkInfo.AttributesToHeadersEntry
 	2,   // 13: livekit.SIPInboundTrunkInfo.include_headers:type_name -> livekit.SIPHeaderOptions
-	78,  // 14: livekit.SIPInboundTrunkInfo.ringing_timeout:type_name -> google.protobuf.Duration
+	80,  // 14: livekit.SIPInboundTrunkInfo.ringing_timeout:type_name -> google.protobuf.Duration
 	0,   // 15: livekit.SIPInboundTrunkInfo.ringing_timeout_status:type_name -> livekit.SIPStatusCode
-	78,  // 16: livekit.SIPInboundTrunkInfo.max_call_duration:type_name -> google.protobuf.Duration
+	80,  // 16: livekit.SIPInboundTrunkInfo.max_call_duration:type_name -> google.protobuf.Duration
 	3,   // 17: livekit.SIPInboundTrunkInfo.media_encryption:type_name -> livekit.SIPMediaEncryption
 	15,  // 18: livekit.SIPInboundTrunkInfo.media:type_name -> livekit.SIPMediaConfig
-	79,  // 19: livekit.SIPInboundTrunkInfo.created_at:type_name -> google.protobuf.Timestamp
-	79,  // 20: livekit.SIPInboundTrunkInfo.updated_at:type_name -> google.protobuf.Timestamp
-	80,  // 21: livekit.SIPInboundTrunkUpdate.numbers:type_name -> livekit.ListUpdate
-	80,  // 22: livekit.SIPInboundTrunkUpdate.allowed_addresses:type_name -> livekit.ListUpdate
-	80,  // 23: livekit.SIPInboundTrunkUpdate.allowed_numbers:type_name -> livekit.ListUpdate
+	81,  // 19: livekit.SIPInboundTrunkInfo.created_at:type_name -> google.protobuf.Timestamp
+	81,  // 20: livekit.SIPInboundTrunkInfo.updated_at:type_name -> google.protobuf.Timestamp
+	82,  // 21: livekit.SIPInboundTrunkUpdate.numbers:type_name -> livekit.ListUpdate
+	82,  // 22: livekit.SIPInboundTrunkUpdate.allowed_addresses:type_name -> livekit.ListUpdate
+	82,  // 23: livekit.SIPInboundTrunkUpdate.allowed_numbers:type_name -> livekit.ListUpdate
 	3,   // 24: livekit.SIPInboundTrunkUpdate.media_encryption:type_name -> livekit.SIPMediaEncryption
 	15,  // 25: livekit.SIPInboundTrunkUpdate.media:type_name -> livekit.SIPMediaConfig
 	24,  // 26: livekit.CreateSIPOutboundTrunkRequest.trunk:type_name -> livekit.SIPOutboundTrunkInfo
 	24,  // 27: livekit.UpdateSIPOutboundTrunkRequest.replace:type_name -> livekit.SIPOutboundTrunkInfo
 	25,  // 28: livekit.UpdateSIPOutboundTrunkRequest.update:type_name -> livekit.SIPOutboundTrunkUpdate
 	1,   // 29: livekit.SIPOutboundTrunkInfo.transport:type_name -> livekit.SIPTransport
-	66,  // 30: livekit.SIPOutboundTrunkInfo.headers:type_name -> livekit.SIPOutboundTrunkInfo.HeadersEntry
-	67,  // 31: livekit.SIPOutboundTrunkInfo.headers_to_attributes:type_name -> livekit.SIPOutboundTrunkInfo.HeadersToAttributesEntry
-	68,  // 32: livekit.SIPOutboundTrunkInfo.attributes_to_headers:type_name -> livekit.SIPOutboundTrunkInfo.AttributesToHeadersEntry
+	68,  // 30: livekit.SIPOutboundTrunkInfo.headers:type_name -> livekit.SIPOutboundTrunkInfo.HeadersEntry
+	69,  // 31: livekit.SIPOutboundTrunkInfo.headers_to_attributes:type_name -> livekit.SIPOutboundTrunkInfo.HeadersToAttributesEntry
+	70,  // 32: livekit.SIPOutboundTrunkInfo.attributes_to_headers:type_name -> livekit.SIPOutboundTrunkInfo.AttributesToHeadersEntry
 	2,   // 33: livekit.SIPOutboundTrunkInfo.include_headers:type_name -> livekit.SIPHeaderOptions
 	3,   // 34: livekit.SIPOutboundTrunkInfo.media_encryption:type_name -> livekit.SIPMediaEncryption
 	15,  // 35: livekit.SIPOutboundTrunkInfo.media:type_name -> livekit.SIPMediaConfig
-	79,  // 36: livekit.SIPOutboundTrunkInfo.created_at:type_name -> google.protobuf.Timestamp
-	79,  // 37: livekit.SIPOutboundTrunkInfo.updated_at:type_name -> google.protobuf.Timestamp
+	81,  // 36: livekit.SIPOutboundTrunkInfo.created_at:type_name -> google.protobuf.Timestamp
+	81,  // 37: livekit.SIPOutboundTrunkInfo.updated_at:type_name -> google.protobuf.Timestamp
 	1,   // 38: livekit.SIPOutboundTrunkUpdate.transport:type_name -> livekit.SIPTransport
-	80,  // 39: livekit.SIPOutboundTrunkUpdate.numbers:type_name -> livekit.ListUpdate
+	82,  // 39: livekit.SIPOutboundTrunkUpdate.numbers:type_name -> livekit.ListUpdate
 	3,   // 40: livekit.SIPOutboundTrunkUpdate.media_encryption:type_name -> livekit.SIPMediaEncryption
 	15,  // 41: livekit.SIPOutboundTrunkUpdate.media:type_name -> livekit.SIPMediaConfig
 	20,  // 42: livekit.GetSIPInboundTrunkResponse.trunk:type_name -> livekit.SIPInboundTrunkInfo
 	24,  // 43: livekit.GetSIPOutboundTrunkResponse.trunk:type_name -> livekit.SIPOutboundTrunkInfo
-	81,  // 44: livekit.ListSIPTrunkRequest.page:type_name -> livekit.Pagination
+	83,  // 44: livekit.ListSIPTrunkRequest.page:type_name -> livekit.Pagination
 	17,  // 45: livekit.ListSIPTrunkResponse.items:type_name -> livekit.SIPTrunkInfo
-	81,  // 46: livekit.ListSIPInboundTrunkRequest.page:type_name -> livekit.Pagination
+	83,  // 46: livekit.ListSIPInboundTrunkRequest.page:type_name -> livekit.Pagination
 	20,  // 47: livekit.ListSIPInboundTrunkResponse.items:type_name -> livekit.SIPInboundTrunkInfo
-	81,  // 48: livekit.ListSIPOutboundTrunkRequest.page:type_name -> livekit.Pagination
+	83,  // 48: livekit.ListSIPOutboundTrunkRequest.page:type_name -> livekit.Pagination
 	24,  // 49: livekit.ListSIPOutboundTrunkResponse.items:type_name -> livekit.SIPOutboundTrunkInfo
 	37,  // 50: livekit.SIPDispatchRule.dispatch_rule_direct:type_name -> livekit.SIPDispatchRuleDirect
 	38,  // 51: livekit.SIPDispatchRule.dispatch_rule_individual:type_name -> livekit.SIPDispatchRuleIndividual
 	39,  // 52: livekit.SIPDispatchRule.dispatch_rule_callee:type_name -> livekit.SIPDispatchRuleCallee
-	43,  // 53: livekit.CreateSIPDispatchRuleRequest.dispatch_rule:type_name -> livekit.SIPDispatchRuleInfo
+	45,  // 53: livekit.CreateSIPDispatchRuleRequest.dispatch_rule:type_name -> livekit.SIPDispatchRuleInfo
 	40,  // 54: livekit.CreateSIPDispatchRuleRequest.rule:type_name -> livekit.SIPDispatchRule
-	69,  // 55: livekit.CreateSIPDispatchRuleRequest.attributes:type_name -> livekit.CreateSIPDispatchRuleRequest.AttributesEntry
-	82,  // 56: livekit.CreateSIPDispatchRuleRequest.room_config:type_name -> livekit.RoomConfiguration
-	43,  // 57: livekit.UpdateSIPDispatchRuleRequest.replace:type_name -> livekit.SIPDispatchRuleInfo
-	44,  // 58: livekit.UpdateSIPDispatchRuleRequest.update:type_name -> livekit.SIPDispatchRuleUpdate
-	40,  // 59: livekit.SIPDispatchRuleInfo.rule:type_name -> livekit.SIPDispatchRule
-	70,  // 60: livekit.SIPDispatchRuleInfo.attributes:type_name -> livekit.SIPDispatchRuleInfo.AttributesEntry
-	82,  // 61: livekit.SIPDispatchRuleInfo.room_config:type_name -> livekit.RoomConfiguration
-	15,  // 62: livekit.SIPDispatchRuleInfo.media:type_name -> livekit.SIPMediaConfig
-	3,   // 63: livekit.SIPDispatchRuleInfo.media_encryption:type_name -> livekit.SIPMediaEncryption
-	79,  // 64: livekit.SIPDispatchRuleInfo.created_at:type_name -> google.protobuf.Timestamp
-	79,  // 65: livekit.SIPDispatchRuleInfo.updated_at:type_name -> google.protobuf.Timestamp
-	80,  // 66: livekit.SIPDispatchRuleUpdate.trunk_ids:type_name -> livekit.ListUpdate
-	40,  // 67: livekit.SIPDispatchRuleUpdate.rule:type_name -> livekit.SIPDispatchRule
-	71,  // 68: livekit.SIPDispatchRuleUpdate.attributes:type_name -> livekit.SIPDispatchRuleUpdate.AttributesEntry
-	3,   // 69: livekit.SIPDispatchRuleUpdate.media_encryption:type_name -> livekit.SIPMediaEncryption
-	15,  // 70: livekit.SIPDispatchRuleUpdate.media:type_name -> livekit.SIPMediaConfig
-	81,  // 71: livekit.ListSIPDispatchRuleRequest.page:type_name -> livekit.Pagination
-	43,  // 72: livekit.ListSIPDispatchRuleResponse.items:type_name -> livekit.SIPDispatchRuleInfo
-	1,   // 73: livekit.SIPOutboundConfig.transport:type_name -> livekit.SIPTransport
-	72,  // 74: livekit.SIPOutboundConfig.headers_to_attributes:type_name -> livekit.SIPOutboundConfig.HeadersToAttributesEntry
-	73,  // 75: livekit.SIPOutboundConfig.attributes_to_headers:type_name -> livekit.SIPOutboundConfig.AttributesToHeadersEntry
-	48,  // 76: livekit.CreateSIPParticipantRequest.trunk:type_name -> livekit.SIPOutboundConfig
-	60,  // 77: livekit.CreateSIPParticipantRequest.sip_request_uri:type_name -> livekit.SIPRequestDest
-	61,  // 78: livekit.CreateSIPParticipantRequest.sip_to_header:type_name -> livekit.SIPNamedDest
-	61,  // 79: livekit.CreateSIPParticipantRequest.sip_from_header:type_name -> livekit.SIPNamedDest
-	74,  // 80: livekit.CreateSIPParticipantRequest.participant_attributes:type_name -> livekit.CreateSIPParticipantRequest.ParticipantAttributesEntry
-	4,   // 81: livekit.CreateSIPParticipantRequest.dialtone:type_name -> livekit.SIPDialtone
-	75,  // 82: livekit.CreateSIPParticipantRequest.headers:type_name -> livekit.CreateSIPParticipantRequest.HeadersEntry
-	2,   // 83: livekit.CreateSIPParticipantRequest.include_headers:type_name -> livekit.SIPHeaderOptions
-	78,  // 84: livekit.CreateSIPParticipantRequest.ringing_timeout:type_name -> google.protobuf.Duration
-	78,  // 85: livekit.CreateSIPParticipantRequest.max_call_duration:type_name -> google.protobuf.Duration
-	3,   // 86: livekit.CreateSIPParticipantRequest.media_encryption:type_name -> livekit.SIPMediaEncryption
-	15,  // 87: livekit.CreateSIPParticipantRequest.media:type_name -> livekit.SIPMediaConfig
-	62,  // 88: livekit.CreateSIPParticipantRequest.destination:type_name -> livekit.Destination
-	4,   // 89: livekit.TransferSIPParticipantRequest.dialtone:type_name -> livekit.SIPDialtone
-	76,  // 90: livekit.TransferSIPParticipantRequest.headers:type_name -> livekit.TransferSIPParticipantRequest.HeadersEntry
-	78,  // 91: livekit.TransferSIPParticipantRequest.ringing_timeout:type_name -> google.protobuf.Duration
-	7,   // 92: livekit.TransferSIPParticipantResponse.status:type_name -> livekit.SIPTransferStatus
-	8,   // 93: livekit.TransferSIPParticipantResponse.reason:type_name -> livekit.SIPTransferReason
-	12,  // 94: livekit.TransferSIPParticipantResponse.sip_status:type_name -> livekit.SIPStatus
-	8,   // 95: livekit.SIPTransferError.reason:type_name -> livekit.SIPTransferReason
-	12,  // 96: livekit.SIPTransferError.sip_status:type_name -> livekit.SIPStatus
-	77,  // 97: livekit.SIPCallInfo.participant_attributes:type_name -> livekit.SIPCallInfo.ParticipantAttributesEntry
-	59,  // 98: livekit.SIPCallInfo.from_uri:type_name -> livekit.SIPUri
-	59,  // 99: livekit.SIPCallInfo.to_uri:type_name -> livekit.SIPUri
-	9,   // 100: livekit.SIPCallInfo.enabled_features:type_name -> livekit.SIPFeature
-	10,  // 101: livekit.SIPCallInfo.call_direction:type_name -> livekit.SIPCallDirection
-	6,   // 102: livekit.SIPCallInfo.call_status:type_name -> livekit.SIPCallStatus
-	83,  // 103: livekit.SIPCallInfo.disconnect_reason:type_name -> livekit.DisconnectReason
-	12,  // 104: livekit.SIPCallInfo.call_status_code:type_name -> livekit.SIPStatus
-	84,  // 105: livekit.SIPCallInfo.call_context:type_name -> google.protobuf.Any
-	16,  // 106: livekit.SIPCallInfo.provider_info:type_name -> livekit.ProviderInfo
-	7,   // 107: livekit.SIPTransferInfo.transfer_status:type_name -> livekit.SIPTransferStatus
-	12,  // 108: livekit.SIPTransferInfo.transfer_status_code:type_name -> livekit.SIPStatus
-	8,   // 109: livekit.SIPTransferInfo.reason:type_name -> livekit.SIPTransferReason
-	1,   // 110: livekit.SIPUri.transport:type_name -> livekit.SIPTransport
-	59,  // 111: livekit.SIPRequestDest.values:type_name -> livekit.SIPUri
-	59,  // 112: livekit.SIPNamedDest.values:type_name -> livekit.SIPUri
-	30,  // 113: livekit.SIP.ListSIPTrunk:input_type -> livekit.ListSIPTrunkRequest
-	18,  // 114: livekit.SIP.CreateSIPInboundTrunk:input_type -> livekit.CreateSIPInboundTrunkRequest
-	22,  // 115: livekit.SIP.CreateSIPOutboundTrunk:input_type -> livekit.CreateSIPOutboundTrunkRequest
-	19,  // 116: livekit.SIP.UpdateSIPInboundTrunk:input_type -> livekit.UpdateSIPInboundTrunkRequest
-	23,  // 117: livekit.SIP.UpdateSIPOutboundTrunk:input_type -> livekit.UpdateSIPOutboundTrunkRequest
-	26,  // 118: livekit.SIP.GetSIPInboundTrunk:input_type -> livekit.GetSIPInboundTrunkRequest
-	28,  // 119: livekit.SIP.GetSIPOutboundTrunk:input_type -> livekit.GetSIPOutboundTrunkRequest
-	32,  // 120: livekit.SIP.ListSIPInboundTrunk:input_type -> livekit.ListSIPInboundTrunkRequest
-	34,  // 121: livekit.SIP.ListSIPOutboundTrunk:input_type -> livekit.ListSIPOutboundTrunkRequest
-	36,  // 122: livekit.SIP.DeleteSIPTrunk:input_type -> livekit.DeleteSIPTrunkRequest
-	41,  // 123: livekit.SIP.CreateSIPDispatchRule:input_type -> livekit.CreateSIPDispatchRuleRequest
-	42,  // 124: livekit.SIP.UpdateSIPDispatchRule:input_type -> livekit.UpdateSIPDispatchRuleRequest
-	45,  // 125: livekit.SIP.ListSIPDispatchRule:input_type -> livekit.ListSIPDispatchRuleRequest
-	47,  // 126: livekit.SIP.DeleteSIPDispatchRule:input_type -> livekit.DeleteSIPDispatchRuleRequest
-	49,  // 127: livekit.SIP.CreateSIPParticipant:input_type -> livekit.CreateSIPParticipantRequest
-	51,  // 128: livekit.SIP.TransferSIPParticipant:input_type -> livekit.TransferSIPParticipantRequest
-	53,  // 129: livekit.SIP.StartSIPSensitiveInput:input_type -> livekit.StartSIPSensitiveInputRequest
-	54,  // 130: livekit.SIP.StopSIPSensitiveInput:input_type -> livekit.StopSIPSensitiveInputRequest
-	55,  // 131: livekit.SIP.ListSIPSensitiveInputs:input_type -> livekit.ListSIPSensitiveInputsRequest
-	31,  // 132: livekit.SIP.ListSIPTrunk:output_type -> livekit.ListSIPTrunkResponse
-	20,  // 133: livekit.SIP.CreateSIPInboundTrunk:output_type -> livekit.SIPInboundTrunkInfo
-	24,  // 134: livekit.SIP.CreateSIPOutboundTrunk:output_type -> livekit.SIPOutboundTrunkInfo
-	20,  // 135: livekit.SIP.UpdateSIPInboundTrunk:output_type -> livekit.SIPInboundTrunkInfo
-	24,  // 136: livekit.SIP.UpdateSIPOutboundTrunk:output_type -> livekit.SIPOutboundTrunkInfo
-	27,  // 137: livekit.SIP.GetSIPInboundTrunk:output_type -> livekit.GetSIPInboundTrunkResponse
-	29,  // 138: livekit.SIP.GetSIPOutboundTrunk:output_type -> livekit.GetSIPOutboundTrunkResponse
-	33,  // 139: livekit.SIP.ListSIPInboundTrunk:output_type -> livekit.ListSIPInboundTrunkResponse
-	35,  // 140: livekit.SIP.ListSIPOutboundTrunk:output_type -> livekit.ListSIPOutboundTrunkResponse
-	17,  // 141: livekit.SIP.DeleteSIPTrunk:output_type -> livekit.SIPTrunkInfo
-	43,  // 142: livekit.SIP.CreateSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
-	43,  // 143: livekit.SIP.UpdateSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
-	46,  // 144: livekit.SIP.ListSIPDispatchRule:output_type -> livekit.ListSIPDispatchRuleResponse
-	43,  // 145: livekit.SIP.DeleteSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
-	50,  // 146: livekit.SIP.CreateSIPParticipant:output_type -> livekit.SIPParticipantInfo
-	52,  // 147: livekit.SIP.TransferSIPParticipant:output_type -> livekit.TransferSIPParticipantResponse
-	85,  // 148: livekit.SIP.StartSIPSensitiveInput:output_type -> livekit.SensitiveInputInfo
-	86,  // 149: livekit.SIP.StopSIPSensitiveInput:output_type -> livekit.StopSensitiveInputResponse
-	87,  // 150: livekit.SIP.ListSIPSensitiveInputs:output_type -> livekit.ListSensitiveInputsResponse
-	132, // [132:151] is the sub-list for method output_type
-	113, // [113:132] is the sub-list for method input_type
-	113, // [113:113] is the sub-list for extension type_name
-	113, // [113:113] is the sub-list for extension extendee
-	0,   // [0:113] is the sub-list for field type_name
+	71,  // 55: livekit.CreateSIPDispatchRuleRequest.attributes:type_name -> livekit.CreateSIPDispatchRuleRequest.AttributesEntry
+	84,  // 56: livekit.CreateSIPDispatchRuleRequest.room_config:type_name -> livekit.RoomConfiguration
+	45,  // 57: livekit.UpdateSIPDispatchRuleRequest.replace:type_name -> livekit.SIPDispatchRuleInfo
+	46,  // 58: livekit.UpdateSIPDispatchRuleRequest.update:type_name -> livekit.SIPDispatchRuleUpdate
+	44,  // 59: livekit.SIPAgentSplit.targets:type_name -> livekit.SIPAgentSplitTarget
+	85,  // 60: livekit.SIPAgentSplitTarget.agent:type_name -> livekit.RoomAgentDispatch
+	40,  // 61: livekit.SIPDispatchRuleInfo.rule:type_name -> livekit.SIPDispatchRule
+	72,  // 62: livekit.SIPDispatchRuleInfo.attributes:type_name -> livekit.SIPDispatchRuleInfo.AttributesEntry
+	84,  // 63: livekit.SIPDispatchRuleInfo.room_config:type_name -> livekit.RoomConfiguration
+	43,  // 64: livekit.SIPDispatchRuleInfo.agent_split:type_name -> livekit.SIPAgentSplit
+	15,  // 65: livekit.SIPDispatchRuleInfo.media:type_name -> livekit.SIPMediaConfig
+	3,   // 66: livekit.SIPDispatchRuleInfo.media_encryption:type_name -> livekit.SIPMediaEncryption
+	81,  // 67: livekit.SIPDispatchRuleInfo.created_at:type_name -> google.protobuf.Timestamp
+	81,  // 68: livekit.SIPDispatchRuleInfo.updated_at:type_name -> google.protobuf.Timestamp
+	82,  // 69: livekit.SIPDispatchRuleUpdate.trunk_ids:type_name -> livekit.ListUpdate
+	40,  // 70: livekit.SIPDispatchRuleUpdate.rule:type_name -> livekit.SIPDispatchRule
+	73,  // 71: livekit.SIPDispatchRuleUpdate.attributes:type_name -> livekit.SIPDispatchRuleUpdate.AttributesEntry
+	3,   // 72: livekit.SIPDispatchRuleUpdate.media_encryption:type_name -> livekit.SIPMediaEncryption
+	15,  // 73: livekit.SIPDispatchRuleUpdate.media:type_name -> livekit.SIPMediaConfig
+	83,  // 74: livekit.ListSIPDispatchRuleRequest.page:type_name -> livekit.Pagination
+	45,  // 75: livekit.ListSIPDispatchRuleResponse.items:type_name -> livekit.SIPDispatchRuleInfo
+	1,   // 76: livekit.SIPOutboundConfig.transport:type_name -> livekit.SIPTransport
+	74,  // 77: livekit.SIPOutboundConfig.headers_to_attributes:type_name -> livekit.SIPOutboundConfig.HeadersToAttributesEntry
+	75,  // 78: livekit.SIPOutboundConfig.attributes_to_headers:type_name -> livekit.SIPOutboundConfig.AttributesToHeadersEntry
+	50,  // 79: livekit.CreateSIPParticipantRequest.trunk:type_name -> livekit.SIPOutboundConfig
+	62,  // 80: livekit.CreateSIPParticipantRequest.sip_request_uri:type_name -> livekit.SIPRequestDest
+	63,  // 81: livekit.CreateSIPParticipantRequest.sip_to_header:type_name -> livekit.SIPNamedDest
+	63,  // 82: livekit.CreateSIPParticipantRequest.sip_from_header:type_name -> livekit.SIPNamedDest
+	76,  // 83: livekit.CreateSIPParticipantRequest.participant_attributes:type_name -> livekit.CreateSIPParticipantRequest.ParticipantAttributesEntry
+	4,   // 84: livekit.CreateSIPParticipantRequest.dialtone:type_name -> livekit.SIPDialtone
+	77,  // 85: livekit.CreateSIPParticipantRequest.headers:type_name -> livekit.CreateSIPParticipantRequest.HeadersEntry
+	2,   // 86: livekit.CreateSIPParticipantRequest.include_headers:type_name -> livekit.SIPHeaderOptions
+	80,  // 87: livekit.CreateSIPParticipantRequest.ringing_timeout:type_name -> google.protobuf.Duration
+	80,  // 88: livekit.CreateSIPParticipantRequest.max_call_duration:type_name -> google.protobuf.Duration
+	3,   // 89: livekit.CreateSIPParticipantRequest.media_encryption:type_name -> livekit.SIPMediaEncryption
+	15,  // 90: livekit.CreateSIPParticipantRequest.media:type_name -> livekit.SIPMediaConfig
+	64,  // 91: livekit.CreateSIPParticipantRequest.destination:type_name -> livekit.Destination
+	4,   // 92: livekit.TransferSIPParticipantRequest.dialtone:type_name -> livekit.SIPDialtone
+	78,  // 93: livekit.TransferSIPParticipantRequest.headers:type_name -> livekit.TransferSIPParticipantRequest.HeadersEntry
+	80,  // 94: livekit.TransferSIPParticipantRequest.ringing_timeout:type_name -> google.protobuf.Duration
+	7,   // 95: livekit.TransferSIPParticipantResponse.status:type_name -> livekit.SIPTransferStatus
+	8,   // 96: livekit.TransferSIPParticipantResponse.reason:type_name -> livekit.SIPTransferReason
+	12,  // 97: livekit.TransferSIPParticipantResponse.sip_status:type_name -> livekit.SIPStatus
+	8,   // 98: livekit.SIPTransferError.reason:type_name -> livekit.SIPTransferReason
+	12,  // 99: livekit.SIPTransferError.sip_status:type_name -> livekit.SIPStatus
+	79,  // 100: livekit.SIPCallInfo.participant_attributes:type_name -> livekit.SIPCallInfo.ParticipantAttributesEntry
+	61,  // 101: livekit.SIPCallInfo.from_uri:type_name -> livekit.SIPUri
+	61,  // 102: livekit.SIPCallInfo.to_uri:type_name -> livekit.SIPUri
+	9,   // 103: livekit.SIPCallInfo.enabled_features:type_name -> livekit.SIPFeature
+	10,  // 104: livekit.SIPCallInfo.call_direction:type_name -> livekit.SIPCallDirection
+	6,   // 105: livekit.SIPCallInfo.call_status:type_name -> livekit.SIPCallStatus
+	86,  // 106: livekit.SIPCallInfo.disconnect_reason:type_name -> livekit.DisconnectReason
+	12,  // 107: livekit.SIPCallInfo.call_status_code:type_name -> livekit.SIPStatus
+	87,  // 108: livekit.SIPCallInfo.call_context:type_name -> google.protobuf.Any
+	16,  // 109: livekit.SIPCallInfo.provider_info:type_name -> livekit.ProviderInfo
+	7,   // 110: livekit.SIPTransferInfo.transfer_status:type_name -> livekit.SIPTransferStatus
+	12,  // 111: livekit.SIPTransferInfo.transfer_status_code:type_name -> livekit.SIPStatus
+	8,   // 112: livekit.SIPTransferInfo.reason:type_name -> livekit.SIPTransferReason
+	1,   // 113: livekit.SIPUri.transport:type_name -> livekit.SIPTransport
+	61,  // 114: livekit.SIPRequestDest.values:type_name -> livekit.SIPUri
+	61,  // 115: livekit.SIPNamedDest.values:type_name -> livekit.SIPUri
+	30,  // 116: livekit.SIP.ListSIPTrunk:input_type -> livekit.ListSIPTrunkRequest
+	18,  // 117: livekit.SIP.CreateSIPInboundTrunk:input_type -> livekit.CreateSIPInboundTrunkRequest
+	22,  // 118: livekit.SIP.CreateSIPOutboundTrunk:input_type -> livekit.CreateSIPOutboundTrunkRequest
+	19,  // 119: livekit.SIP.UpdateSIPInboundTrunk:input_type -> livekit.UpdateSIPInboundTrunkRequest
+	23,  // 120: livekit.SIP.UpdateSIPOutboundTrunk:input_type -> livekit.UpdateSIPOutboundTrunkRequest
+	26,  // 121: livekit.SIP.GetSIPInboundTrunk:input_type -> livekit.GetSIPInboundTrunkRequest
+	28,  // 122: livekit.SIP.GetSIPOutboundTrunk:input_type -> livekit.GetSIPOutboundTrunkRequest
+	32,  // 123: livekit.SIP.ListSIPInboundTrunk:input_type -> livekit.ListSIPInboundTrunkRequest
+	34,  // 124: livekit.SIP.ListSIPOutboundTrunk:input_type -> livekit.ListSIPOutboundTrunkRequest
+	36,  // 125: livekit.SIP.DeleteSIPTrunk:input_type -> livekit.DeleteSIPTrunkRequest
+	41,  // 126: livekit.SIP.CreateSIPDispatchRule:input_type -> livekit.CreateSIPDispatchRuleRequest
+	42,  // 127: livekit.SIP.UpdateSIPDispatchRule:input_type -> livekit.UpdateSIPDispatchRuleRequest
+	47,  // 128: livekit.SIP.ListSIPDispatchRule:input_type -> livekit.ListSIPDispatchRuleRequest
+	49,  // 129: livekit.SIP.DeleteSIPDispatchRule:input_type -> livekit.DeleteSIPDispatchRuleRequest
+	51,  // 130: livekit.SIP.CreateSIPParticipant:input_type -> livekit.CreateSIPParticipantRequest
+	53,  // 131: livekit.SIP.TransferSIPParticipant:input_type -> livekit.TransferSIPParticipantRequest
+	55,  // 132: livekit.SIP.StartSIPSensitiveInput:input_type -> livekit.StartSIPSensitiveInputRequest
+	56,  // 133: livekit.SIP.StopSIPSensitiveInput:input_type -> livekit.StopSIPSensitiveInputRequest
+	57,  // 134: livekit.SIP.ListSIPSensitiveInputs:input_type -> livekit.ListSIPSensitiveInputsRequest
+	31,  // 135: livekit.SIP.ListSIPTrunk:output_type -> livekit.ListSIPTrunkResponse
+	20,  // 136: livekit.SIP.CreateSIPInboundTrunk:output_type -> livekit.SIPInboundTrunkInfo
+	24,  // 137: livekit.SIP.CreateSIPOutboundTrunk:output_type -> livekit.SIPOutboundTrunkInfo
+	20,  // 138: livekit.SIP.UpdateSIPInboundTrunk:output_type -> livekit.SIPInboundTrunkInfo
+	24,  // 139: livekit.SIP.UpdateSIPOutboundTrunk:output_type -> livekit.SIPOutboundTrunkInfo
+	27,  // 140: livekit.SIP.GetSIPInboundTrunk:output_type -> livekit.GetSIPInboundTrunkResponse
+	29,  // 141: livekit.SIP.GetSIPOutboundTrunk:output_type -> livekit.GetSIPOutboundTrunkResponse
+	33,  // 142: livekit.SIP.ListSIPInboundTrunk:output_type -> livekit.ListSIPInboundTrunkResponse
+	35,  // 143: livekit.SIP.ListSIPOutboundTrunk:output_type -> livekit.ListSIPOutboundTrunkResponse
+	17,  // 144: livekit.SIP.DeleteSIPTrunk:output_type -> livekit.SIPTrunkInfo
+	45,  // 145: livekit.SIP.CreateSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
+	45,  // 146: livekit.SIP.UpdateSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
+	48,  // 147: livekit.SIP.ListSIPDispatchRule:output_type -> livekit.ListSIPDispatchRuleResponse
+	45,  // 148: livekit.SIP.DeleteSIPDispatchRule:output_type -> livekit.SIPDispatchRuleInfo
+	52,  // 149: livekit.SIP.CreateSIPParticipant:output_type -> livekit.SIPParticipantInfo
+	54,  // 150: livekit.SIP.TransferSIPParticipant:output_type -> livekit.TransferSIPParticipantResponse
+	88,  // 151: livekit.SIP.StartSIPSensitiveInput:output_type -> livekit.SensitiveInputInfo
+	89,  // 152: livekit.SIP.StopSIPSensitiveInput:output_type -> livekit.StopSensitiveInputResponse
+	90,  // 153: livekit.SIP.ListSIPSensitiveInputs:output_type -> livekit.ListSensitiveInputsResponse
+	135, // [135:154] is the sub-list for method output_type
+	116, // [116:135] is the sub-list for method input_type
+	116, // [116:116] is the sub-list for extension type_name
+	116, // [116:116] is the sub-list for extension extendee
+	0,   // [0:116] is the sub-list for field type_name
 }
 
 func init() { file_livekit_sip_proto_init() }
@@ -6319,6 +6445,7 @@ func file_livekit_sip_proto_init() {
 	if File_livekit_sip_proto != nil {
 		return
 	}
+	file_livekit_agent_dispatch_proto_init()
 	file_livekit_models_proto_init()
 	file_livekit_room_proto_init()
 	file_livekit_sip_proto_msgTypes[3].OneofWrappers = []any{}
@@ -6341,13 +6468,13 @@ func file_livekit_sip_proto_init() {
 		(*UpdateSIPDispatchRuleRequest_Replace)(nil),
 		(*UpdateSIPDispatchRuleRequest_Update)(nil),
 	}
-	file_livekit_sip_proto_msgTypes[32].OneofWrappers = []any{}
-	file_livekit_sip_proto_msgTypes[37].OneofWrappers = []any{}
-	file_livekit_sip_proto_msgTypes[48].OneofWrappers = []any{
+	file_livekit_sip_proto_msgTypes[34].OneofWrappers = []any{}
+	file_livekit_sip_proto_msgTypes[39].OneofWrappers = []any{}
+	file_livekit_sip_proto_msgTypes[50].OneofWrappers = []any{
 		(*SIPRequestDest_Raw)(nil),
 		(*SIPRequestDest_Values)(nil),
 	}
-	file_livekit_sip_proto_msgTypes[49].OneofWrappers = []any{
+	file_livekit_sip_proto_msgTypes[51].OneofWrappers = []any{
 		(*SIPNamedDest_Raw)(nil),
 		(*SIPNamedDest_Values)(nil),
 	}
@@ -6357,7 +6484,7 @@ func file_livekit_sip_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_sip_proto_rawDesc), len(file_livekit_sip_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   66,
+			NumMessages:   68,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

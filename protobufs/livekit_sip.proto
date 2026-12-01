@@ -679,6 +679,7 @@ message SIPAgentSplitTarget {
   RoomAgentDispatch agent = 1;
   // Share of calls for this target, relative to the sum of all weights.
   // For example, weights 90 and 10 send 10% of calls to the second target.
+  // A target with weight 0 gets no calls. At least one weight must be positive.
   uint32 weight = 2;
 }
 
