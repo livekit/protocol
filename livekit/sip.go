@@ -1078,6 +1078,41 @@ func (p *SIPDispatchRuleInfo) Validate() error {
 	if err := p.Media.Validate(); err != nil {
 		return err
 	}
+	if p.AgentSplit != nil {
+		if err := p.AgentSplit.Validate(); err != nil {
+			return err
+		}
+		// The split selects the agent for each call. A second agent list makes the result unclear.
+		if len(p.RoomConfig.GetAgents()) != 0 {
+			return errors.New("agent split cannot be set together with agents in room config")
+		}
+	}
+	return nil
+}
+
+// maxSIPAgentSplitTargets is the largest number of targets in one SIPAgentSplit.
+const maxSIPAgentSplitTargets = 10
+
+func (p *SIPAgentSplit) Validate() error {
+	if p == nil {
+		return nil
+	}
+	if len(p.Targets) == 0 {
+		return errors.New("agent split must have at least one target")
+	}
+	if len(p.Targets) > maxSIPAgentSplitTargets {
+		return fmt.Errorf("agent split must have at most %d targets", maxSIPAgentSplitTargets)
+	}
+	for i, t := range p.Targets {
+		// A target without an agent name is not dispatched when the project requires explicit dispatch.
+		if t.GetAgent().GetAgentName() == "" {
+			return fmt.Errorf("agent split target %d: missing agent name", i)
+		}
+		// A target with zero weight can never be selected.
+		if t.GetWeight() == 0 {
+			return fmt.Errorf("agent split target %d: weight must be positive", i)
+		}
+	}
 	return nil
 }
 

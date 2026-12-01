@@ -22,6 +22,7 @@ import (
 	"io"
 	"maps"
 	"math"
+	"math/rand/v2"
 	"net/netip"
 	"sort"
 	"strings"
@@ -898,6 +899,47 @@ func InboundTrunkAuthPrompt(trunk *livekit.SIPInboundTrunkInfo) (*rpc.GetSIPTrun
 	}, nil
 }
 
+// roomConfigForCall returns the room config for one call.
+// If the rule has an agent split, the result has exactly one agent: the selected target.
+// The rule itself is not changed.
+func roomConfigForCall(rule *livekit.SIPDispatchRuleInfo) *livekit.RoomConfiguration {
+	conf := rule.GetRoomConfig()
+	split := rule.GetAgentSplit()
+	total := agentSplitTotalWeight(split)
+	if total == 0 {
+		return conf
+	}
+	target := agentSplitTargetAt(split, rand.Uint64N(total))
+	conf = proto.CloneOf(conf)
+	if conf == nil {
+		conf = &livekit.RoomConfiguration{}
+	}
+	conf.Agents = []*livekit.RoomAgentDispatch{proto.CloneOf(target.GetAgent())}
+	return conf
+}
+
+func agentSplitTotalWeight(split *livekit.SIPAgentSplit) uint64 {
+	var total uint64
+	for _, t := range split.GetTargets() {
+		total += uint64(t.GetWeight())
+	}
+	return total
+}
+
+// agentSplitTargetAt returns the target that owns position n.
+// Each target owns a range of positions as large as its weight, in list order.
+// n must be less than the total weight.
+func agentSplitTargetAt(split *livekit.SIPAgentSplit, n uint64) *livekit.SIPAgentSplitTarget {
+	for _, t := range split.GetTargets() {
+		w := uint64(t.GetWeight())
+		if n < w {
+			return t
+		}
+		n -= w
+	}
+	return nil
+}
+
 // EvaluateDispatchRule checks a selected Dispatch Rule against the provided request.
 func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, rule *livekit.SIPDispatchRuleInfo, req *rpc.EvaluateSIPDispatchRulesRequest) (*rpc.EvaluateSIPDispatchRulesResponse, error) {
 	if rule == nil {
@@ -1010,7 +1052,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		ParticipantMetadata:   rule.GetMetadata(),
 		ParticipantAttributes: attrs,
 		RoomPreset:            rule.GetRoomPreset(),
-		RoomConfig:            rule.GetRoomConfig(),
+		RoomConfig:            roomConfigForCall(rule),
 		MediaEncryption:       enc,
 		Media:                 mediaConf,
 	}
