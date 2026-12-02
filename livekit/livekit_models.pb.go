@@ -3494,7 +3494,7 @@ type DataPacket struct {
 	// sid of the user that sent the message
 	ParticipantSid string `protobuf:"bytes,17,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
 	// Set exclusively by the SFU when an agent sends a packet "on behalf" of another participant, a
-	// concept (as of late 2026) exclusively used with data streams / encrypted pacets which may contain
+	// concept (as of late 2026) exclusively used with data streams / encrypted packets which may contain
 	// data streams. These fields make it possible to validate (on the client end) that every packet in a
 	// data stream is being sent consistently by the same participant.
 	//
@@ -3511,6 +3511,10 @@ type DataPacket struct {
 	// In server protocol versions >= 20:
 	//   - The SFU clears both `data_stream_*` fields on every packet it forwards, replacing anything a
 	//     client sent, so they're empty unless the packet was sent on behalf of another participant.
+	//   - An agent names the participant it is sending on behalf of in `participant_identity`, or (if
+	//     `participant_identity` is empty) in `data_stream_on_behalf_of_identity`. Either way the SFU
+	//     validates it the same way and recomputes both `data_stream_*` fields; if both are set,
+	//     `participant_identity` wins.
 	//   - If an agent sends a text stream header or encrypted packet on behalf of another participant:
 	//   - For backwards compatibility, `participant_identity` keeps the same meaning as in protocol <= 19
 	//     (the other participant for header, the agent for encrypted packets).
