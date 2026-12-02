@@ -2000,3 +2000,28 @@ func TestSIPDispatchRuleAgentSplitValidate(t *testing.T) {
 		})
 	}
 }
+
+func TestSIPAgentSplitTargetAt(t *testing.T) {
+	names := func(split *SIPAgentSplit) []string {
+		var got []string
+		for n := range split.totalWeight() {
+			got = append(got, split.targetAt(n).Agent.AgentName)
+		}
+		return got
+	}
+	target := func(name string, weight uint32) *SIPAgentSplitTarget {
+		return &SIPAgentSplitTarget{Agent: &RoomAgentDispatch{AgentName: name}, Weight: weight}
+	}
+
+	t.Run("target ranges follow weights", func(t *testing.T) {
+		split := &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 2), target("b", 1), target("c", 3)}}
+		require.EqualValues(t, 6, split.totalWeight())
+		require.Equal(t, []string{"a", "a", "b", "c", "c", "c"}, names(split))
+	})
+
+	t.Run("zero weight gets no calls", func(t *testing.T) {
+		split := &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 0), target("b", 2), target("c", 0), target("d", 1)}}
+		require.EqualValues(t, 3, split.totalWeight())
+		require.Equal(t, []string{"b", "b", "d"}, names(split))
+	})
+}
