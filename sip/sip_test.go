@@ -1578,3 +1578,97 @@ func TestMatchTrunkDetailed(t *testing.T) {
 		})
 	}
 }
+
+func TestEvaluateDispatchRuleAgentSplit(t *testing.T) {
+	newReq := func() *rpc.EvaluateSIPDispatchRulesRequest {
+		return &rpc.EvaluateSIPDispatchRulesRequest{
+			SipCallId:     "call-id",
+			CallingNumber: "+11112222",
+			CallingHost:   "sip.example.com",
+			CalledNumber:  "+3333",
+		}
+	}
+	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
+	newSplit := func(weights map[string]uint32, order ...string) *livekit.SIPAgentSplit {
+		split := &livekit.SIPAgentSplit{}
+		for _, name := range order {
+			split.Targets = append(split.Targets, &livekit.SIPAgentSplitTarget{
+				Agent:  &livekit.RoomAgentDispatch{AgentName: name, Deployment: "dep-" + name, Metadata: "meta-" + name},
+				Weight: weights[name],
+			})
+		}
+		return split
+	}
+
+	t.Run("no split keeps room config", func(t *testing.T) {
+		conf := &livekit.RoomConfiguration{
+			Agents: []*livekit.RoomAgentDispatch{{AgentName: "a"}, {AgentName: "b"}},
+		}
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        conf,
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		prototest.Equals(t, conf, res.RoomConfig)
+	})
+
+	t.Run("one agent for each call", func(t *testing.T) {
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        &livekit.RoomConfiguration{EmptyTimeout: 30},
+			AgentSplit:        newSplit(map[string]uint32{"a": 90, "b": 10}, "a", "b"),
+		}
+		// EvaluateDispatchRule upgrades the rule in place. Upgrade first, so that
+		// the check below only finds changes from the split.
+		d.Upgrade()
+		orig := proto.CloneOf(d)
+
+		const calls = 20000
+		counts := make(map[string]int)
+		for range calls {
+			res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+			require.NoError(t, err)
+			require.Len(t, res.RoomConfig.Agents, 1)
+			agent := res.RoomConfig.Agents[0]
+			// The other fields of the target and of the room config stay as they are.
+			require.Equal(t, "dep-"+agent.AgentName, agent.Deployment)
+			require.Equal(t, "meta-"+agent.AgentName, agent.Metadata)
+			require.EqualValues(t, 30, res.RoomConfig.EmptyTimeout)
+			counts[agent.AgentName]++
+		}
+		// Expected 10% for b. The limits are more than 10 standard deviations away.
+		require.InDelta(t, calls/10, counts["b"], calls/40)
+		require.Equal(t, calls, counts["a"]+counts["b"])
+		// The rule itself must not change.
+		prototest.Equals(t, orig, d)
+	})
+
+	t.Run("split without room config", func(t *testing.T) {
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			AgentSplit:        newSplit(map[string]uint32{"a": 1}, "a"),
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		require.Len(t, res.RoomConfig.GetAgents(), 1)
+		require.Equal(t, "a", res.RoomConfig.Agents[0].AgentName)
+		require.Nil(t, d.RoomConfig)
+	})
+
+	t.Run("zero total weight is ignored", func(t *testing.T) {
+		conf := &livekit.RoomConfiguration{Agents: []*livekit.RoomAgentDispatch{{AgentName: "x"}}}
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        conf,
+			AgentSplit:        newSplit(map[string]uint32{"a": 0}, "a"),
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		prototest.Equals(t, conf, res.RoomConfig)
+	})
+}

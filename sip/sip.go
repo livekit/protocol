@@ -1010,7 +1010,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		ParticipantMetadata:   rule.GetMetadata(),
 		ParticipantAttributes: attrs,
 		RoomPreset:            rule.GetRoomPreset(),
-		RoomConfig:            rule.GetRoomConfig(),
+		RoomConfig:            rule.RoomConfigForCall(),
 		MediaEncryption:       enc,
 		Media:                 mediaConf,
 	}

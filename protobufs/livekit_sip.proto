@@ -20,6 +20,7 @@ import "google/protobuf/any.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "exposure/options.proto";
+import "livekit_agent_dispatch.proto";
 import "livekit_models.proto";
 import "livekit_room.proto";
 import "logger/options.proto";
@@ -667,6 +668,21 @@ message UpdateSIPDispatchRuleRequest {
   }
 }
 
+// SIPAgentSplit divides calls between agents.
+// Each call gets exactly one of the targets, selected at random by weight.
+message SIPAgentSplit {
+  repeated SIPAgentSplitTarget targets = 1;
+}
+
+message SIPAgentSplitTarget {
+  // Agent to dispatch when this target is selected.
+  RoomAgentDispatch agent = 1;
+  // Share of calls for this target, relative to the sum of all weights.
+  // For example, weights 90 and 10 send 10% of calls to the second target.
+  // A target with weight 0 gets no calls. At least one weight must be positive.
+  uint32 weight = 2;
+}
+
 message SIPDispatchRuleInfo {
   string sip_dispatch_rule_id = 1 [(logger.name) = "sipDispatchRuleID"];
   SIPDispatchRule rule = 2;
@@ -699,6 +715,11 @@ message SIPDispatchRuleInfo {
   // RoomConfiguration to use if the participant initiates the room
   RoomConfiguration room_config = 10;
 
+  // Sends each call to one agent, selected at random by weight.
+  // Cannot be set together with agents in room_config.
+  // Like room_config, it only applies if the participant initiates the room.
+  SIPAgentSplit agent_split = 17;
+
   SIPMediaConfig media = 16;
   bool krisp_enabled = 11;
   SIPMediaEncryption media_encryption = 12 [deprecated = true];
@@ -706,7 +727,7 @@ message SIPDispatchRuleInfo {
   google.protobuf.Timestamp created_at = 14;
   google.protobuf.Timestamp updated_at = 15;
 
-  // NEXT ID: 17
+  // NEXT ID: 18
 }
 
 message SIPDispatchRuleUpdate {

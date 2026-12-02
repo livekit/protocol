@@ -1937,3 +1937,91 @@ func TestSIPInboundTrunkAllowedAddressesValidation(t *testing.T) {
 		require.False(t, u.ApplyResultAddresses(trunk("192.0.2.10")).OK())
 	})
 }
+
+func TestSIPDispatchRuleAgentSplitValidate(t *testing.T) {
+	target := func(name string, weight uint32) *SIPAgentSplitTarget {
+		return &SIPAgentSplitTarget{Agent: &RoomAgentDispatch{AgentName: name}, Weight: weight}
+	}
+	newRule := func(split *SIPAgentSplit, conf *RoomConfiguration) *SIPDispatchRuleInfo {
+		return &SIPDispatchRuleInfo{
+			Rule: &SIPDispatchRule{Rule: &SIPDispatchRule_DispatchRuleIndividual{
+				DispatchRuleIndividual: &SIPDispatchRuleIndividual{RoomPrefix: "call"},
+			}},
+			RoomConfig: conf,
+			AgentSplit: split,
+		}
+	}
+	var tooMany []*SIPAgentSplitTarget
+	for i := 0; i <= maxSIPAgentSplitTargets; i++ {
+		tooMany = append(tooMany, target(fmt.Sprintf("agent-%d", i), 1))
+	}
+	cases := []struct {
+		name  string
+		split *SIPAgentSplit
+		conf  *RoomConfiguration
+		err   bool
+	}{
+		{name: "no split"},
+		{name: "valid", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 90), target("b", 10)}}},
+		{
+			name:  "valid with room config",
+			split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 1)}},
+			conf:  &RoomConfiguration{EmptyTimeout: 30},
+		},
+		{name: "no targets", split: &SIPAgentSplit{}, err: true},
+		{name: "too many targets", split: &SIPAgentSplit{Targets: tooMany}, err: true},
+		{name: "zero weight", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 1), target("b", 0)}}},
+		{name: "all weights zero", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 0), target("b", 0)}}, err: true},
+		{name: "no agent", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{{Weight: 1}}}, err: true},
+		{name: "no agent name", split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("", 1)}}, err: true},
+		{
+			name:  "agents in room config",
+			split: &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 1)}},
+			conf:  &RoomConfiguration{Agents: []*RoomAgentDispatch{{AgentName: "c"}}},
+			err:   true,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			info := newRule(c.split, c.conf)
+			err := info.Validate()
+			if c.err {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+			// Create and replace requests use the same rule validation.
+			err = (&CreateSIPDispatchRuleRequest{DispatchRule: info}).Validate()
+			if c.err {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestSIPAgentSplitTargetAt(t *testing.T) {
+	names := func(split *SIPAgentSplit) []string {
+		var got []string
+		for n := range split.totalWeight() {
+			got = append(got, split.targetAt(n).Agent.AgentName)
+		}
+		return got
+	}
+	target := func(name string, weight uint32) *SIPAgentSplitTarget {
+		return &SIPAgentSplitTarget{Agent: &RoomAgentDispatch{AgentName: name}, Weight: weight}
+	}
+
+	t.Run("target ranges follow weights", func(t *testing.T) {
+		split := &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 2), target("b", 1), target("c", 3)}}
+		require.EqualValues(t, 6, split.totalWeight())
+		require.Equal(t, []string{"a", "a", "b", "c", "c", "c"}, names(split))
+	})
+
+	t.Run("zero weight gets no calls", func(t *testing.T) {
+		split := &SIPAgentSplit{Targets: []*SIPAgentSplitTarget{target("a", 0), target("b", 2), target("c", 0), target("d", 1)}}
+		require.EqualValues(t, 3, split.totalWeight())
+		require.Equal(t, []string{"b", "b", "d"}, names(split))
+	})
+}

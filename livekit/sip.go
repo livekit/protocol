@@ -3,6 +3,7 @@ package livekit
 import (
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net/netip"
 	"regexp"
 	"slices"
@@ -1077,6 +1078,83 @@ func (p *SIPDispatchRuleInfo) Validate() error {
 	}
 	if err := p.Media.Validate(); err != nil {
 		return err
+	}
+	if p.AgentSplit != nil {
+		if err := p.AgentSplit.Validate(); err != nil {
+			return err
+		}
+		// The split selects the agent for each call. A second agent list makes the result unclear.
+		if len(p.RoomConfig.GetAgents()) != 0 {
+			return errors.New("agent split cannot be set together with agents in room config")
+		}
+	}
+	return nil
+}
+
+// maxSIPAgentSplitTargets is the largest number of targets in one SIPAgentSplit.
+const maxSIPAgentSplitTargets = 10
+
+func (p *SIPAgentSplit) Validate() error {
+	if p == nil {
+		return nil
+	}
+	if len(p.Targets) == 0 {
+		return errors.New("agent split must have at least one target")
+	}
+	if len(p.Targets) > maxSIPAgentSplitTargets {
+		return fmt.Errorf("agent split must have at most %d targets", maxSIPAgentSplitTargets)
+	}
+	for i, t := range p.Targets {
+		// A target without an agent name is not dispatched when the project requires explicit dispatch.
+		if t.GetAgent().GetAgentName() == "" {
+			return fmt.Errorf("agent split target %d: missing agent name", i)
+		}
+	}
+	// A weight of zero is valid: it stops the calls to a target without removing it.
+	// But at least one target must be able to get calls.
+	if p.totalWeight() == 0 {
+		return errors.New("agent split must have at least one target with a positive weight")
+	}
+	return nil
+}
+
+// RoomConfigForCall returns the room config for one call.
+// If the rule has an agent split, the result has exactly one agent: a target selected at random by weight.
+// The rule itself is not changed.
+func (p *SIPDispatchRuleInfo) RoomConfigForCall() *RoomConfiguration {
+	conf := p.GetRoomConfig()
+	split := p.GetAgentSplit()
+	total := split.totalWeight()
+	if total == 0 {
+		return conf
+	}
+	target := split.targetAt(rand.Uint64N(total))
+	conf = proto.CloneOf(conf)
+	if conf == nil {
+		conf = &RoomConfiguration{}
+	}
+	conf.Agents = []*RoomAgentDispatch{proto.CloneOf(target.GetAgent())}
+	return conf
+}
+
+func (p *SIPAgentSplit) totalWeight() uint64 {
+	var total uint64
+	for _, t := range p.GetTargets() {
+		total += uint64(t.GetWeight())
+	}
+	return total
+}
+
+// targetAt returns the target that owns position n.
+// Each target owns a range of positions as large as its weight, in list order.
+// n must be less than the total weight.
+func (p *SIPAgentSplit) targetAt(n uint64) *SIPAgentSplitTarget {
+	for _, t := range p.GetTargets() {
+		w := uint64(t.GetWeight())
+		if n < w {
+			return t
+		}
+		n -= w
 	}
 	return nil
 }
