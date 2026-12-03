@@ -107,6 +107,11 @@ func (t *AccessToken) SetSIPGrant(grant *SIPGrant) *AccessToken {
 	return t
 }
 
+func (t *AccessToken) SetMessagingGrant(grant *MessagingGrant) *AccessToken {
+	t.grant.Messaging = grant
+	return t
+}
+
 func (t *AccessToken) SetAgentGrant(grant *AgentGrant) *AccessToken {
 	t.grant.Agent = grant
 	return t

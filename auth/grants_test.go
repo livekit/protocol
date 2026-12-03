@@ -110,6 +110,20 @@ func TestGrants(t *testing.T) {
 		require.True(t, reflect.DeepEqual(grants.Video, clone.Video))
 	})
 
+	t.Run("clone with Messaging", func(t *testing.T) {
+		messaging := &MessagingGrant{
+			Admin: true,
+			Send:  true,
+		}
+		grants := &ClaimGrants{
+			Identity:  "identity",
+			Messaging: messaging,
+		}
+		clone := grants.Clone()
+		require.NotSame(t, grants.Messaging, clone.Messaging)
+		require.True(t, reflect.DeepEqual(grants, clone))
+	})
+
 	t.Run("clone with SIP", func(t *testing.T) {
 		sip := &SIPGrant{
 			Admin: true,
