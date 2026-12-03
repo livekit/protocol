@@ -78,7 +78,7 @@ message MessagingTrunk {
   // Output only. The URL to set on the provider for inbound messages.
   string webhook_url = 3 [(logger.name) = "webhookURL"];
 
-  oneof provider {
+  oneof provider_config {
     TwilioMessagingConfig twilio = 4;
   }
 

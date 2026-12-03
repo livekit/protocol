@@ -173,16 +173,16 @@ type MessagingTrunk struct {
 	Name             string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Output only. The URL to set on the provider for inbound messages.
 	WebhookUrl string `protobuf:"bytes,3,opt,name=webhook_url,json=webhookUrl,proto3" json:"webhook_url,omitempty"`
-	// Types that are valid to be assigned to Provider:
+	// Types that are valid to be assigned to ProviderConfig:
 	//
 	//	*MessagingTrunk_Twilio
-	Provider      isMessagingTrunk_Provider `protobuf_oneof:"provider"`
-	Inbound       *MessagingInboundOptions  `protobuf:"bytes,5,opt,name=inbound,proto3" json:"inbound,omitempty"`
-	Outbound      *MessagingOutboundOptions `protobuf:"bytes,6,opt,name=outbound,proto3" json:"outbound,omitempty"`
-	CreatedAt     *timestamppb.Timestamp    `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp    `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ProviderConfig isMessagingTrunk_ProviderConfig `protobuf_oneof:"provider_config"`
+	Inbound        *MessagingInboundOptions        `protobuf:"bytes,5,opt,name=inbound,proto3" json:"inbound,omitempty"`
+	Outbound       *MessagingOutboundOptions       `protobuf:"bytes,6,opt,name=outbound,proto3" json:"outbound,omitempty"`
+	CreatedAt      *timestamppb.Timestamp          `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp          `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *MessagingTrunk) Reset() {
@@ -236,16 +236,16 @@ func (x *MessagingTrunk) GetWebhookUrl() string {
 	return ""
 }
 
-func (x *MessagingTrunk) GetProvider() isMessagingTrunk_Provider {
+func (x *MessagingTrunk) GetProviderConfig() isMessagingTrunk_ProviderConfig {
 	if x != nil {
-		return x.Provider
+		return x.ProviderConfig
 	}
 	return nil
 }
 
 func (x *MessagingTrunk) GetTwilio() *TwilioMessagingConfig {
 	if x != nil {
-		if x, ok := x.Provider.(*MessagingTrunk_Twilio); ok {
+		if x, ok := x.ProviderConfig.(*MessagingTrunk_Twilio); ok {
 			return x.Twilio
 		}
 	}
@@ -280,15 +280,15 @@ func (x *MessagingTrunk) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-type isMessagingTrunk_Provider interface {
-	isMessagingTrunk_Provider()
+type isMessagingTrunk_ProviderConfig interface {
+	isMessagingTrunk_ProviderConfig()
 }
 
 type MessagingTrunk_Twilio struct {
 	Twilio *TwilioMessagingConfig `protobuf:"bytes,4,opt,name=twilio,proto3,oneof"`
 }
 
-func (*MessagingTrunk_Twilio) isMessagingTrunk_Provider() {}
+func (*MessagingTrunk_Twilio) isMessagingTrunk_ProviderConfig() {}
 
 type TwilioMessagingConfig struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
@@ -1177,7 +1177,7 @@ var File_livekit_messaging_proto protoreflect.FileDescriptor
 
 const file_livekit_messaging_proto_rawDesc = "" +
 	"\n" +
-	"\x17livekit_messaging.proto\x12\alivekit\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xce\x03\n" +
+	"\x17livekit_messaging.proto\x12\alivekit\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xd5\x03\n" +
 	"\x0eMessagingTrunk\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12.\n" +
@@ -1190,9 +1190,8 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\n" +
-	"\n" +
-	"\bprovider\"\xa8\x02\n" +
+	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x11\n" +
+	"\x0fprovider_config\"\xa8\x02\n" +
 	"\x15TwilioMessagingConfig\x12.\n" +
 	"\vaccount_sid\x18\x01 \x01(\tB\r\xbaP\n" +
 	"accountSIDR\n" +
