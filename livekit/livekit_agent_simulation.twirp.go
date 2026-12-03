@@ -2176,7 +2176,7 @@ func (s *agentSimulationServer) serveCreateScenarioFromSessionProtobuf(ctx conte
 }
 
 func (s *agentSimulationServer) ServiceDescriptor() ([]byte, int) {
-	return twirpFileDescriptor9, 0
+	return twirpFileDescriptor10, 0
 }
 
 func (s *agentSimulationServer) ProtocGenTwirpVersion() string {
@@ -2190,7 +2190,7 @@ func (s *agentSimulationServer) PathPrefix() string {
 	return baseServicePath(s.pathPrefix, "livekit", "AgentSimulation")
 }
 
-var twirpFileDescriptor9 = []byte{
+var twirpFileDescriptor10 = []byte{
 	// 4530 bytes of a gzipped FileDescriptorProto
 	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xec, 0x5b, 0x4b, 0x8f, 0x23, 0x47,
 	0x72, 0x1e, 0xbe, 0xc9, 0x60, 0xf3, 0xd1, 0xd9, 0x2f, 0x76, 0x49, 0x33, 0x9a, 0x69, 0x49, 0xbb,

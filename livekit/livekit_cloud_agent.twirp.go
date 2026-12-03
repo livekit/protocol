@@ -5245,7 +5245,7 @@ func (s *cloudAgentServer) serveGetPrivateLinkStatusProtobuf(ctx context.Context
 }
 
 func (s *cloudAgentServer) ServiceDescriptor() ([]byte, int) {
-	return twirpFileDescriptor6, 0
+	return twirpFileDescriptor7, 0
 }
 
 func (s *cloudAgentServer) ProtocGenTwirpVersion() string {
@@ -5259,7 +5259,7 @@ func (s *cloudAgentServer) PathPrefix() string {
 	return baseServicePath(s.pathPrefix, "livekit", "CloudAgent")
 }
 
-var twirpFileDescriptor6 = []byte{
+var twirpFileDescriptor7 = []byte{
 	// 2624 bytes of a gzipped FileDescriptorProto
 	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xc4, 0x5a, 0x5f, 0x6f, 0x1b, 0x4b,
 	0x15, 0xcf, 0xae, 0xff, 0xc4, 0x3e, 0x8e, 0x1b, 0x67, 0x92, 0xa6, 0x8e, 0x93, 0xb4, 0xc9, 0xb6,
