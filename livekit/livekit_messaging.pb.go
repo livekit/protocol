@@ -383,7 +383,7 @@ func (x *TwilioMessagingConfig) GetRegion() string {
 type MessagingInboundOptions struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Disabled bool                   `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	// Senders accepted on this trunk. Empty means every sender.
+	// Senders this trunk can receive from. Empty means every sender.
 	AllowedSenders []string `protobuf:"bytes,2,rep,name=allowed_senders,json=allowedSenders,proto3" json:"allowed_senders,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
