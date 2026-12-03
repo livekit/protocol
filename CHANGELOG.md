@@ -1,5 +1,23 @@
 # github.com/livekit/protocol
 
+## 1.56.0
+
+### Minor Changes
+
+- Add the `(exposure.hide)` field option, which tells a generator to leave a field out of the tools that an AI agent calls, or out of the whole public API (`HIDE_AGENT_TOOLS_AND_API`). It is separate from `(logger.sensitivity)`, which controls only the logs. Mark the egress storage and proxy credentials, the stream URLs, and the SIP auth passwords, including the deprecated `SIPTrunkInfo` ones, and `AgentSecret.value` `HIDE_AGENT_TOOLS`. - [#2031](https://github.com/livekit/protocol/pull/2031) ([@rektdeckard](https://github.com/rektdeckard))
+- Export the Weaver-generated OTEL telemetry semantic conventions. `@livekit/protocol/semconv` now exposes the TypeScript constants as a dependency-free subpath, and a new Go package `github.com/livekit/protocol/otel/gen/go` exposes the Go constants (attribute keys, enum values, events, spans, checkpoints, metrics) plus `RenamedKeys` and `RenamedValues`, the legacy-key and legacy-value alias maps derived from the registry's `renamed_from` annotations for normalizing older captures. - [#2019](https://github.com/livekit/protocol/pull/2019) ([@ocupe](https://github.com/ocupe))
+- Add sensitive input (LiveKit Cloud only): `StartSIPSensitiveInput`, `StopSIPSensitiveInput`, `ListSIPSensitiveInputs` and their Connector counterparts, the `canReceiveSensitiveData` grant and `DataPacket.metadata`. `logger.Proto` now redacts `SipDTMF` digits. - [#2034](https://github.com/livekit/protocol/pull/2034) ([@anunaym14](https://github.com/anunaym14))
+- `AgentThreadGrant.CanUpdate` now takes a thread id. A write grant that names the thread may update it, as it may write to it. Before, only a project-wide grant (`all`) could. - [#2023](https://github.com/livekit/protocol/pull/2023) ([@davidzhao](https://github.com/davidzhao))
+
+### Patch Changes
+
+- v2 auto track egress writes each track to its own path, and `RedactUpload` redacts S3 and GCP proxy passwords. - [#2030](https://github.com/livekit/protocol/pull/2030) ([@frostbyte73](https://github.com/frostbyte73))
+- Add `join_reported_at` and `join_abandoned_at` to `JobState`, so the room nodes of a job write its join report once. - [#2024](https://github.com/livekit/protocol/pull/2024) ([@boks1971](https://github.com/boks1971))
+- Add `last_pong_timestamp` to `JoinRequest` and `StartSession`, so a resuming client can tell the server the last signal it saw. - [#2025](https://github.com/livekit/protocol/pull/2025) ([@boks1971](https://github.com/boks1971))
+- `sdp.ExtractICECredential` reads the ICE credentials from the session level, the BUNDLE-tagged section or the first section, as pion does, so an ICE restart offer with a rejected section is accepted. - [#2028](https://github.com/livekit/protocol/pull/2028) ([@boks1971](https://github.com/boks1971))
+- Add `agent_split` to `SIPDispatchRuleInfo`, so a dispatch rule can send each call to one of several agents, selected at random by weight. - [#2035](https://github.com/livekit/protocol/pull/2035) ([@hechen-eng](https://github.com/hechen-eng))
+- Add `phone_number` to `rpc.SIPCallObservability`: the LiveKit phone number that the telephony fields describe. - [#2029](https://github.com/livekit/protocol/pull/2029) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
 ## 1.55.0
 
 ### Minor Changes

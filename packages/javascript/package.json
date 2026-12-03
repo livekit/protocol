@@ -1,6 +1,6 @@
 {
   "name": "@livekit/protocol",
-  "version": "1.55.0",
+  "version": "1.56.0",
   "description": "",
   "type": "module",
   "require": "dist/index.cjs",
@@ -34,7 +34,9 @@
   "types": "./dist/index.d.mts",
   "typesVersions": {
     "*": {
-      "semconv": ["./dist/semconv.d.ts"]
+      "semconv": [
+        "./dist/semconv.d.ts"
+      ]
     }
   },
   "scripts": {

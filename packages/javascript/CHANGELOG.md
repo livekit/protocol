@@ -1,5 +1,17 @@
 # @livekit/protocol
 
+## 1.56.0
+
+### Minor Changes
+
+- Export the Weaver-generated OTEL telemetry semantic conventions. `@livekit/protocol/semconv` now exposes the TypeScript constants as a dependency-free subpath, and a new Go package `github.com/livekit/protocol/otel/gen/go` exposes the Go constants (attribute keys, enum values, events, spans, checkpoints, metrics) plus `RenamedKeys` and `RenamedValues`, the legacy-key and legacy-value alias maps derived from the registry's `renamed_from` annotations for normalizing older captures. - [#2019](https://github.com/livekit/protocol/pull/2019) ([@ocupe](https://github.com/ocupe))
+- Add sensitive input (LiveKit Cloud only): `StartSIPSensitiveInput`, `StopSIPSensitiveInput`, `ListSIPSensitiveInputs` and their Connector counterparts, the `canReceiveSensitiveData` grant and `DataPacket.metadata`. `logger.Proto` now redacts `SipDTMF` digits. - [#2034](https://github.com/livekit/protocol/pull/2034) ([@anunaym14](https://github.com/anunaym14))
+
+### Patch Changes
+
+- v2 auto-egress config on `RoomEgress` (`room_egress`, `participant_egress`, `track_egress`) and `RoomInternal`, where the participant and track configs carry encoding, outputs, storage and webhooks (plus `prefer_screen_share` and `capture_data` for participants), and `egress.AutoRoomRequest`/`AutoParticipantRequest`/`AutoTrackRequest`/`ValidateRoomEgress` to build egress requests from v1 or v2 config - [#2018](https://github.com/livekit/protocol/pull/2018) ([@frostbyte73](https://github.com/frostbyte73))
+- Add `agent_split` to `SIPDispatchRuleInfo`, so a dispatch rule can send each call to one of several agents, selected at random by weight. - [#2035](https://github.com/livekit/protocol/pull/2035) ([@hechen-eng](https://github.com/hechen-eng))
+
 ## 1.55.0
 
 ### Minor Changes
