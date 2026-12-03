@@ -383,8 +383,8 @@ func (x *TwilioMessagingConfig) GetRegion() string {
 type MessagingInboundOptions struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Disabled bool                   `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	// Remote numbers accepted on this trunk. Empty means every number.
-	AllowedNumbers []string `protobuf:"bytes,2,rep,name=allowed_numbers,json=allowedNumbers,proto3" json:"allowed_numbers,omitempty"`
+	// Senders accepted on this trunk. Empty means every sender.
+	AllowedSenders []string `protobuf:"bytes,2,rep,name=allowed_senders,json=allowedSenders,proto3" json:"allowed_senders,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -426,9 +426,9 @@ func (x *MessagingInboundOptions) GetDisabled() bool {
 	return false
 }
 
-func (x *MessagingInboundOptions) GetAllowedNumbers() []string {
+func (x *MessagingInboundOptions) GetAllowedSenders() []string {
 	if x != nil {
-		return x.AllowedNumbers
+		return x.AllowedSenders
 	}
 	return nil
 }
@@ -436,10 +436,10 @@ func (x *MessagingInboundOptions) GetAllowedNumbers() []string {
 type MessagingOutboundOptions struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Disabled bool                   `protobuf:"varint,1,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	// Remote numbers this trunk can send to. Empty means every number.
-	AllowedNumbers []string `protobuf:"bytes,2,rep,name=allowed_numbers,json=allowedNumbers,proto3" json:"allowed_numbers,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Receivers this trunk can send to. Empty means every receiver.
+	AllowedReceivers []string `protobuf:"bytes,2,rep,name=allowed_receivers,json=allowedReceivers,proto3" json:"allowed_receivers,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *MessagingOutboundOptions) Reset() {
@@ -479,9 +479,9 @@ func (x *MessagingOutboundOptions) GetDisabled() bool {
 	return false
 }
 
-func (x *MessagingOutboundOptions) GetAllowedNumbers() []string {
+func (x *MessagingOutboundOptions) GetAllowedReceivers() []string {
 	if x != nil {
-		return x.AllowedNumbers
+		return x.AllowedReceivers
 	}
 	return nil
 }
@@ -1204,10 +1204,10 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x06region\x18\x06 \x01(\tR\x06region\"^\n" +
 	"\x17MessagingInboundOptions\x12\x1a\n" +
 	"\bdisabled\x18\x01 \x01(\bR\bdisabled\x12'\n" +
-	"\x0fallowed_numbers\x18\x02 \x03(\tR\x0eallowedNumbers\"_\n" +
+	"\x0fallowed_senders\x18\x02 \x03(\tR\x0eallowedSenders\"c\n" +
 	"\x18MessagingOutboundOptions\x12\x1a\n" +
-	"\bdisabled\x18\x01 \x01(\bR\bdisabled\x12'\n" +
-	"\x0fallowed_numbers\x18\x02 \x03(\tR\x0eallowedNumbers\"L\n" +
+	"\bdisabled\x18\x01 \x01(\bR\bdisabled\x12+\n" +
+	"\x11allowed_receivers\x18\x02 \x03(\tR\x10allowedReceivers\"L\n" +
 	"\x1bCreateMessagingTrunkRequest\x12-\n" +
 	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"M\n" +
 	"\x1cCreateMessagingTrunkResponse\x12-\n" +

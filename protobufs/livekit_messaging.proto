@@ -109,14 +109,14 @@ message TwilioMessagingConfig {
 
 message MessagingInboundOptions {
   bool disabled = 1;
-  // Remote numbers accepted on this trunk. Empty means every number.
-  repeated string allowed_numbers = 2;
+  // Senders this trunk can receive from. Empty means every sender.
+  repeated string allowed_senders = 2;
 }
 
 message MessagingOutboundOptions {
   bool disabled = 1;
-  // Remote numbers this trunk can send to. Empty means every number.
-  repeated string allowed_numbers = 2;
+  // Receivers this trunk can send to. Empty means every receiver.
+  repeated string allowed_receivers = 2;
 }
 
 message CreateMessagingTrunkRequest {
