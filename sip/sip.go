@@ -270,6 +270,24 @@ func SelectDispatchRule(rules []*livekit.SIPDispatchRuleInfo, req *rpc.EvaluateS
 	return ValidateDispatchRulesIter(iters.Slice(rules), opts...)
 }
 
+// maxRoomNameLength is the default limit of the server for a room name, in bytes.
+const maxRoomNameLength = 256
+
+// fitRoomNumber returns num for use in a room name, in at most limit bytes.
+// The user part of a SIP URI has no length limit, and some carriers put long data in it.
+// A long num is cut, and a hash of the full value keeps the result unique.
+func fitRoomNumber(num string, limit int) string {
+	const hashLen = 16
+	if len(num) <= limit || limit <= hashLen {
+		// It fits, or there is no space to shorten it in a useful way.
+		return num
+	}
+	h := sha256.Sum256([]byte(num))
+	// The cut can split a multi-byte character.
+	head := strings.ToValidUTF8(num[:limit-hashLen-1], "")
+	return head + "_" + hex.EncodeToString(h[:hashLen/2])
+}
+
 // GetPinAndRoom returns a room name/prefix and the pin for a dispatch rule. Just a convenience wrapper.
 func GetPinAndRoom(info *livekit.SIPDispatchRuleInfo) (room, pin string, err error) {
 	// TODO: Could probably add methods on SIPDispatchRuleInfo struct instead.
@@ -982,21 +1000,23 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		// TODO: Remove "_" if the prefix is empty for consistency with Callee dispatch rule.
 		// TODO: Do we need to escape specific characters in the number?
 		// TODO: Include actual SIP call ID in the room name?
-		room = from
-		if pref := rule.DispatchRuleIndividual.GetRoomPrefix(); pref != "" {
-			room = pref + "_" + from
+		var pref, suffix string
+		if p := rule.DispatchRuleIndividual.GetRoomPrefix(); p != "" {
+			pref = p + "_"
 		}
 		if !rule.DispatchRuleIndividual.NoRandomness {
-			room += "_" + guid.New("")
+			suffix = "_" + guid.New("")
 		}
+		room = pref + fitRoomNumber(from, maxRoomNameLength-len(pref)-len(suffix)) + suffix
 	case *livekit.SIPDispatchRule_DispatchRuleCallee:
-		room = to
-		if pref := rule.DispatchRuleCallee.GetRoomPrefix(); pref != "" {
-			room = pref + "_" + to
+		var pref, suffix string
+		if p := rule.DispatchRuleCallee.GetRoomPrefix(); p != "" {
+			pref = p + "_"
 		}
 		if rule.DispatchRuleCallee.Randomize {
-			room += "_" + guid.New("")
+			suffix = "_" + guid.New("")
 		}
+		room = pref + fitRoomNumber(to, maxRoomNameLength-len(pref)-len(suffix)) + suffix
 	}
 	attrs[livekit.AttrSIPDispatchRuleID] = rule.GetSipDispatchRuleId()
 	resp := &rpc.EvaluateSIPDispatchRulesResponse{

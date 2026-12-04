@@ -19,8 +19,10 @@ import (
 	"net/netip"
 	"regexp"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/dennwc/iters"
 	"google.golang.org/protobuf/proto"
@@ -1670,5 +1672,60 @@ func TestEvaluateDispatchRuleAgentSplit(t *testing.T) {
 		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
 		require.NoError(t, err)
 		prototest.Equals(t, conf, res.RoomConfig)
+	})
+}
+
+func TestEvaluateDispatchRuleLongNumber(t *testing.T) {
+	// Some carriers put long data in the user part of the From URI.
+	long := "+15551234567&&" + strings.Repeat("a1b2c3d4", 30)
+	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
+	eval := func(t *testing.T, rule *livekit.SIPDispatchRule, from, to string) string {
+		t.Helper()
+		res, err := EvaluateDispatchRule("p_123", tr, &livekit.SIPDispatchRuleInfo{SipDispatchRuleId: "rule", Rule: rule}, &rpc.EvaluateSIPDispatchRulesRequest{
+			SipCallId:     "call-id",
+			CallingNumber: from,
+			CallingHost:   "sip.example.com",
+			CalledNumber:  to,
+		})
+		require.NoError(t, err)
+		require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
+		return res.RoomName
+	}
+	individual := func(pref string, noRandom bool) *livekit.SIPDispatchRule {
+		return &livekit.SIPDispatchRule{Rule: &livekit.SIPDispatchRule_DispatchRuleIndividual{
+			DispatchRuleIndividual: &livekit.SIPDispatchRuleIndividual{RoomPrefix: pref, NoRandomness: noRandom},
+		}}
+	}
+	callee := func(pref string, random bool) *livekit.SIPDispatchRule {
+		return &livekit.SIPDispatchRule{Rule: &livekit.SIPDispatchRule_DispatchRuleCallee{
+			DispatchRuleCallee: &livekit.SIPDispatchRuleCallee{RoomPrefix: pref, Randomize: random},
+		}}
+	}
+
+	t.Run("short number is not changed", func(t *testing.T) {
+		require.Equal(t, "pref_+15551234567", eval(t, individual("pref", true), "+15551234567", "+3333"))
+		require.Equal(t, "pref_+3333", eval(t, callee("pref", false), "+15551234567", "+3333"))
+	})
+	t.Run("individual", func(t *testing.T) {
+		room := eval(t, individual("pref", false), long, "+3333")
+		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.True(t, strings.HasPrefix(room, "pref_+15551234567&&"), room)
+	})
+	t.Run("individual without randomness", func(t *testing.T) {
+		room := eval(t, individual("pref", true), long, "+3333")
+		require.Len(t, room, maxRoomNameLength)
+		// The same caller gets the same room, and a different caller a different one.
+		require.Equal(t, room, eval(t, individual("pref", true), long, "+3333"))
+		require.NotEqual(t, room, eval(t, individual("pref", true), long+"x", "+3333"))
+	})
+	t.Run("callee", func(t *testing.T) {
+		room := eval(t, callee("pref", true), "+15551234567", long)
+		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.True(t, strings.HasPrefix(room, "pref_+15551234567&&"), room)
+	})
+	t.Run("multi-byte characters", func(t *testing.T) {
+		room := eval(t, individual("", true), strings.Repeat("é", 200), "+3333")
+		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.True(t, utf8.ValidString(room))
 	})
 }
