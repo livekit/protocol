@@ -270,8 +270,26 @@ func SelectDispatchRule(rules []*livekit.SIPDispatchRuleInfo, req *rpc.EvaluateS
 	return ValidateDispatchRulesIter(iters.Slice(rules), opts...)
 }
 
-// maxRoomNameLength is the default limit of the server for a room name, in bytes.
-const maxRoomNameLength = 256
+// DefaultMaxRoomNameLength is the default limit of the server for a room name, in bytes.
+const DefaultMaxRoomNameLength = 256
+
+type evaluateDispatchRuleOpts struct {
+	MaxRoomNameLength int
+}
+
+type EvaluateDispatchRuleOpt func(opt *evaluateDispatchRuleOpts)
+
+// WithMaxRoomNameLength sets the limit for the room name that a dispatch rule builds, in bytes.
+// Use the limit of the server that the call joins. Zero or less means no limit.
+// The default is DefaultMaxRoomNameLength.
+func WithMaxRoomNameLength(n int) EvaluateDispatchRuleOpt {
+	return func(opt *evaluateDispatchRuleOpts) {
+		opt.MaxRoomNameLength = n
+	}
+}
+
+// noRoomNameLimit is the limit that fitRoomNumber takes when the room name has no limit.
+const noRoomNameLimit = math.MaxInt
 
 // fitRoomNumber returns num for use in a room name, in at most limit bytes.
 // The user part of a SIP URI has no length limit, and some carriers put long data in it.
@@ -917,9 +935,20 @@ func InboundTrunkAuthPrompt(trunk *livekit.SIPInboundTrunkInfo) (*rpc.GetSIPTrun
 }
 
 // EvaluateDispatchRule checks a selected Dispatch Rule against the provided request.
-func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, rule *livekit.SIPDispatchRuleInfo, req *rpc.EvaluateSIPDispatchRulesRequest) (*rpc.EvaluateSIPDispatchRulesResponse, error) {
+func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, rule *livekit.SIPDispatchRuleInfo, req *rpc.EvaluateSIPDispatchRulesRequest, opts ...EvaluateDispatchRuleOpt) (*rpc.EvaluateSIPDispatchRulesResponse, error) {
 	if rule == nil {
 		return nil, errors.New("no dispatch rule")
+	}
+	opt := evaluateDispatchRuleOpts{MaxRoomNameLength: DefaultMaxRoomNameLength}
+	for _, fnc := range opts {
+		fnc(&opt)
+	}
+	// numLimit returns the space for the number in a room name with this prefix and suffix.
+	numLimit := func(pref, suffix string) int {
+		if opt.MaxRoomNameLength <= 0 {
+			return noRoomNameLimit
+		}
+		return opt.MaxRoomNameLength - len(pref) - len(suffix)
 	}
 	trunk.Upgrade()
 	rule.Upgrade()
@@ -1007,7 +1036,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		if !rule.DispatchRuleIndividual.NoRandomness {
 			suffix = "_" + guid.New("")
 		}
-		room = pref + fitRoomNumber(from, maxRoomNameLength-len(pref)-len(suffix)) + suffix
+		room = pref + fitRoomNumber(from, numLimit(pref, suffix)) + suffix
 	case *livekit.SIPDispatchRule_DispatchRuleCallee:
 		var pref, suffix string
 		if p := rule.DispatchRuleCallee.GetRoomPrefix(); p != "" {
@@ -1016,7 +1045,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		if rule.DispatchRuleCallee.Randomize {
 			suffix = "_" + guid.New("")
 		}
-		room = pref + fitRoomNumber(to, maxRoomNameLength-len(pref)-len(suffix)) + suffix
+		room = pref + fitRoomNumber(to, numLimit(pref, suffix)) + suffix
 	}
 	attrs[livekit.AttrSIPDispatchRuleID] = rule.GetSipDispatchRuleId()
 	resp := &rpc.EvaluateSIPDispatchRulesResponse{

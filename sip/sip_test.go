@@ -1679,14 +1679,14 @@ func TestEvaluateDispatchRuleLongNumber(t *testing.T) {
 	// Some carriers put long data in the user part of the From URI.
 	long := "+15551234567&&" + strings.Repeat("a1b2c3d4", 30)
 	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
-	eval := func(t *testing.T, rule *livekit.SIPDispatchRule, from, to string) string {
+	eval := func(t *testing.T, rule *livekit.SIPDispatchRule, from, to string, opts ...EvaluateDispatchRuleOpt) string {
 		t.Helper()
 		res, err := EvaluateDispatchRule("p_123", tr, &livekit.SIPDispatchRuleInfo{SipDispatchRuleId: "rule", Rule: rule}, &rpc.EvaluateSIPDispatchRulesRequest{
 			SipCallId:     "call-id",
 			CallingNumber: from,
 			CallingHost:   "sip.example.com",
 			CalledNumber:  to,
-		})
+		}, opts...)
 		require.NoError(t, err)
 		require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
 		return res.RoomName
@@ -1708,24 +1708,32 @@ func TestEvaluateDispatchRuleLongNumber(t *testing.T) {
 	})
 	t.Run("individual", func(t *testing.T) {
 		room := eval(t, individual("pref", false), long, "+3333")
-		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.LessOrEqual(t, len(room), DefaultMaxRoomNameLength)
 		require.True(t, strings.HasPrefix(room, "pref_+15551234567&&"), room)
 	})
 	t.Run("individual without randomness", func(t *testing.T) {
 		room := eval(t, individual("pref", true), long, "+3333")
-		require.Len(t, room, maxRoomNameLength)
+		require.Len(t, room, DefaultMaxRoomNameLength)
 		// The same caller gets the same room, and a different caller a different one.
 		require.Equal(t, room, eval(t, individual("pref", true), long, "+3333"))
 		require.NotEqual(t, room, eval(t, individual("pref", true), long+"x", "+3333"))
 	})
 	t.Run("callee", func(t *testing.T) {
 		room := eval(t, callee("pref", true), "+15551234567", long)
-		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.LessOrEqual(t, len(room), DefaultMaxRoomNameLength)
 		require.True(t, strings.HasPrefix(room, "pref_+15551234567&&"), room)
+	})
+	t.Run("custom limit", func(t *testing.T) {
+		room := eval(t, individual("pref", true), long, "+3333", WithMaxRoomNameLength(64))
+		require.Len(t, room, 64)
+		require.True(t, strings.HasPrefix(room, "pref_+15551234567&&"), room)
+	})
+	t.Run("no limit", func(t *testing.T) {
+		require.Equal(t, "pref_"+long, eval(t, individual("pref", true), long, "+3333", WithMaxRoomNameLength(0)))
 	})
 	t.Run("multi-byte characters", func(t *testing.T) {
 		room := eval(t, individual("", true), strings.Repeat("é", 200), "+3333")
-		require.LessOrEqual(t, len(room), maxRoomNameLength)
+		require.LessOrEqual(t, len(room), DefaultMaxRoomNameLength)
 		require.True(t, utf8.ValidString(room))
 	})
 }
