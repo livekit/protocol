@@ -1,5 +1,11 @@
 # @livekit/protocol
 
+## 1.57.0
+
+### Minor Changes
+
+- Released with github.com/livekit/protocol@1.57.0
+
 ## 1.56.0
 
 ### Minor Changes
