@@ -97,9 +97,12 @@ message TwilioMessagingConfig {
   // Input only, never returned. Empty on update keeps the stored value.
   string api_key_secret = 3 [(logger.sensitivity) = SENSITIVITY_SECRET];
 
-  // Account Auth Token. Twilio signs webhooks with it.
-  // Input only, never returned. Empty on update keeps the stored value.
-  string auth_token = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  // Secrets that Twilio signs webhooks with: the account Auth Token, or the
+  // secret of a webhook SharedKey. A webhook is accepted when its signature
+  // matches any of them, so a new secret can be added before the old one is
+  // removed.
+  // Input only, never returned. Empty on update keeps the stored values.
+  repeated string webhook_signing_secrets = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
 
   // Optional. When set, a message with no From goes out through this
   // Messaging Service.

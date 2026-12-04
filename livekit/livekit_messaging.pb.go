@@ -297,9 +297,12 @@ type TwilioMessagingConfig struct {
 	ApiKeySid string `protobuf:"bytes,2,opt,name=api_key_sid,json=apiKeySid,proto3" json:"api_key_sid,omitempty"`
 	// Input only, never returned. Empty on update keeps the stored value.
 	ApiKeySecret string `protobuf:"bytes,3,opt,name=api_key_secret,json=apiKeySecret,proto3" json:"api_key_secret,omitempty"`
-	// Account Auth Token. Twilio signs webhooks with it.
-	// Input only, never returned. Empty on update keeps the stored value.
-	AuthToken string `protobuf:"bytes,4,opt,name=auth_token,json=authToken,proto3" json:"auth_token,omitempty"`
+	// Secrets that Twilio signs webhooks with: the account Auth Token, or the
+	// secret of a webhook SharedKey. A webhook is accepted when its signature
+	// matches any of them, so a new secret can be added before the old one is
+	// removed.
+	// Input only, never returned. Empty on update keeps the stored values.
+	WebhookSigningSecrets []string `protobuf:"bytes,4,rep,name=webhook_signing_secrets,json=webhookSigningSecrets,proto3" json:"webhook_signing_secrets,omitempty"`
 	// Optional. When set, a message with no From goes out through this
 	// Messaging Service.
 	MessagingServiceSid string `protobuf:"bytes,5,opt,name=messaging_service_sid,json=messagingServiceSid,proto3" json:"messaging_service_sid,omitempty"`
@@ -359,11 +362,11 @@ func (x *TwilioMessagingConfig) GetApiKeySecret() string {
 	return ""
 }
 
-func (x *TwilioMessagingConfig) GetAuthToken() string {
+func (x *TwilioMessagingConfig) GetWebhookSigningSecrets() []string {
 	if x != nil {
-		return x.AuthToken
+		return x.WebhookSigningSecrets
 	}
-	return ""
+	return nil
 }
 
 func (x *TwilioMessagingConfig) GetMessagingServiceSid() string {
@@ -1191,15 +1194,14 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\x11\n" +
-	"\x0fprovider_config\"\xa8\x02\n" +
+	"\x0fprovider_config\"\xc1\x02\n" +
 	"\x15TwilioMessagingConfig\x12.\n" +
 	"\vaccount_sid\x18\x01 \x01(\tB\r\xbaP\n" +
 	"accountSIDR\n" +
 	"accountSid\x12,\n" +
 	"\vapi_key_sid\x18\x02 \x01(\tB\f\xbaP\tapiKeySIDR\tapiKeySid\x12)\n" +
-	"\x0eapi_key_secret\x18\x03 \x01(\tB\x03\xc0P\x02R\fapiKeySecret\x12\"\n" +
-	"\n" +
-	"auth_token\x18\x04 \x01(\tB\x03\xc0P\x02R\tauthToken\x12J\n" +
+	"\x0eapi_key_secret\x18\x03 \x01(\tB\x03\xc0P\x02R\fapiKeySecret\x12;\n" +
+	"\x17webhook_signing_secrets\x18\x04 \x03(\tB\x03\xc0P\x02R\x15webhookSigningSecrets\x12J\n" +
 	"\x15messaging_service_sid\x18\x05 \x01(\tB\x16\xbaP\x13messagingServiceSIDR\x13messagingServiceSid\x12\x16\n" +
 	"\x06region\x18\x06 \x01(\tR\x06region\"^\n" +
 	"\x17MessagingInboundOptions\x12\x1a\n" +
