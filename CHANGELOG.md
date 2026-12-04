@@ -1,5 +1,11 @@
 # github.com/livekit/protocol
 
+## 1.57.0
+
+### Minor Changes
+
+- Add `livekit_messaging.proto` with the `Messaging` service, `MessagingTrunk`, and `SendMessage`, and add `MessagingGrant` to the access token claims. - [#2036](https://github.com/livekit/protocol/pull/2036) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
 ## 1.56.0
 
 ### Minor Changes
