@@ -53,6 +53,7 @@ const (
 	RTMPResourcePrefix                 = "RT_"
 	URLResourcePrefix                  = "UR_"
 	SIPHostnamePrefix                  = "SH"
+	MessagingTrunkPrefix               = "MT_"
 	AgentPrefix                        = "A_"
 	AgentWorkerPrefix                  = "AW_"
 	AgentJobPrefix                     = "AJ_"

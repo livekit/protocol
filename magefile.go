@@ -64,6 +64,7 @@ func Proto() error {
 		"livekit_ingress.proto",
 		"livekit_room.proto",
 		"livekit_sip.proto",
+		"livekit_messaging.proto",
 		"livekit_cloud_agent.proto",
 		"livekit_phone_number.proto",
 		"livekit_connector.proto",

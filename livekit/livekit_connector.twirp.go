@@ -2459,7 +2459,7 @@ func (s *connectorServer) serveListConnectorSensitiveInputsProtobuf(ctx context.
 }
 
 func (s *connectorServer) ServiceDescriptor() ([]byte, int) {
-	return twirpFileDescriptor8, 0
+	return twirpFileDescriptor9, 0
 }
 
 func (s *connectorServer) ProtocGenTwirpVersion() string {
@@ -2473,7 +2473,7 @@ func (s *connectorServer) PathPrefix() string {
 	return baseServicePath(s.pathPrefix, "livekit", "Connector")
 }
 
-var twirpFileDescriptor8 = []byte{
+var twirpFileDescriptor9 = []byte{
 	// 532 bytes of a gzipped FileDescriptorProto
 	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xcc, 0x54, 0x5d, 0x6f, 0xd3, 0x30,
 	0x14, 0x5d, 0x0a, 0x2a, 0xec, 0xb2, 0x75, 0x99, 0x87, 0x00, 0x75, 0x13, 0xea, 0x52, 0x04, 0x08,

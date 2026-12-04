@@ -165,6 +165,7 @@ type ClaimGrants struct {
 	KindDetails   []string            `json:"kindDetails,omitempty"`
 	Video         *VideoGrant         `json:"video,omitempty"`
 	SIP           *SIPGrant           `json:"sip,omitempty"`
+	Messaging     *MessagingGrant     `json:"messaging,omitempty"`
 	Agent         *AgentGrant         `json:"agent,omitempty"`
 	Inference     *InferenceGrant     `json:"inference,omitempty"`
 	Observability *ObservabilityGrant `json:"observability,omitempty"`
@@ -214,6 +215,7 @@ func (c *ClaimGrants) Clone() *ClaimGrants {
 	clone := *c
 	clone.Video = c.Video.Clone()
 	clone.SIP = c.SIP.Clone()
+	clone.Messaging = c.Messaging.Clone()
 	clone.Agent = c.Agent.Clone()
 	clone.Inference = c.Inference.Clone()
 	clone.Observability = c.Observability.Clone()
@@ -239,6 +241,7 @@ func (c *ClaimGrants) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	zap.Strings("KindDetails", c.KindDetails).AddTo(e)
 	e.AddObject("Video", c.Video)
 	e.AddObject("SIP", c.SIP)
+	e.AddObject("Messaging", c.Messaging)
 	e.AddObject("Agent", c.Agent)
 	e.AddObject("Inference", c.Inference)
 	e.AddObject("Observability", c.Observability)
@@ -620,6 +623,34 @@ func (s *SIPGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 }
 
 // ------------------------------------------------------------------
+
+type MessagingGrant struct {
+	// Admin grants access to all messaging features.
+	Admin bool `json:"admin,omitempty"`
+
+	// Send allows sending outbound messages.
+	Send bool `json:"send,omitempty"`
+}
+
+func (s *MessagingGrant) Clone() *MessagingGrant {
+	if s == nil {
+		return nil
+	}
+
+	clone := *s
+
+	return &clone
+}
+
+func (s *MessagingGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
+	if s == nil {
+		return nil
+	}
+
+	e.AddBool("Admin", s.Admin)
+	e.AddBool("Send", s.Send)
+	return nil
+}
 
 // ------------------------------------------------------------------
 

@@ -1,0 +1,213 @@
+// Copyright 2026 LiveKit, Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package livekit;
+
+option go_package = "github.com/livekit/protocol/livekit";
+option csharp_namespace = "LiveKit.Proto";
+option ruby_package = "LiveKit::Proto";
+
+import "google/protobuf/timestamp.proto";
+import "livekit_models.proto";
+import "logger/options.proto";
+
+service Messaging {
+  // The returned trunk has the webhook URL to set on the provider.
+  rpc CreateMessagingTrunk(CreateMessagingTrunkRequest) returns (CreateMessagingTrunkResponse);
+  rpc UpdateMessagingTrunk(UpdateMessagingTrunkRequest) returns (UpdateMessagingTrunkResponse);
+  rpc GetMessagingTrunk(GetMessagingTrunkRequest) returns (GetMessagingTrunkResponse);
+  rpc ListMessagingTrunk(ListMessagingTrunkRequest) returns (ListMessagingTrunkResponse);
+  rpc DeleteMessagingTrunk(DeleteMessagingTrunkRequest) returns (DeleteMessagingTrunkResponse);
+
+  rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
+}
+
+enum MessagingChannel {
+  MESSAGING_CHANNEL_UNSPECIFIED = 0;
+  MESSAGING_CHANNEL_SMS = 1;
+}
+
+enum MessageStatus {
+  MESSAGE_STATUS_UNSPECIFIED = 0;
+
+  // Inbound
+
+  // The webhook passed validation.
+  MESSAGE_STATUS_RECEIVED = 1;
+  // The webhook failed validation, or the trunk does not accept the message.
+  MESSAGE_STATUS_REJECTED = 2;
+  // No dispatch rule matched the To number.
+  MESSAGE_STATUS_NO_RULE = 3;
+  // The agent accepted the message.
+  MESSAGE_STATUS_DISPATCHED = 4;
+  // The agent was unreachable or returned an error.
+  MESSAGE_STATUS_AGENT_FAILED = 5;
+
+  // Outbound
+
+  // Accepted for sending, not yet sent by the provider.
+  MESSAGE_STATUS_QUEUED = 6;
+  // The provider sent the message to the carrier.
+  MESSAGE_STATUS_SENT = 7;
+  // The carrier confirmed delivery to the recipient.
+  MESSAGE_STATUS_DELIVERED = 8;
+  // The carrier could not deliver the message.
+  MESSAGE_STATUS_UNDELIVERED = 9;
+  // The provider rejected the message or could not send it.
+  MESSAGE_STATUS_FAILED = 10;
+}
+
+// MessagingTrunk connects a project to one account on a messaging provider.
+message MessagingTrunk {
+  string messaging_trunk_id = 1 [(logger.name) = "messagingTrunkID"];
+  string name = 2;
+
+  // Output only. The URL to set on the provider for inbound messages.
+  string webhook_url = 3 [(logger.name) = "webhookURL"];
+
+  oneof provider_config {
+    TwilioMessagingConfig twilio = 4;
+  }
+
+  MessagingInboundOptions inbound = 5;
+  MessagingOutboundOptions outbound = 6;
+
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+message TwilioMessagingConfig {
+  string account_sid = 1 [(logger.name) = "accountSID"];
+
+  // API key used to send messages.
+  string api_key_sid = 2 [(logger.name) = "apiKeySID"];
+  // Input only, never returned. Empty on update keeps the stored value.
+  string api_key_secret = 3 [(logger.sensitivity) = SENSITIVITY_SECRET];
+
+  // Account Auth Token. Twilio signs webhooks with it.
+  // Input only, never returned. Empty on update keeps the stored value.
+  string auth_token = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
+
+  // Optional. When set, a message with no From goes out through this
+  // Messaging Service.
+  string messaging_service_sid = 5 [(logger.name) = "messagingServiceSID"];
+  string region = 6;
+}
+
+message MessagingInboundOptions {
+  bool disabled = 1;
+  // Senders this trunk can receive from. Empty means every sender.
+  repeated string allowed_senders = 2;
+}
+
+message MessagingOutboundOptions {
+  bool disabled = 1;
+  // Receivers this trunk can send to. Empty means every receiver.
+  repeated string allowed_receivers = 2;
+}
+
+message CreateMessagingTrunkRequest {
+  MessagingTrunk trunk = 1;
+}
+
+message CreateMessagingTrunkResponse {
+  MessagingTrunk trunk = 1;
+}
+
+message UpdateMessagingTrunkRequest {
+  string messaging_trunk_id = 1 [(logger.name) = "messagingTrunkID"];
+  // Replaces the trunk.
+  MessagingTrunk trunk = 2;
+}
+
+message UpdateMessagingTrunkResponse {
+  MessagingTrunk trunk = 1;
+}
+
+message GetMessagingTrunkRequest {
+  string messaging_trunk_id = 1 [(logger.name) = "messagingTrunkID"];
+}
+
+message GetMessagingTrunkResponse {
+  MessagingTrunk trunk = 1;
+}
+
+// ListMessagingTrunkRequest lists trunks for given filters. If no filters are set, all trunks are listed.
+message ListMessagingTrunkRequest {
+  Pagination page = 1;
+  // Trunk IDs to list. If this option is set, the response will contain trunks in the same order.
+  // If any of the trunks is missing, a nil item in that position will be sent in the response.
+  repeated string messaging_trunk_ids = 2 [(logger.name) = "messagingTrunkIDs"];
+}
+
+message ListMessagingTrunkResponse {
+  repeated MessagingTrunk items = 1;
+}
+
+message DeleteMessagingTrunkRequest {
+  string messaging_trunk_id = 1 [(logger.name) = "messagingTrunkID"];
+}
+
+message DeleteMessagingTrunkResponse {
+  // The deleted trunk.
+  MessagingTrunk trunk = 1;
+}
+
+message SendMessageRequest {
+  string messaging_trunk_id = 1 [(logger.name) = "messagingTrunkID"];
+  // E.164.
+  string to = 2;
+  // Number to send from. Optional when the trunk names a sender pool,
+  // like a Twilio Messaging Service. Overrides the pool when set.
+  string from = 3;
+  string body = 4 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+
+  // If true, this message will be added to its corresponding Thread. 
+  // Only possible if there's a dispatch rule associated with the 
+  // messaging trunk or number sending the message. If there's no 
+  // dispatch rule, and record_in_thread is true, an error is returned.
+  
+  // If false, this message is not added to a Thread, either because it 
+  // has already been recorded to a Thread prior to this step, or 
+  // because the user doesn't care about history (e.g. "DO NOT REPLY" messages)
+  bool record_in_thread = 5;
+
+  // Required when record_in_thread is false. When unspecified, the
+  // message goes out on the channel last used in the thread.
+  MessagingChannel channel = 6;
+}
+
+message SendMessageResponse {
+  string message_id = 1 [(logger.name) = "messageID"];
+  // Empty when the message was not recorded in a thread.
+  string thread_id = 2 [(logger.name) = "threadID"];
+  // A long body can be split by LK into several parts.
+  repeated SendMessagePart parts = 3;
+  // Total segments over all parts.
+  int32 segments = 4;
+}
+
+message SendMessagePart {
+  // Position of this part in the message, starting at 1.
+  int32 part = 1;
+  string provider_message_id = 2 [(logger.name) = "providerMessageID"];
+  // A single part can be split furthermore by the provider. This represents
+  // this split, i.e. the number of segments the provider bills for this part.
+  int32 segments = 3;
+}

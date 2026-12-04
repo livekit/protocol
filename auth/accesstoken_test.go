@@ -62,11 +62,13 @@ func TestAccessToken(t *testing.T) {
 		apiKey, secret := apiKeypair()
 		videoGrant := &VideoGrant{RoomJoin: true, Room: "myroom"}
 		sipGrant := &SIPGrant{Admin: true}
+		messagingGrant := &MessagingGrant{Send: true}
 		agentGrant := &AgentGrant{Admin: true}
 		inferenceGrant := &InferenceGrant{Perform: true}
 		at := NewAccessToken(apiKey, secret).
 			SetVideoGrant(videoGrant).
 			SetSIPGrant(sipGrant).
+			SetMessagingGrant(messagingGrant).
 			SetInferenceGrant(inferenceGrant).
 			SetAgentGrant(agentGrant).
 			SetValidFor(time.Minute * 5).
@@ -87,6 +89,7 @@ func TestAccessToken(t *testing.T) {
 		require.EqualValues(t, livekit.ParticipantInfo_AGENT, decodedGrant.GetParticipantKind())
 		require.EqualValues(t, videoGrant, decodedGrant.Video)
 		require.EqualValues(t, sipGrant, decodedGrant.SIP)
+		require.EqualValues(t, messagingGrant, decodedGrant.Messaging)
 		require.EqualValues(t, agentGrant, decodedGrant.Agent)
 		require.EqualValues(t, inferenceGrant, decodedGrant.Inference)
 	})
