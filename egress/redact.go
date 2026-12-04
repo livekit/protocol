@@ -53,6 +53,7 @@ func RedactUpload(req UploadRequest) {
 	if azure := req.GetAzure(); azure != nil {
 		azure.AccountName = utils.Redact(azure.AccountName, "{account_name}")
 		azure.AccountKey = utils.Redact(azure.AccountKey, "{account_key}")
+		azure.SasToken = utils.Redact(azure.SasToken, "{sas_token}")
 		return
 	}
 
