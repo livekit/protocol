@@ -22,6 +22,7 @@ import "options.proto";
 import "livekit_ingress.proto";
 import "google/protobuf/empty.proto";
 import "logger/options.proto";
+import "rpc/io.proto";
 
 service IngressInternal {
   rpc StartIngress(StartIngressRequest) returns (livekit.IngressInfo) {
@@ -97,6 +98,8 @@ message StartIngressRequest {
   string ws_url = 3;
   map<string, string> logging_fields = 4;
   map<string, string> feature_flags = 5;
+  // Used in Cloud only
+  IngressObservability observability = 6;
 }
 
 message IngressSession {
