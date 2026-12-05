@@ -358,6 +358,8 @@ type GetIngressInfoResponse struct {
 	ProjectId     string                 `protobuf:"bytes,6,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	LoggingFields map[string]string      `protobuf:"bytes,4,rep,name=logging_fields,json=loggingFields,proto3" json:"logging_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	FeatureFlags  map[string]string      `protobuf:"bytes,5,rep,name=feature_flags,json=featureFlags,proto3" json:"feature_flags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Used in Cloud only
+	Observability *IngressObservability `protobuf:"bytes,7,opt,name=observability,proto3" json:"observability,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -434,6 +436,66 @@ func (x *GetIngressInfoResponse) GetFeatureFlags() map[string]string {
 	return nil
 }
 
+func (x *GetIngressInfoResponse) GetObservability() *IngressObservability {
+	if x != nil {
+		return x.Observability
+	}
+	return nil
+}
+
+// Where an ingress session's observability data goes. Used in Cloud only.
+type IngressObservability struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Destination   string                 `protobuf:"bytes,1,opt,name=destination,proto3" json:"destination,omitempty"`
+	LifetimeDays  uint32                 `protobuf:"varint,2,opt,name=lifetime_days,json=lifetimeDays,proto3" json:"lifetime_days,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IngressObservability) Reset() {
+	*x = IngressObservability{}
+	mi := &file_rpc_io_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IngressObservability) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IngressObservability) ProtoMessage() {}
+
+func (x *IngressObservability) ProtoReflect() protoreflect.Message {
+	mi := &file_rpc_io_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IngressObservability.ProtoReflect.Descriptor instead.
+func (*IngressObservability) Descriptor() ([]byte, []int) {
+	return file_rpc_io_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *IngressObservability) GetDestination() string {
+	if x != nil {
+		return x.Destination
+	}
+	return ""
+}
+
+func (x *IngressObservability) GetLifetimeDays() uint32 {
+	if x != nil {
+		return x.LifetimeDays
+	}
+	return 0
+}
+
 // Request to store an update to the ingress state ingress -> service
 type UpdateIngressStateRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -445,7 +507,7 @@ type UpdateIngressStateRequest struct {
 
 func (x *UpdateIngressStateRequest) Reset() {
 	*x = UpdateIngressStateRequest{}
-	mi := &file_rpc_io_proto_msgTypes[5]
+	mi := &file_rpc_io_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -457,7 +519,7 @@ func (x *UpdateIngressStateRequest) String() string {
 func (*UpdateIngressStateRequest) ProtoMessage() {}
 
 func (x *UpdateIngressStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[5]
+	mi := &file_rpc_io_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -470,7 +532,7 @@ func (x *UpdateIngressStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateIngressStateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateIngressStateRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{5}
+	return file_rpc_io_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UpdateIngressStateRequest) GetIngressId() string {
@@ -518,7 +580,7 @@ type GetSIPTrunkAuthenticationRequest struct {
 
 func (x *GetSIPTrunkAuthenticationRequest) Reset() {
 	*x = GetSIPTrunkAuthenticationRequest{}
-	mi := &file_rpc_io_proto_msgTypes[6]
+	mi := &file_rpc_io_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -530,7 +592,7 @@ func (x *GetSIPTrunkAuthenticationRequest) String() string {
 func (*GetSIPTrunkAuthenticationRequest) ProtoMessage() {}
 
 func (x *GetSIPTrunkAuthenticationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[6]
+	mi := &file_rpc_io_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -543,7 +605,7 @@ func (x *GetSIPTrunkAuthenticationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSIPTrunkAuthenticationRequest.ProtoReflect.Descriptor instead.
 func (*GetSIPTrunkAuthenticationRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{6}
+	return file_rpc_io_proto_rawDescGZIP(), []int{7}
 }
 
 // Deprecated: Marked as deprecated in rpc/io.proto.
@@ -624,7 +686,7 @@ type GetSIPTrunkAuthenticationResponse struct {
 
 func (x *GetSIPTrunkAuthenticationResponse) Reset() {
 	*x = GetSIPTrunkAuthenticationResponse{}
-	mi := &file_rpc_io_proto_msgTypes[7]
+	mi := &file_rpc_io_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +698,7 @@ func (x *GetSIPTrunkAuthenticationResponse) String() string {
 func (*GetSIPTrunkAuthenticationResponse) ProtoMessage() {}
 
 func (x *GetSIPTrunkAuthenticationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[7]
+	mi := &file_rpc_io_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +711,7 @@ func (x *GetSIPTrunkAuthenticationResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetSIPTrunkAuthenticationResponse.ProtoReflect.Descriptor instead.
 func (*GetSIPTrunkAuthenticationResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{7}
+	return file_rpc_io_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetSIPTrunkAuthenticationResponse) GetUsername() string {
@@ -764,7 +826,7 @@ type EvaluateSIPDispatchRulesRequest struct {
 
 func (x *EvaluateSIPDispatchRulesRequest) Reset() {
 	*x = EvaluateSIPDispatchRulesRequest{}
-	mi := &file_rpc_io_proto_msgTypes[8]
+	mi := &file_rpc_io_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -776,7 +838,7 @@ func (x *EvaluateSIPDispatchRulesRequest) String() string {
 func (*EvaluateSIPDispatchRulesRequest) ProtoMessage() {}
 
 func (x *EvaluateSIPDispatchRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[8]
+	mi := &file_rpc_io_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -789,7 +851,7 @@ func (x *EvaluateSIPDispatchRulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateSIPDispatchRulesRequest.ProtoReflect.Descriptor instead.
 func (*EvaluateSIPDispatchRulesRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{8}
+	return file_rpc_io_proto_rawDescGZIP(), []int{9}
 }
 
 // Deprecated: Marked as deprecated in rpc/io.proto.
@@ -946,7 +1008,7 @@ type EvaluateSIPDispatchRulesResponse struct {
 
 func (x *EvaluateSIPDispatchRulesResponse) Reset() {
 	*x = EvaluateSIPDispatchRulesResponse{}
-	mi := &file_rpc_io_proto_msgTypes[9]
+	mi := &file_rpc_io_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -958,7 +1020,7 @@ func (x *EvaluateSIPDispatchRulesResponse) String() string {
 func (*EvaluateSIPDispatchRulesResponse) ProtoMessage() {}
 
 func (x *EvaluateSIPDispatchRulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[9]
+	mi := &file_rpc_io_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -971,7 +1033,7 @@ func (x *EvaluateSIPDispatchRulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvaluateSIPDispatchRulesResponse.ProtoReflect.Descriptor instead.
 func (*EvaluateSIPDispatchRulesResponse) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{9}
+	return file_rpc_io_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *EvaluateSIPDispatchRulesResponse) GetRoomName() string {
@@ -1167,7 +1229,7 @@ type SIPCallObservability struct {
 
 func (x *SIPCallObservability) Reset() {
 	*x = SIPCallObservability{}
-	mi := &file_rpc_io_proto_msgTypes[10]
+	mi := &file_rpc_io_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1179,7 +1241,7 @@ func (x *SIPCallObservability) String() string {
 func (*SIPCallObservability) ProtoMessage() {}
 
 func (x *SIPCallObservability) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[10]
+	mi := &file_rpc_io_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1192,7 +1254,7 @@ func (x *SIPCallObservability) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPCallObservability.ProtoReflect.Descriptor instead.
 func (*SIPCallObservability) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{10}
+	return file_rpc_io_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *SIPCallObservability) GetDestination() string {
@@ -1247,7 +1309,7 @@ type UpdateSIPCallStateRequest struct {
 
 func (x *UpdateSIPCallStateRequest) Reset() {
 	*x = UpdateSIPCallStateRequest{}
-	mi := &file_rpc_io_proto_msgTypes[11]
+	mi := &file_rpc_io_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1259,7 +1321,7 @@ func (x *UpdateSIPCallStateRequest) String() string {
 func (*UpdateSIPCallStateRequest) ProtoMessage() {}
 
 func (x *UpdateSIPCallStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[11]
+	mi := &file_rpc_io_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1272,7 +1334,7 @@ func (x *UpdateSIPCallStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSIPCallStateRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSIPCallStateRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{11}
+	return file_rpc_io_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *UpdateSIPCallStateRequest) GetCallInfo() *livekit.SIPCallInfo {
@@ -1298,7 +1360,7 @@ type RecordCallContextRequest struct {
 
 func (x *RecordCallContextRequest) Reset() {
 	*x = RecordCallContextRequest{}
-	mi := &file_rpc_io_proto_msgTypes[12]
+	mi := &file_rpc_io_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1310,7 +1372,7 @@ func (x *RecordCallContextRequest) String() string {
 func (*RecordCallContextRequest) ProtoMessage() {}
 
 func (x *RecordCallContextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[12]
+	mi := &file_rpc_io_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1323,7 +1385,7 @@ func (x *RecordCallContextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RecordCallContextRequest.ProtoReflect.Descriptor instead.
 func (*RecordCallContextRequest) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{12}
+	return file_rpc_io_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RecordCallContextRequest) GetCallInfo() *livekit.SIPCallInfo {
@@ -1350,7 +1412,7 @@ type SIPCall struct {
 
 func (x *SIPCall) Reset() {
 	*x = SIPCall{}
-	mi := &file_rpc_io_proto_msgTypes[13]
+	mi := &file_rpc_io_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1362,7 +1424,7 @@ func (x *SIPCall) String() string {
 func (*SIPCall) ProtoMessage() {}
 
 func (x *SIPCall) ProtoReflect() protoreflect.Message {
-	mi := &file_rpc_io_proto_msgTypes[13]
+	mi := &file_rpc_io_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1375,7 +1437,7 @@ func (x *SIPCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SIPCall.ProtoReflect.Descriptor instead.
 func (*SIPCall) Descriptor() ([]byte, []int) {
-	return file_rpc_io_proto_rawDescGZIP(), []int{13}
+	return file_rpc_io_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *SIPCall) GetLkCallId() string {
@@ -1458,7 +1520,7 @@ const file_rpc_io_proto_rawDesc = "" +
 	"\n" +
 	"ingress_id\x18\x01 \x01(\tB\f\xbaP\tingressIDR\tingressId\x12\"\n" +
 	"\n" +
-	"stream_key\x18\x02 \x01(\tB\x03\xc0P\x02R\tstreamKey\"\xcf\x03\n" +
+	"stream_key\x18\x02 \x01(\tB\x03\xc0P\x02R\tstreamKey\"\x90\x04\n" +
 	"\x16GetIngressInfoResponse\x12(\n" +
 	"\x04info\x18\x01 \x01(\v2\x14.livekit.IngressInfoR\x04info\x12\x19\n" +
 	"\x05token\x18\x02 \x01(\tB\x03\xc0P\x02R\x05token\x12\x15\n" +
@@ -1466,13 +1528,17 @@ const file_rpc_io_proto_rawDesc = "" +
 	"\n" +
 	"project_id\x18\x06 \x01(\tB\f\xbaP\tprojectIDR\tprojectId\x12U\n" +
 	"\x0elogging_fields\x18\x04 \x03(\v2..rpc.GetIngressInfoResponse.LoggingFieldsEntryR\rloggingFields\x12R\n" +
-	"\rfeature_flags\x18\x05 \x03(\v2-.rpc.GetIngressInfoResponse.FeatureFlagsEntryR\ffeatureFlags\x1a@\n" +
+	"\rfeature_flags\x18\x05 \x03(\v2-.rpc.GetIngressInfoResponse.FeatureFlagsEntryR\ffeatureFlags\x12?\n" +
+	"\robservability\x18\a \x01(\v2\x19.rpc.IngressObservabilityR\robservability\x1a@\n" +
 	"\x12LoggingFieldsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
 	"\x11FeatureFlagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"u\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"]\n" +
+	"\x14IngressObservability\x12 \n" +
+	"\vdestination\x18\x01 \x01(\tR\vdestination\x12#\n" +
+	"\rlifetime_days\x18\x02 \x01(\rR\flifetimeDays\"u\n" +
 	"\x19UpdateIngressStateRequest\x12+\n" +
 	"\n" +
 	"ingress_id\x18\x01 \x01(\tB\f\xbaP\tingressIDR\tingressId\x12+\n" +
@@ -1650,7 +1716,7 @@ func file_rpc_io_proto_rawDescGZIP() []byte {
 }
 
 var file_rpc_io_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_rpc_io_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_rpc_io_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
 var file_rpc_io_proto_goTypes = []any{
 	(SIPDispatchResult)(0),                    // 0: rpc.SIPDispatchResult
 	(SIPTrunkAuthenticationError)(0),          // 1: rpc.SIPTrunkAuthenticationError
@@ -1659,118 +1725,120 @@ var file_rpc_io_proto_goTypes = []any{
 	(*CreateIngressResponse)(nil),             // 4: rpc.CreateIngressResponse
 	(*GetIngressInfoRequest)(nil),             // 5: rpc.GetIngressInfoRequest
 	(*GetIngressInfoResponse)(nil),            // 6: rpc.GetIngressInfoResponse
-	(*UpdateIngressStateRequest)(nil),         // 7: rpc.UpdateIngressStateRequest
-	(*GetSIPTrunkAuthenticationRequest)(nil),  // 8: rpc.GetSIPTrunkAuthenticationRequest
-	(*GetSIPTrunkAuthenticationResponse)(nil), // 9: rpc.GetSIPTrunkAuthenticationResponse
-	(*EvaluateSIPDispatchRulesRequest)(nil),   // 10: rpc.EvaluateSIPDispatchRulesRequest
-	(*EvaluateSIPDispatchRulesResponse)(nil),  // 11: rpc.EvaluateSIPDispatchRulesResponse
-	(*SIPCallObservability)(nil),              // 12: rpc.SIPCallObservability
-	(*UpdateSIPCallStateRequest)(nil),         // 13: rpc.UpdateSIPCallStateRequest
-	(*RecordCallContextRequest)(nil),          // 14: rpc.RecordCallContextRequest
-	(*SIPCall)(nil),                           // 15: rpc.SIPCall
-	nil,                                       // 16: rpc.GetIngressInfoResponse.LoggingFieldsEntry
-	nil,                                       // 17: rpc.GetIngressInfoResponse.FeatureFlagsEntry
-	nil,                                       // 18: rpc.GetSIPTrunkAuthenticationResponse.FeatureFlagsEntry
-	nil,                                       // 19: rpc.EvaluateSIPDispatchRulesRequest.ExtraAttributesEntry
-	nil,                                       // 20: rpc.EvaluateSIPDispatchRulesResponse.ParticipantAttributesEntry
-	nil,                                       // 21: rpc.EvaluateSIPDispatchRulesResponse.HeadersEntry
-	nil,                                       // 22: rpc.EvaluateSIPDispatchRulesResponse.HeadersToAttributesEntry
-	nil,                                       // 23: rpc.EvaluateSIPDispatchRulesResponse.AttributesToHeadersEntry
-	nil,                                       // 24: rpc.EvaluateSIPDispatchRulesResponse.FeatureFlagsEntry
-	nil,                                       // 25: rpc.SIPCall.FeaturesEntry
-	(*livekit.EgressInfo)(nil),                // 26: livekit.EgressInfo
-	(*livekit.IngressInfo)(nil),               // 27: livekit.IngressInfo
-	(*livekit.IngressState)(nil),              // 28: livekit.IngressState
-	(*livekit.ProviderInfo)(nil),              // 29: livekit.ProviderInfo
-	(livekit.SIPHeaderOptions)(0),             // 30: livekit.SIPHeaderOptions
-	(livekit.SIPFeature)(0),                   // 31: livekit.SIPFeature
-	(*durationpb.Duration)(nil),               // 32: google.protobuf.Duration
-	(livekit.SIPStatusCode)(0),                // 33: livekit.SIPStatusCode
-	(*livekit.RoomConfiguration)(nil),         // 34: livekit.RoomConfiguration
-	(livekit.SIPMediaEncryption)(0),           // 35: livekit.SIPMediaEncryption
-	(*livekit.SIPMediaConfig)(nil),            // 36: livekit.SIPMediaConfig
-	(livekit.PhoneNumberType)(0),              // 37: livekit.PhoneNumberType
-	(*livekit.SIPCallInfo)(nil),               // 38: livekit.SIPCallInfo
-	(*livekit.SIPTransferInfo)(nil),           // 39: livekit.SIPTransferInfo
-	(*livekit.SIPUri)(nil),                    // 40: livekit.SIPUri
-	(*livekit.ListEgressRequest)(nil),         // 41: livekit.ListEgressRequest
-	(*emptypb.Empty)(nil),                     // 42: google.protobuf.Empty
-	(*livekit.ListEgressResponse)(nil),        // 43: livekit.ListEgressResponse
+	(*IngressObservability)(nil),              // 7: rpc.IngressObservability
+	(*UpdateIngressStateRequest)(nil),         // 8: rpc.UpdateIngressStateRequest
+	(*GetSIPTrunkAuthenticationRequest)(nil),  // 9: rpc.GetSIPTrunkAuthenticationRequest
+	(*GetSIPTrunkAuthenticationResponse)(nil), // 10: rpc.GetSIPTrunkAuthenticationResponse
+	(*EvaluateSIPDispatchRulesRequest)(nil),   // 11: rpc.EvaluateSIPDispatchRulesRequest
+	(*EvaluateSIPDispatchRulesResponse)(nil),  // 12: rpc.EvaluateSIPDispatchRulesResponse
+	(*SIPCallObservability)(nil),              // 13: rpc.SIPCallObservability
+	(*UpdateSIPCallStateRequest)(nil),         // 14: rpc.UpdateSIPCallStateRequest
+	(*RecordCallContextRequest)(nil),          // 15: rpc.RecordCallContextRequest
+	(*SIPCall)(nil),                           // 16: rpc.SIPCall
+	nil,                                       // 17: rpc.GetIngressInfoResponse.LoggingFieldsEntry
+	nil,                                       // 18: rpc.GetIngressInfoResponse.FeatureFlagsEntry
+	nil,                                       // 19: rpc.GetSIPTrunkAuthenticationResponse.FeatureFlagsEntry
+	nil,                                       // 20: rpc.EvaluateSIPDispatchRulesRequest.ExtraAttributesEntry
+	nil,                                       // 21: rpc.EvaluateSIPDispatchRulesResponse.ParticipantAttributesEntry
+	nil,                                       // 22: rpc.EvaluateSIPDispatchRulesResponse.HeadersEntry
+	nil,                                       // 23: rpc.EvaluateSIPDispatchRulesResponse.HeadersToAttributesEntry
+	nil,                                       // 24: rpc.EvaluateSIPDispatchRulesResponse.AttributesToHeadersEntry
+	nil,                                       // 25: rpc.EvaluateSIPDispatchRulesResponse.FeatureFlagsEntry
+	nil,                                       // 26: rpc.SIPCall.FeaturesEntry
+	(*livekit.EgressInfo)(nil),                // 27: livekit.EgressInfo
+	(*livekit.IngressInfo)(nil),               // 28: livekit.IngressInfo
+	(*livekit.IngressState)(nil),              // 29: livekit.IngressState
+	(*livekit.ProviderInfo)(nil),              // 30: livekit.ProviderInfo
+	(livekit.SIPHeaderOptions)(0),             // 31: livekit.SIPHeaderOptions
+	(livekit.SIPFeature)(0),                   // 32: livekit.SIPFeature
+	(*durationpb.Duration)(nil),               // 33: google.protobuf.Duration
+	(livekit.SIPStatusCode)(0),                // 34: livekit.SIPStatusCode
+	(*livekit.RoomConfiguration)(nil),         // 35: livekit.RoomConfiguration
+	(livekit.SIPMediaEncryption)(0),           // 36: livekit.SIPMediaEncryption
+	(*livekit.SIPMediaConfig)(nil),            // 37: livekit.SIPMediaConfig
+	(livekit.PhoneNumberType)(0),              // 38: livekit.PhoneNumberType
+	(*livekit.SIPCallInfo)(nil),               // 39: livekit.SIPCallInfo
+	(*livekit.SIPTransferInfo)(nil),           // 40: livekit.SIPTransferInfo
+	(*livekit.SIPUri)(nil),                    // 41: livekit.SIPUri
+	(*livekit.ListEgressRequest)(nil),         // 42: livekit.ListEgressRequest
+	(*emptypb.Empty)(nil),                     // 43: google.protobuf.Empty
+	(*livekit.ListEgressResponse)(nil),        // 44: livekit.ListEgressResponse
 }
 var file_rpc_io_proto_depIdxs = []int32{
-	26, // 0: rpc.UpdateMetricsRequest.info:type_name -> livekit.EgressInfo
-	27, // 1: rpc.CreateIngressResponse.info:type_name -> livekit.IngressInfo
-	27, // 2: rpc.GetIngressInfoResponse.info:type_name -> livekit.IngressInfo
-	16, // 3: rpc.GetIngressInfoResponse.logging_fields:type_name -> rpc.GetIngressInfoResponse.LoggingFieldsEntry
-	17, // 4: rpc.GetIngressInfoResponse.feature_flags:type_name -> rpc.GetIngressInfoResponse.FeatureFlagsEntry
-	28, // 5: rpc.UpdateIngressStateRequest.state:type_name -> livekit.IngressState
-	15, // 6: rpc.GetSIPTrunkAuthenticationRequest.call:type_name -> rpc.SIPCall
-	29, // 7: rpc.GetSIPTrunkAuthenticationResponse.provider_info:type_name -> livekit.ProviderInfo
-	1,  // 8: rpc.GetSIPTrunkAuthenticationResponse.error_code:type_name -> rpc.SIPTrunkAuthenticationError
-	18, // 9: rpc.GetSIPTrunkAuthenticationResponse.feature_flags:type_name -> rpc.GetSIPTrunkAuthenticationResponse.FeatureFlagsEntry
-	12, // 10: rpc.GetSIPTrunkAuthenticationResponse.observability:type_name -> rpc.SIPCallObservability
-	19, // 11: rpc.EvaluateSIPDispatchRulesRequest.extra_attributes:type_name -> rpc.EvaluateSIPDispatchRulesRequest.ExtraAttributesEntry
-	15, // 12: rpc.EvaluateSIPDispatchRulesRequest.call:type_name -> rpc.SIPCall
-	20, // 13: rpc.EvaluateSIPDispatchRulesResponse.participant_attributes:type_name -> rpc.EvaluateSIPDispatchRulesResponse.ParticipantAttributesEntry
-	0,  // 14: rpc.EvaluateSIPDispatchRulesResponse.result:type_name -> rpc.SIPDispatchResult
-	21, // 15: rpc.EvaluateSIPDispatchRulesResponse.headers:type_name -> rpc.EvaluateSIPDispatchRulesResponse.HeadersEntry
-	22, // 16: rpc.EvaluateSIPDispatchRulesResponse.headers_to_attributes:type_name -> rpc.EvaluateSIPDispatchRulesResponse.HeadersToAttributesEntry
-	23, // 17: rpc.EvaluateSIPDispatchRulesResponse.attributes_to_headers:type_name -> rpc.EvaluateSIPDispatchRulesResponse.AttributesToHeadersEntry
-	30, // 18: rpc.EvaluateSIPDispatchRulesResponse.include_headers:type_name -> livekit.SIPHeaderOptions
-	31, // 19: rpc.EvaluateSIPDispatchRulesResponse.enabled_features:type_name -> livekit.SIPFeature
-	32, // 20: rpc.EvaluateSIPDispatchRulesResponse.ringing_timeout:type_name -> google.protobuf.Duration
-	33, // 21: rpc.EvaluateSIPDispatchRulesResponse.ringing_timeout_status:type_name -> livekit.SIPStatusCode
-	32, // 22: rpc.EvaluateSIPDispatchRulesResponse.max_call_duration:type_name -> google.protobuf.Duration
-	34, // 23: rpc.EvaluateSIPDispatchRulesResponse.room_config:type_name -> livekit.RoomConfiguration
-	35, // 24: rpc.EvaluateSIPDispatchRulesResponse.media_encryption:type_name -> livekit.SIPMediaEncryption
-	36, // 25: rpc.EvaluateSIPDispatchRulesResponse.media:type_name -> livekit.SIPMediaConfig
-	24, // 26: rpc.EvaluateSIPDispatchRulesResponse.feature_flags:type_name -> rpc.EvaluateSIPDispatchRulesResponse.FeatureFlagsEntry
-	37, // 27: rpc.SIPCallObservability.number_type:type_name -> livekit.PhoneNumberType
-	38, // 28: rpc.UpdateSIPCallStateRequest.call_info:type_name -> livekit.SIPCallInfo
-	39, // 29: rpc.UpdateSIPCallStateRequest.transfer_info:type_name -> livekit.SIPTransferInfo
-	38, // 30: rpc.RecordCallContextRequest.call_info:type_name -> livekit.SIPCallInfo
-	40, // 31: rpc.SIPCall.address:type_name -> livekit.SIPUri
-	40, // 32: rpc.SIPCall.from:type_name -> livekit.SIPUri
-	40, // 33: rpc.SIPCall.to:type_name -> livekit.SIPUri
-	40, // 34: rpc.SIPCall.via:type_name -> livekit.SIPUri
-	25, // 35: rpc.SIPCall.features:type_name -> rpc.SIPCall.FeaturesEntry
-	26, // 36: rpc.IOInfo.CreateEgress:input_type -> livekit.EgressInfo
-	26, // 37: rpc.IOInfo.UpdateEgress:input_type -> livekit.EgressInfo
-	2,  // 38: rpc.IOInfo.GetEgress:input_type -> rpc.GetEgressRequest
-	41, // 39: rpc.IOInfo.ListEgress:input_type -> livekit.ListEgressRequest
-	3,  // 40: rpc.IOInfo.UpdateMetrics:input_type -> rpc.UpdateMetricsRequest
-	27, // 41: rpc.IOInfo.CreateIngress:input_type -> livekit.IngressInfo
-	5,  // 42: rpc.IOInfo.GetIngressInfo:input_type -> rpc.GetIngressInfoRequest
-	7,  // 43: rpc.IOInfo.UpdateIngressState:input_type -> rpc.UpdateIngressStateRequest
-	8,  // 44: rpc.IOInfo.GetSIPTrunkAuthentication:input_type -> rpc.GetSIPTrunkAuthenticationRequest
-	10, // 45: rpc.IOInfo.EvaluateSIPDispatchRules:input_type -> rpc.EvaluateSIPDispatchRulesRequest
-	13, // 46: rpc.IOInfo.UpdateSIPCallState:input_type -> rpc.UpdateSIPCallStateRequest
-	14, // 47: rpc.IOInfo.RecordCallContext:input_type -> rpc.RecordCallContextRequest
-	8,  // 48: rpc.IOInfoSIP.GetSIPTrunkAuthentication:input_type -> rpc.GetSIPTrunkAuthenticationRequest
-	10, // 49: rpc.IOInfoSIP.EvaluateSIPDispatchRules:input_type -> rpc.EvaluateSIPDispatchRulesRequest
-	13, // 50: rpc.IOInfoSIP.UpdateSIPCallState:input_type -> rpc.UpdateSIPCallStateRequest
-	14, // 51: rpc.IOInfoSIP.RecordCallContext:input_type -> rpc.RecordCallContextRequest
-	42, // 52: rpc.IOInfo.CreateEgress:output_type -> google.protobuf.Empty
-	42, // 53: rpc.IOInfo.UpdateEgress:output_type -> google.protobuf.Empty
-	26, // 54: rpc.IOInfo.GetEgress:output_type -> livekit.EgressInfo
-	43, // 55: rpc.IOInfo.ListEgress:output_type -> livekit.ListEgressResponse
-	42, // 56: rpc.IOInfo.UpdateMetrics:output_type -> google.protobuf.Empty
-	4,  // 57: rpc.IOInfo.CreateIngress:output_type -> rpc.CreateIngressResponse
-	6,  // 58: rpc.IOInfo.GetIngressInfo:output_type -> rpc.GetIngressInfoResponse
-	42, // 59: rpc.IOInfo.UpdateIngressState:output_type -> google.protobuf.Empty
-	9,  // 60: rpc.IOInfo.GetSIPTrunkAuthentication:output_type -> rpc.GetSIPTrunkAuthenticationResponse
-	11, // 61: rpc.IOInfo.EvaluateSIPDispatchRules:output_type -> rpc.EvaluateSIPDispatchRulesResponse
-	42, // 62: rpc.IOInfo.UpdateSIPCallState:output_type -> google.protobuf.Empty
-	42, // 63: rpc.IOInfo.RecordCallContext:output_type -> google.protobuf.Empty
-	9,  // 64: rpc.IOInfoSIP.GetSIPTrunkAuthentication:output_type -> rpc.GetSIPTrunkAuthenticationResponse
-	11, // 65: rpc.IOInfoSIP.EvaluateSIPDispatchRules:output_type -> rpc.EvaluateSIPDispatchRulesResponse
-	42, // 66: rpc.IOInfoSIP.UpdateSIPCallState:output_type -> google.protobuf.Empty
-	42, // 67: rpc.IOInfoSIP.RecordCallContext:output_type -> google.protobuf.Empty
-	52, // [52:68] is the sub-list for method output_type
-	36, // [36:52] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	27, // 0: rpc.UpdateMetricsRequest.info:type_name -> livekit.EgressInfo
+	28, // 1: rpc.CreateIngressResponse.info:type_name -> livekit.IngressInfo
+	28, // 2: rpc.GetIngressInfoResponse.info:type_name -> livekit.IngressInfo
+	17, // 3: rpc.GetIngressInfoResponse.logging_fields:type_name -> rpc.GetIngressInfoResponse.LoggingFieldsEntry
+	18, // 4: rpc.GetIngressInfoResponse.feature_flags:type_name -> rpc.GetIngressInfoResponse.FeatureFlagsEntry
+	7,  // 5: rpc.GetIngressInfoResponse.observability:type_name -> rpc.IngressObservability
+	29, // 6: rpc.UpdateIngressStateRequest.state:type_name -> livekit.IngressState
+	16, // 7: rpc.GetSIPTrunkAuthenticationRequest.call:type_name -> rpc.SIPCall
+	30, // 8: rpc.GetSIPTrunkAuthenticationResponse.provider_info:type_name -> livekit.ProviderInfo
+	1,  // 9: rpc.GetSIPTrunkAuthenticationResponse.error_code:type_name -> rpc.SIPTrunkAuthenticationError
+	19, // 10: rpc.GetSIPTrunkAuthenticationResponse.feature_flags:type_name -> rpc.GetSIPTrunkAuthenticationResponse.FeatureFlagsEntry
+	13, // 11: rpc.GetSIPTrunkAuthenticationResponse.observability:type_name -> rpc.SIPCallObservability
+	20, // 12: rpc.EvaluateSIPDispatchRulesRequest.extra_attributes:type_name -> rpc.EvaluateSIPDispatchRulesRequest.ExtraAttributesEntry
+	16, // 13: rpc.EvaluateSIPDispatchRulesRequest.call:type_name -> rpc.SIPCall
+	21, // 14: rpc.EvaluateSIPDispatchRulesResponse.participant_attributes:type_name -> rpc.EvaluateSIPDispatchRulesResponse.ParticipantAttributesEntry
+	0,  // 15: rpc.EvaluateSIPDispatchRulesResponse.result:type_name -> rpc.SIPDispatchResult
+	22, // 16: rpc.EvaluateSIPDispatchRulesResponse.headers:type_name -> rpc.EvaluateSIPDispatchRulesResponse.HeadersEntry
+	23, // 17: rpc.EvaluateSIPDispatchRulesResponse.headers_to_attributes:type_name -> rpc.EvaluateSIPDispatchRulesResponse.HeadersToAttributesEntry
+	24, // 18: rpc.EvaluateSIPDispatchRulesResponse.attributes_to_headers:type_name -> rpc.EvaluateSIPDispatchRulesResponse.AttributesToHeadersEntry
+	31, // 19: rpc.EvaluateSIPDispatchRulesResponse.include_headers:type_name -> livekit.SIPHeaderOptions
+	32, // 20: rpc.EvaluateSIPDispatchRulesResponse.enabled_features:type_name -> livekit.SIPFeature
+	33, // 21: rpc.EvaluateSIPDispatchRulesResponse.ringing_timeout:type_name -> google.protobuf.Duration
+	34, // 22: rpc.EvaluateSIPDispatchRulesResponse.ringing_timeout_status:type_name -> livekit.SIPStatusCode
+	33, // 23: rpc.EvaluateSIPDispatchRulesResponse.max_call_duration:type_name -> google.protobuf.Duration
+	35, // 24: rpc.EvaluateSIPDispatchRulesResponse.room_config:type_name -> livekit.RoomConfiguration
+	36, // 25: rpc.EvaluateSIPDispatchRulesResponse.media_encryption:type_name -> livekit.SIPMediaEncryption
+	37, // 26: rpc.EvaluateSIPDispatchRulesResponse.media:type_name -> livekit.SIPMediaConfig
+	25, // 27: rpc.EvaluateSIPDispatchRulesResponse.feature_flags:type_name -> rpc.EvaluateSIPDispatchRulesResponse.FeatureFlagsEntry
+	38, // 28: rpc.SIPCallObservability.number_type:type_name -> livekit.PhoneNumberType
+	39, // 29: rpc.UpdateSIPCallStateRequest.call_info:type_name -> livekit.SIPCallInfo
+	40, // 30: rpc.UpdateSIPCallStateRequest.transfer_info:type_name -> livekit.SIPTransferInfo
+	39, // 31: rpc.RecordCallContextRequest.call_info:type_name -> livekit.SIPCallInfo
+	41, // 32: rpc.SIPCall.address:type_name -> livekit.SIPUri
+	41, // 33: rpc.SIPCall.from:type_name -> livekit.SIPUri
+	41, // 34: rpc.SIPCall.to:type_name -> livekit.SIPUri
+	41, // 35: rpc.SIPCall.via:type_name -> livekit.SIPUri
+	26, // 36: rpc.SIPCall.features:type_name -> rpc.SIPCall.FeaturesEntry
+	27, // 37: rpc.IOInfo.CreateEgress:input_type -> livekit.EgressInfo
+	27, // 38: rpc.IOInfo.UpdateEgress:input_type -> livekit.EgressInfo
+	2,  // 39: rpc.IOInfo.GetEgress:input_type -> rpc.GetEgressRequest
+	42, // 40: rpc.IOInfo.ListEgress:input_type -> livekit.ListEgressRequest
+	3,  // 41: rpc.IOInfo.UpdateMetrics:input_type -> rpc.UpdateMetricsRequest
+	28, // 42: rpc.IOInfo.CreateIngress:input_type -> livekit.IngressInfo
+	5,  // 43: rpc.IOInfo.GetIngressInfo:input_type -> rpc.GetIngressInfoRequest
+	8,  // 44: rpc.IOInfo.UpdateIngressState:input_type -> rpc.UpdateIngressStateRequest
+	9,  // 45: rpc.IOInfo.GetSIPTrunkAuthentication:input_type -> rpc.GetSIPTrunkAuthenticationRequest
+	11, // 46: rpc.IOInfo.EvaluateSIPDispatchRules:input_type -> rpc.EvaluateSIPDispatchRulesRequest
+	14, // 47: rpc.IOInfo.UpdateSIPCallState:input_type -> rpc.UpdateSIPCallStateRequest
+	15, // 48: rpc.IOInfo.RecordCallContext:input_type -> rpc.RecordCallContextRequest
+	9,  // 49: rpc.IOInfoSIP.GetSIPTrunkAuthentication:input_type -> rpc.GetSIPTrunkAuthenticationRequest
+	11, // 50: rpc.IOInfoSIP.EvaluateSIPDispatchRules:input_type -> rpc.EvaluateSIPDispatchRulesRequest
+	14, // 51: rpc.IOInfoSIP.UpdateSIPCallState:input_type -> rpc.UpdateSIPCallStateRequest
+	15, // 52: rpc.IOInfoSIP.RecordCallContext:input_type -> rpc.RecordCallContextRequest
+	43, // 53: rpc.IOInfo.CreateEgress:output_type -> google.protobuf.Empty
+	43, // 54: rpc.IOInfo.UpdateEgress:output_type -> google.protobuf.Empty
+	27, // 55: rpc.IOInfo.GetEgress:output_type -> livekit.EgressInfo
+	44, // 56: rpc.IOInfo.ListEgress:output_type -> livekit.ListEgressResponse
+	43, // 57: rpc.IOInfo.UpdateMetrics:output_type -> google.protobuf.Empty
+	4,  // 58: rpc.IOInfo.CreateIngress:output_type -> rpc.CreateIngressResponse
+	6,  // 59: rpc.IOInfo.GetIngressInfo:output_type -> rpc.GetIngressInfoResponse
+	43, // 60: rpc.IOInfo.UpdateIngressState:output_type -> google.protobuf.Empty
+	10, // 61: rpc.IOInfo.GetSIPTrunkAuthentication:output_type -> rpc.GetSIPTrunkAuthenticationResponse
+	12, // 62: rpc.IOInfo.EvaluateSIPDispatchRules:output_type -> rpc.EvaluateSIPDispatchRulesResponse
+	43, // 63: rpc.IOInfo.UpdateSIPCallState:output_type -> google.protobuf.Empty
+	43, // 64: rpc.IOInfo.RecordCallContext:output_type -> google.protobuf.Empty
+	10, // 65: rpc.IOInfoSIP.GetSIPTrunkAuthentication:output_type -> rpc.GetSIPTrunkAuthenticationResponse
+	12, // 66: rpc.IOInfoSIP.EvaluateSIPDispatchRules:output_type -> rpc.EvaluateSIPDispatchRulesResponse
+	43, // 67: rpc.IOInfoSIP.UpdateSIPCallState:output_type -> google.protobuf.Empty
+	43, // 68: rpc.IOInfoSIP.RecordCallContext:output_type -> google.protobuf.Empty
+	53, // [53:69] is the sub-list for method output_type
+	37, // [37:53] is the sub-list for method input_type
+	37, // [37:37] is the sub-list for extension type_name
+	37, // [37:37] is the sub-list for extension extendee
+	0,  // [0:37] is the sub-list for field type_name
 }
 
 func init() { file_rpc_io_proto_init() }
@@ -1784,7 +1852,7 @@ func file_rpc_io_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_rpc_io_proto_rawDesc), len(file_rpc_io_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   24,
+			NumMessages:   25,
 			NumExtensions: 0,
 			NumServices:   2,
 		},
