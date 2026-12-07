@@ -88,7 +88,10 @@ message AgentDB {
   // Data plane: one WebSocket per database, one message per frame, correlated
   // by a client-chosen request_id. Result batches are paced by Credit, so the
   // server never sends more un-consumed batches than granted. A frame is at
-  // most 16 MiB, both ways.
+  // most 16 MiB, both ways. Both sides send a message of 1 KiB or more
+  // serialized as `zstd`: its other fields, serialized then zstd-compressed
+  // with the decompressed size in the zstd frame header, beside its
+  // request_id. Decompressed, a message is at most 16 MiB too.
   message Wire {
     message ClientMessage {
       uint32 request_id = 1;
@@ -103,6 +106,7 @@ message AgentDB {
         Cancel cancel = 9;
         Credit credit = 10;
         Ping ping = 11;
+        bytes zstd = 12;           // this message's other fields, compressed
       }
     }
 
@@ -118,6 +122,7 @@ message AgentDB {
         Done done = 6;
         Error error = 7;
         Pong pong = 8;
+        bytes zstd = 10;           // this message's other fields, compressed
       }
     }
 
