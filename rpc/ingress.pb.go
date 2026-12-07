@@ -400,6 +400,8 @@ type StartIngressRequest struct {
 	WsUrl         string                 `protobuf:"bytes,3,opt,name=ws_url,json=wsUrl,proto3" json:"ws_url,omitempty"`
 	LoggingFields map[string]string      `protobuf:"bytes,4,rep,name=logging_fields,json=loggingFields,proto3" json:"logging_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	FeatureFlags  map[string]string      `protobuf:"bytes,5,rep,name=feature_flags,json=featureFlags,proto3" json:"feature_flags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Used in Cloud only
+	Observability *IngressObservability `protobuf:"bytes,6,opt,name=observability,proto3" json:"observability,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -465,6 +467,13 @@ func (x *StartIngressRequest) GetLoggingFields() map[string]string {
 func (x *StartIngressRequest) GetFeatureFlags() map[string]string {
 	if x != nil {
 		return x.FeatureFlags
+	}
+	return nil
+}
+
+func (x *StartIngressRequest) GetObservability() *IngressObservability {
+	if x != nil {
+		return x.Observability
 	}
 	return nil
 }
@@ -569,7 +578,7 @@ var File_rpc_ingress_proto protoreflect.FileDescriptor
 
 const file_rpc_ingress_proto_rawDesc = "" +
 	"\n" +
-	"\x11rpc/ingress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x15livekit_ingress.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x14logger/options.proto\"\x1a\n" +
+	"\x11rpc/ingress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x15livekit_ingress.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x14logger/options.proto\x1a\frpc/io.proto\"\x1a\n" +
 	"\x18ListActiveIngressRequest\"\x80\x01\n" +
 	"\x19ListActiveIngressResponse\x12#\n" +
 	"\vingress_ids\x18\x01 \x03(\tB\x02\x18\x01R\n" +
@@ -601,13 +610,14 @@ const file_rpc_ingress_proto_rawDesc = "" +
 	"\x0eparticipant_id\x18\x01 \x01(\tB\x10\xbaP\rparticipantIDR\rparticipantId\x12\x16\n" +
 	"\x06closed\x18\x02 \x01(\bR\x06closed\x12.\n" +
 	"\x05video\x18\x03 \x01(\v2\x18.livekit.InputVideoStateR\x05video\x12.\n" +
-	"\x05audio\x18\x04 \x01(\v2\x18.livekit.InputAudioStateR\x05audio\"\x99\x03\n" +
+	"\x05audio\x18\x04 \x01(\v2\x18.livekit.InputAudioStateR\x05audio\"\xda\x03\n" +
 	"\x13StartIngressRequest\x12(\n" +
 	"\x04info\x18\x01 \x01(\v2\x14.livekit.IngressInfoR\x04info\x12\x19\n" +
 	"\x05token\x18\x02 \x01(\tB\x03\xc0P\x02R\x05token\x12\x15\n" +
 	"\x06ws_url\x18\x03 \x01(\tR\x05wsUrl\x12R\n" +
 	"\x0elogging_fields\x18\x04 \x03(\v2+.rpc.StartIngressRequest.LoggingFieldsEntryR\rloggingFields\x12O\n" +
-	"\rfeature_flags\x18\x05 \x03(\v2*.rpc.StartIngressRequest.FeatureFlagsEntryR\ffeatureFlags\x1a@\n" +
+	"\rfeature_flags\x18\x05 \x03(\v2*.rpc.StartIngressRequest.FeatureFlagsEntryR\ffeatureFlags\x12?\n" +
+	"\robservability\x18\x06 \x01(\v2\x19.rpc.IngressObservabilityR\robservability\x1a@\n" +
 	"\x12LoggingFieldsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a?\n" +
@@ -661,10 +671,11 @@ var file_rpc_ingress_proto_goTypes = []any{
 	(*livekit.InputVideoState)(nil),        // 11: livekit.InputVideoState
 	(*livekit.InputAudioState)(nil),        // 12: livekit.InputAudioState
 	(*livekit.IngressInfo)(nil),            // 13: livekit.IngressInfo
-	(*livekit.UpdateIngressRequest)(nil),   // 14: livekit.UpdateIngressRequest
-	(*livekit.DeleteIngressRequest)(nil),   // 15: livekit.DeleteIngressRequest
-	(*livekit.IngressState)(nil),           // 16: livekit.IngressState
-	(*emptypb.Empty)(nil),                  // 17: google.protobuf.Empty
+	(*IngressObservability)(nil),           // 14: rpc.IngressObservability
+	(*livekit.UpdateIngressRequest)(nil),   // 15: livekit.UpdateIngressRequest
+	(*livekit.DeleteIngressRequest)(nil),   // 16: livekit.DeleteIngressRequest
+	(*livekit.IngressState)(nil),           // 17: livekit.IngressState
+	(*emptypb.Empty)(nil),                  // 18: google.protobuf.Empty
 }
 var file_rpc_ingress_proto_depIdxs = []int32{
 	7,  // 0: rpc.ListActiveIngressResponse.ingress_sessions:type_name -> rpc.IngressSession
@@ -673,26 +684,27 @@ var file_rpc_ingress_proto_depIdxs = []int32{
 	13, // 3: rpc.StartIngressRequest.info:type_name -> livekit.IngressInfo
 	9,  // 4: rpc.StartIngressRequest.logging_fields:type_name -> rpc.StartIngressRequest.LoggingFieldsEntry
 	10, // 5: rpc.StartIngressRequest.feature_flags:type_name -> rpc.StartIngressRequest.FeatureFlagsEntry
-	7,  // 6: rpc.KillIngressSessionRequest.session:type_name -> rpc.IngressSession
-	6,  // 7: rpc.IngressInternal.StartIngress:input_type -> rpc.StartIngressRequest
-	0,  // 8: rpc.IngressInternal.ListActiveIngress:input_type -> rpc.ListActiveIngressRequest
-	14, // 9: rpc.IngressHandler.UpdateIngress:input_type -> livekit.UpdateIngressRequest
-	15, // 10: rpc.IngressHandler.DeleteIngress:input_type -> livekit.DeleteIngressRequest
-	2,  // 11: rpc.IngressHandler.DeleteWHIPResource:input_type -> rpc.DeleteWHIPResourceRequest
-	3,  // 12: rpc.IngressHandler.ICERestartWHIPResource:input_type -> rpc.ICERestartWHIPResourceRequest
-	5,  // 13: rpc.IngressHandler.WHIPRTCConnectionNotify:input_type -> rpc.WHIPRTCConnectionNotifyRequest
-	13, // 14: rpc.IngressInternal.StartIngress:output_type -> livekit.IngressInfo
-	1,  // 15: rpc.IngressInternal.ListActiveIngress:output_type -> rpc.ListActiveIngressResponse
-	16, // 16: rpc.IngressHandler.UpdateIngress:output_type -> livekit.IngressState
-	16, // 17: rpc.IngressHandler.DeleteIngress:output_type -> livekit.IngressState
-	17, // 18: rpc.IngressHandler.DeleteWHIPResource:output_type -> google.protobuf.Empty
-	4,  // 19: rpc.IngressHandler.ICERestartWHIPResource:output_type -> rpc.ICERestartWHIPResourceResponse
-	17, // 20: rpc.IngressHandler.WHIPRTCConnectionNotify:output_type -> google.protobuf.Empty
-	14, // [14:21] is the sub-list for method output_type
-	7,  // [7:14] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	14, // 6: rpc.StartIngressRequest.observability:type_name -> rpc.IngressObservability
+	7,  // 7: rpc.KillIngressSessionRequest.session:type_name -> rpc.IngressSession
+	6,  // 8: rpc.IngressInternal.StartIngress:input_type -> rpc.StartIngressRequest
+	0,  // 9: rpc.IngressInternal.ListActiveIngress:input_type -> rpc.ListActiveIngressRequest
+	15, // 10: rpc.IngressHandler.UpdateIngress:input_type -> livekit.UpdateIngressRequest
+	16, // 11: rpc.IngressHandler.DeleteIngress:input_type -> livekit.DeleteIngressRequest
+	2,  // 12: rpc.IngressHandler.DeleteWHIPResource:input_type -> rpc.DeleteWHIPResourceRequest
+	3,  // 13: rpc.IngressHandler.ICERestartWHIPResource:input_type -> rpc.ICERestartWHIPResourceRequest
+	5,  // 14: rpc.IngressHandler.WHIPRTCConnectionNotify:input_type -> rpc.WHIPRTCConnectionNotifyRequest
+	13, // 15: rpc.IngressInternal.StartIngress:output_type -> livekit.IngressInfo
+	1,  // 16: rpc.IngressInternal.ListActiveIngress:output_type -> rpc.ListActiveIngressResponse
+	17, // 17: rpc.IngressHandler.UpdateIngress:output_type -> livekit.IngressState
+	17, // 18: rpc.IngressHandler.DeleteIngress:output_type -> livekit.IngressState
+	18, // 19: rpc.IngressHandler.DeleteWHIPResource:output_type -> google.protobuf.Empty
+	4,  // 20: rpc.IngressHandler.ICERestartWHIPResource:output_type -> rpc.ICERestartWHIPResourceResponse
+	18, // 21: rpc.IngressHandler.WHIPRTCConnectionNotify:output_type -> google.protobuf.Empty
+	15, // [15:22] is the sub-list for method output_type
+	8,  // [8:15] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_rpc_ingress_proto_init() }
@@ -700,6 +712,7 @@ func file_rpc_ingress_proto_init() {
 	if File_rpc_ingress_proto != nil {
 		return
 	}
+	file_rpc_io_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
