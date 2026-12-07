@@ -112,7 +112,9 @@ message AgentDB {
         Cancel cancel = 9;
         Credit credit = 10;
         Ping ping = 11;
-        bytes zstd = 12;           // this message's other fields, compressed
+        // One of exec, query or batch, serialized and zstd-compressed with
+        // its size in the frame header; never any other kind.
+        bytes zstd = 12;
       }
     }
 
@@ -128,7 +130,9 @@ message AgentDB {
         Done done = 6;
         Error error = 7;
         Pong pong = 8;
-        bytes zstd = 10;           // this message's other fields, compressed
+        // A column_batch, serialized and zstd-compressed with its size in
+        // the frame header; never any other kind.
+        bytes zstd = 10;
       }
     }
 

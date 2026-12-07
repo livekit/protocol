@@ -947,7 +947,9 @@ type AgentDB_Wire_ClientMessage_Ping struct {
 }
 
 type AgentDB_Wire_ClientMessage_Zstd struct {
-	Zstd []byte `protobuf:"bytes,12,opt,name=zstd,proto3,oneof"` // this message's other fields, compressed
+	// One of exec, query or batch, serialized and zstd-compressed with
+	// its size in the frame header; never any other kind.
+	Zstd []byte `protobuf:"bytes,12,opt,name=zstd,proto3,oneof"`
 }
 
 func (*AgentDB_Wire_ClientMessage_Hello) isAgentDB_Wire_ClientMessage_Message() {}
@@ -1139,7 +1141,9 @@ type AgentDB_Wire_ServerMessage_Pong struct {
 }
 
 type AgentDB_Wire_ServerMessage_Zstd struct {
-	Zstd []byte `protobuf:"bytes,10,opt,name=zstd,proto3,oneof"` // this message's other fields, compressed
+	// A column_batch, serialized and zstd-compressed with its size in
+	// the frame header; never any other kind.
+	Zstd []byte `protobuf:"bytes,10,opt,name=zstd,proto3,oneof"`
 }
 
 func (*AgentDB_Wire_ServerMessage_HelloOk) isAgentDB_Wire_ServerMessage_Message() {}
