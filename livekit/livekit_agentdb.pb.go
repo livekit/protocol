@@ -688,10 +688,16 @@ func (x *AgentDB_ExportResponse) GetTip() int64 {
 // Data plane: one WebSocket per database, one message per frame, correlated
 // by a client-chosen request_id. Result batches are paced by Credit, so the
 // server never sends more un-consumed batches than granted. A frame is at
-// most 16 MiB, both ways. Both sides send a message of 1 KiB or more
-// serialized as `zstd`: its other fields, serialized then zstd-compressed
-// with the decompressed size in the zstd frame header, beside its
-// request_id. Decompressed, a message is at most 16 MiB too.
+// most 16 MiB, both ways.
+//
+// Compression: an Exec, Query or Batch, or a ColumnBatch, whose
+// serialization is 1 KiB or more may be sent as `zstd`: its other fields,
+// serialized then zstd-compressed with the decompressed size in the zstd
+// frame header, beside its request_id. Decompressed, a message is at most
+// 16 MiB too. No other message is ever compressed, and a `zstd` that
+// decodes to any other is a protocol error. The Hello never is: it carries
+// the token, and a compressed secret beside data an attacker influences
+// leaks through the frame's length (CRIME).
 type AgentDB_Wire struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
