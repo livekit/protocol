@@ -1887,9 +1887,11 @@ var RenamedKeys = map[string]string{
 	"participantIdentity":            "lk.pii.participant_identity",
 	"participant_identity":           "lk.pii.participant_identity",
 	"lk.participant.remote_identity": "lk.pii.remote_participant_identity",
+	"lk.response.text":               "lk.pii.response.text",
 	"lk.room.name":                   "lk.pii.room_name",
 	"roomName":                       "lk.pii.room_name",
 	"room_name":                      "lk.pii.room_name",
+	"lk.user_transcript":             "lk.pii.user_transcript",
 	"lk.room.sid":                    "lk.room_id",
 	"lk.room_sid":                    "lk.room_id",
 	"roomID":                         "lk.room_id",
@@ -1922,10 +1924,16 @@ var KeyAliases = map[string][]string{
 	"lk.pii.remote_participant_identity": {
 		"lk.participant.remote_identity",
 	},
+	"lk.pii.response.text": {
+		"lk.response.text",
+	},
 	"lk.pii.room_name": {
 		"lk.room.name",
 		"roomName",
 		"room_name",
+	},
+	"lk.pii.user_transcript": {
+		"lk.user_transcript",
 	},
 	"lk.room_id": {
 		"lk.room.sid",

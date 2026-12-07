@@ -70,6 +70,8 @@ func TestRenamedKeys(t *testing.T) {
 		"lk.participant.remote_identity": semconv.AttrLkPiiRemoteParticipantIdentity,
 		"lk.track.source":                semconv.AttrLkTrackSource,
 		"lk.disconnect.reason":           semconv.AttrLkDisconnectReason,
+		"lk.response.text":               semconv.AttrLkPiiResponseText,
+		"lk.user_transcript":             semconv.AttrLkPiiUserTranscript,
 	}
 	for legacy, canonical := range want {
 		got, ok := semconv.RenamedKeys[legacy]
@@ -105,6 +107,8 @@ func TestKeyAliases(t *testing.T) {
 		semconv.AttrLkPiiRemoteParticipantIdentity: true,
 		semconv.AttrLkTrackSource:                  true,
 		semconv.AttrLkDisconnectReason:             true,
+		semconv.AttrLkPiiResponseText:              true,
+		semconv.AttrLkPiiUserTranscript:            true,
 	}
 	aliasCount := 0
 	for canonical, aliases := range semconv.KeyAliases {
