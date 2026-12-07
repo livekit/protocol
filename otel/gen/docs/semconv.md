@@ -1808,9 +1808,11 @@ this table onto the canonical key; live-check reports only the dotted spelling a
 | `participantIdentity` | any | `lk.pii.participant_identity` | unchanged |
 | `participant_identity` | any | `lk.pii.participant_identity` | unchanged |
 | `lk.participant.remote_identity` | any | `lk.pii.remote_participant_identity` | unchanged |
+| `lk.response.text` | any | `lk.pii.response.text` | unchanged |
 | `lk.room.name` | any | `lk.pii.room_name` | unchanged |
 | `roomName` | any | `lk.pii.room_name` | unchanged |
 | `room_name` | any | `lk.pii.room_name` | unchanged |
+| `lk.user_transcript` | any | `lk.pii.user_transcript` | unchanged |
 | `lk.room.sid` | any | `lk.room_id` | unchanged |
 | `lk.room_sid` | any | `lk.room_id` | unchanged |
 | `roomID` | any | `lk.room_id` | unchanged |

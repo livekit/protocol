@@ -95,7 +95,7 @@ groups:
       - {id: lk.function_tools, type: "string[]", stability: development, brief: "Function tool names offered.", examples: [["lookup_weather"]], annotations: {livekit: {owner: agents, sensitivity: none}}}
       - {id: lk.provider_tools, type: "string[]", stability: development, brief: "Provider-side tool names offered.", examples: [["web_search"]], annotations: {livekit: {owner: agents, sensitivity: none}}}
       - {id: lk.tool_sets, type: "string[]", stability: development, brief: "Tool set names offered.", examples: [["mcp:docs"]], annotations: {livekit: {owner: agents, sensitivity: none}}}
-      - {id: lk.pii.response.text, type: string, stability: development, brief: "Text the LLM produced.", examples: ["Sure."], annotations: {livekit: {owner: agents, sensitivity: pii}}}
+      - {id: lk.pii.response.text, type: string, stability: development, brief: "Text the LLM produced.", examples: ["Sure."], annotations: {livekit: {owner: agents, sensitivity: pii, renamed_from: {key: lk.response.text}}}}
       - {id: lk.pii.response.function_calls, type: string, stability: development, brief: "Function calls the LLM produced, serialized.", examples: ["[]"], annotations: {livekit: {owner: agents, sensitivity: pii}}}
       - {id: lk.response.ttft, type: double, stability: development, brief: "Seconds to the first LLM token.", examples: [0.42], annotations: {livekit: {owner: agents, sensitivity: none, unit: s}}}
       - {id: lk.input.delta, type: boolean, stability: development, brief: "The span's input record is a delta over its base span.", examples: [true], annotations: {livekit: {owner: agents, sensitivity: none}}}
@@ -146,7 +146,7 @@ groups:
       - {id: lk.eou.unlikely_threshold, type: double, stability: development, brief: "Threshold under which the turn is unlikely to be over.", examples: [0.15], annotations: {livekit: {owner: agents, sensitivity: none}}}
       - {id: lk.eou.endpointing_delay, type: double, stability: development, brief: "Seconds of endpointing delay applied.", examples: [0.5], annotations: {livekit: {owner: agents, sensitivity: none, unit: s}}}
       - {id: lk.eou.language, type: string, stability: development, brief: "Language the detector ran for.", examples: ["en"], annotations: {livekit: {owner: agents, sensitivity: none}}}
-      - {id: lk.pii.user_transcript, type: string, stability: development, brief: "Transcript the detector scored.", examples: ["book a table"], annotations: {livekit: {owner: agents, sensitivity: pii}}}
+      - {id: lk.pii.user_transcript, type: string, stability: development, brief: "Transcript the detector scored.", examples: ["book a table"], annotations: {livekit: {owner: agents, sensitivity: pii, renamed_from: {key: lk.user_transcript}}}}
       - {id: lk.pii.interim_transcript, type: string, stability: development, brief: "An interim (non-final) transcript, on a log record.", examples: ["book a"], annotations: {livekit: {owner: agents, sensitivity: pii}}}
       - {id: lk.stt.events, type: string, stability: development, brief: "JSON list of transcript events on the user turn, in arrival order (received_at, type, transcript_length).", examples: ["[]"], annotations: {livekit: {owner: agents, sensitivity: none}}}
       - {id: lk.transcript_confidence, type: double, stability: development, brief: "Confidence of the final transcript.", examples: [0.98], annotations: {livekit: {owner: agents, sensitivity: none}}}
