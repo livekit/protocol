@@ -107,6 +107,8 @@ message AgentDB {
     }
 
     message ServerMessage {
+      // 9 was Committed, a batch's durable tip sent before its results.
+      reserved 9;
       uint32 request_id = 1;
       oneof message {
         HelloOk hello_ok = 2;
