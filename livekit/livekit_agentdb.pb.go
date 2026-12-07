@@ -944,7 +944,7 @@ type AgentDB_Wire_ClientMessage_Ping struct {
 
 type AgentDB_Wire_ClientMessage_Zstd struct {
 	// One of exec, query or batch, serialized and zstd-compressed with
-	// its size in the frame header; never any other kind.
+	// its size in the frame header; never any other kind, never nested.
 	Zstd []byte `protobuf:"bytes,12,opt,name=zstd,proto3,oneof"`
 }
 
@@ -1138,7 +1138,7 @@ type AgentDB_Wire_ServerMessage_Pong struct {
 
 type AgentDB_Wire_ServerMessage_Zstd struct {
 	// A column_batch, serialized and zstd-compressed with its size in
-	// the frame header; never any other kind.
+	// the frame header; never any other kind, never nested.
 	Zstd []byte `protobuf:"bytes,10,opt,name=zstd,proto3,oneof"`
 }
 
