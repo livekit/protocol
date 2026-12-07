@@ -113,7 +113,7 @@ message AgentDB {
         Credit credit = 10;
         Ping ping = 11;
         // One of exec, query or batch, serialized and zstd-compressed with
-        // its size in the frame header; never any other kind.
+        // its size in the frame header; never any other kind, never nested.
         bytes zstd = 12;
       }
     }
@@ -131,7 +131,7 @@ message AgentDB {
         Error error = 7;
         Pong pong = 8;
         // A column_batch, serialized and zstd-compressed with its size in
-        // the frame header; never any other kind.
+        // the frame header; never any other kind, never nested.
         bytes zstd = 10;
       }
     }
