@@ -3,4 +3,4 @@
 "github.com/livekit/protocol": patch
 ---
 
-AgentDB.Wire: an Exec, Query or Batch, or a ColumnBatch, of 1 KiB or more may travel as `zstd`, its fields but request_id zstd-compressed; the Hello and every other message never do.
+AgentDB.Wire: an exec, query or batch, or a column batch, of 1 KiB or more may travel as `zstd`, a zstd-compressed CompressedRequest or CompressedAnswer beside its request_id; the Hello and every other message never do.

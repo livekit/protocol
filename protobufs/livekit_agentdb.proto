@@ -90,14 +90,12 @@ message AgentDB {
   // server never sends more un-consumed batches than granted. A frame is at
   // most 16 MiB, both ways.
   //
-  // Compression: an Exec, Query or Batch, or a ColumnBatch, whose
-  // serialization is 1 KiB or more may be sent as `zstd`: its other fields,
-  // serialized then zstd-compressed with the decompressed size in the zstd
-  // frame header, beside its request_id. Decompressed, a message is at most
-  // 16 MiB too. No other message is ever compressed, and a `zstd` that
-  // decodes to any other is a protocol error. The Hello never is: it carries
-  // the token, and a compressed secret beside data an attacker influences
-  // leaks through the frame's length (CRIME).
+  // Compression: an exec, query or batch, or a column batch, whose
+  // serialization is 1 KiB or more may be sent as `zstd` (CompressedRequest,
+  // CompressedAnswer), beside its request_id. Decompressed, it is at most
+  // 16 MiB too. Nothing else is ever compressed. The Hello never is: it
+  // carries the token, and a compressed secret beside data an attacker
+  // influences leaks through the frame's length (CRIME).
   message Wire {
     message ClientMessage {
       uint32 request_id = 1;
@@ -112,8 +110,9 @@ message AgentDB {
         Cancel cancel = 9;
         Credit credit = 10;
         Ping ping = 11;
-        // One of exec, query or batch, serialized and zstd-compressed with
-        // its size in the frame header; never any other kind, never nested.
+        // A CompressedRequest: a zstd frame whose header records the
+        // decompressed size. A reader checks that size against its limit
+        // before allocating, decompresses, then parses the CompressedRequest.
         bytes zstd = 12;
       }
     }
@@ -130,10 +129,25 @@ message AgentDB {
         Done done = 6;
         Error error = 7;
         Pong pong = 8;
-        // A column_batch, serialized and zstd-compressed with its size in
-        // the frame header; never any other kind, never nested.
+        // A CompressedAnswer: a zstd frame whose header records the
+        // decompressed size. A reader checks that size against its limit
+        // before allocating, decompresses, then parses the CompressedAnswer.
         bytes zstd = 10;
       }
+    }
+
+    // What ClientMessage.zstd decompresses to.
+    message CompressedRequest {
+      oneof message {
+        Statement exec = 1;
+        Statement query = 2;
+        Batch batch = 3;
+      }
+    }
+
+    // What ServerMessage.zstd decompresses to.
+    message CompressedAnswer {
+      ColumnBatch column_batch = 1;
     }
 
     enum QueryLang {
