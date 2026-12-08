@@ -21,6 +21,9 @@ import (
 	"net"
 	"net/netip"
 	"time"
+	"unicode/utf8"
+
+	"golang.org/x/net/idna"
 )
 
 // LookupTimeout bounds the host lookup in ResolveHost.
@@ -42,8 +45,13 @@ type Resolver interface {
 // ErrBlockedAddress if host fails CheckHost or any address is blocked, with
 // ErrResolverUnavailable if the lookup timed out or failed temporarily, and with
 // ErrUnresolvedHost if it failed otherwise or returned nothing. A nil r uses
-// net.DefaultResolver.
+// net.DefaultResolver. A host name with non-ASCII characters is converted to
+// its IDNA ASCII form before it is checked and looked up, as GLib's resolver does.
 func ResolveHost(ctx context.Context, r Resolver, host string) (netip.Addr, error) {
+	host, err := asciiHost(host)
+	if err != nil {
+		return netip.Addr{}, fmt.Errorf("%w: %w", ErrUnresolvedHost, err)
+	}
 	if err := CheckHost(host); err != nil {
 		return netip.Addr{}, err
 	}
@@ -77,4 +85,13 @@ func isTemporaryLookupError(err error) bool {
 		return true
 	}
 	return errors.Is(err, context.DeadlineExceeded)
+}
+
+func asciiHost(host string) (string, error) {
+	for i := 0; i < len(host); i++ {
+		if host[i] >= utf8.RuneSelf {
+			return idna.Lookup.ToASCII(host)
+		}
+	}
+	return host, nil
 }

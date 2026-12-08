@@ -57,6 +57,9 @@ var testResolver = fakeResolver{
 	"mapped.example":   {"::ffff:127.0.0.1"},
 	"zoned.example":    {"2606:2800:220:1:248:1893:25c8:1946%eth0"},
 	"empty.example":    {},
+
+	"xn--mnchen-3ya.example":  {"93.184.216.34"},
+	"xn--intrnal-dya.example": {"10.96.0.10"},
 }
 
 func TestResolveHost(t *testing.T) {
@@ -81,6 +84,12 @@ func TestResolveHost(t *testing.T) {
 		{host: "timeout.example", err: ErrResolverUnavailable},
 		{host: "servfail.example", err: ErrResolverUnavailable},
 		{host: "empty.example", err: ErrUnresolvedHost},
+		{host: "münchen.example", want: "93.184.216.34"},
+		{host: "MÜNCHEN.example", want: "93.184.216.34"},
+		{host: "xn--mnchen-3ya.example", want: "93.184.216.34"},
+		{host: "intérnal.example", err: ErrBlockedAddress},
+		{host: "ｌｏｃａｌｈｏｓｔ", err: ErrBlockedAddress},
+		{host: "stream.ｌｏｃａｌｈｏｓｔ", err: ErrBlockedAddress},
 	} {
 		addr, err := ResolveHost(context.Background(), testResolver, tc.host)
 		if tc.err != nil {
@@ -107,6 +116,18 @@ func TestResolveHostHonoursContext(t *testing.T) {
 	}
 }
 
+func TestResolveHostRefusesInvalidIDNA(t *testing.T) {
+	noLookup := resolverFunc(func(_ context.Context, _, host string) ([]netip.Addr, error) {
+		t.Errorf("looked up %q", host)
+		return nil, errors.New("no such host")
+	})
+	for _, host := range []string{"a\u200db.example", "-münchen.example"} {
+		if _, err := ResolveHost(context.Background(), noLookup, host); !errors.Is(err, ErrUnresolvedHost) {
+			t.Errorf("ResolveHost(%q) error = %v, want %v", host, err, ErrUnresolvedHost)
+		}
+	}
+}
+
 type resolverFunc func(ctx context.Context, network, host string) ([]netip.Addr, error)
 
 func (f resolverFunc) LookupNetIP(ctx context.Context, network, host string) ([]netip.Addr, error) {
@@ -129,6 +150,7 @@ func TestPinSRTURL(t *testing.T) {
 		},
 		{"srt://public.example:9000?streamid=a&pkt_size=1316", "srt://93.184.216.34:9000?streamid=a"},
 		{"srt://public.example:9000/path?streamid=a", "srt://93.184.216.34:9000?streamid=a"},
+		{"srt://münchen.example:9000?streamid=a", "srt://93.184.216.34:9000?streamid=a"},
 	} {
 		got, err := PinSRTURL(context.Background(), testResolver, tc.url)
 		if err != nil || got != tc.want {
