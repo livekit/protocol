@@ -1,0 +1,51 @@
+# Fails a PR that changes a package without a changeset, with a comment
+# that links to a prefilled changeset file. The `internal` label skips it.
+# On the release PR, it also dry-runs the npm publish of the built
+# package (`[check].publish_dry_run` in verwalter.toml), so a package that
+# npm rejects does not reach main.
+name: Changeset check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the tags decide which packages the release PR releases
+
+      # The build for the dry run, the same as the build job of
+      # release.yaml. The package ships the generated src/gen and dist,
+      # so a dry run without them packs an incomplete package. Only the
+      # release PR runs the dry run.
+      - name: Install Protoc
+        if: startsWith(github.head_ref, 'release/')
+        uses: arduino/setup-protoc@c65c819552d16ad3c9b72d9dfd5ba5237b9c906b # v3.0.0
+        with:
+          version: "35.1"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - if: startsWith(github.head_ref, 'release/')
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Use Node.js 26
+        if: startsWith(github.head_ref, 'release/')
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: "pnpm"
+      - name: Build
+        if: startsWith(github.head_ref, 'release/')
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @livekit/protocol run build
+
+      - uses: livekit/verwalter@fdd5d50cee3ed37bc946d01925ef391c03d48619 # v0.32.0
+        with:
+          command: check

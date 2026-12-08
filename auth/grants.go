@@ -165,11 +165,13 @@ type ClaimGrants struct {
 	KindDetails   []string            `json:"kindDetails,omitempty"`
 	Video         *VideoGrant         `json:"video,omitempty"`
 	SIP           *SIPGrant           `json:"sip,omitempty"`
+	Messaging     *MessagingGrant     `json:"messaging,omitempty"`
 	Agent         *AgentGrant         `json:"agent,omitempty"`
 	Inference     *InferenceGrant     `json:"inference,omitempty"`
 	Observability *ObservabilityGrant `json:"observability,omitempty"`
 	AgentEndpoint *AgentEndpointGrant `json:"agentEndpoint,omitempty"`
 	AgentThread   *AgentThreadGrant   `json:"agentThread,omitempty"`
+	AgentDatabase *AgentDatabaseGrant `json:"agentDatabase,omitempty"`
 	// Room configuration to use if this participant initiates the room
 	RoomConfig *RoomConfiguration `json:"roomConfig,omitempty"`
 	// Cloud-only, config preset to use
@@ -213,11 +215,13 @@ func (c *ClaimGrants) Clone() *ClaimGrants {
 	clone := *c
 	clone.Video = c.Video.Clone()
 	clone.SIP = c.SIP.Clone()
+	clone.Messaging = c.Messaging.Clone()
 	clone.Agent = c.Agent.Clone()
 	clone.Inference = c.Inference.Clone()
 	clone.Observability = c.Observability.Clone()
 	clone.AgentEndpoint = c.AgentEndpoint.Clone()
 	clone.AgentThread = c.AgentThread.Clone()
+	clone.AgentDatabase = c.AgentDatabase.Clone()
 	clone.Attributes = maps.Clone(c.Attributes)
 	clone.RoomConfig = c.RoomConfig.Clone()
 	if len(c.KindDetails) > 0 {
@@ -237,11 +241,13 @@ func (c *ClaimGrants) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	zap.Strings("KindDetails", c.KindDetails).AddTo(e)
 	e.AddObject("Video", c.Video)
 	e.AddObject("SIP", c.SIP)
+	e.AddObject("Messaging", c.Messaging)
 	e.AddObject("Agent", c.Agent)
 	e.AddObject("Inference", c.Inference)
 	e.AddObject("Observability", c.Observability)
 	e.AddObject("AgentEndpoint", c.AgentEndpoint)
 	e.AddObject("AgentThread", c.AgentThread)
+	e.AddObject("AgentDatabase", c.AgentDatabase)
 	e.AddObject("RoomConfig", logger.Proto((*livekit.RoomConfiguration)(c.RoomConfig)))
 	e.AddString("RoomPreset", c.RoomPreset)
 	return nil
@@ -289,6 +295,9 @@ type VideoGrant struct {
 	// if a participant can manage an agent session via RemoteSession
 	CanManageAgentSession *bool `json:"canManageAgentSession,omitempty"`
 
+	// Sensitivity classes of data packets a participant may receive, e.g. ["call_input"] for SC_CALL_INPUT
+	CanReceiveSensitiveData []string `json:"canReceiveSensitiveData,omitempty"`
+
 	// destination room which this participant can forward to
 	DestinationRoom string `json:"destinationRoom,omitempty"`
 }
@@ -322,6 +331,13 @@ func (v *VideoGrant) SetCanSubscribeMetrics(val bool) {
 
 func (v *VideoGrant) SetCanManageAgentSession(val bool) {
 	v.CanManageAgentSession = &val
+}
+
+func (v *VideoGrant) SetCanReceiveSensitiveData(classes []livekit.SensitivityClass) {
+	v.CanReceiveSensitiveData = nil
+	for _, c := range normalizeSensitivityClasses(classes) {
+		v.CanReceiveSensitiveData = append(v.CanReceiveSensitiveData, sensitivityClassToString(c))
+	}
 }
 
 func (v *VideoGrant) GetCanPublish() bool {
@@ -395,6 +411,26 @@ func (v *VideoGrant) GetCanManageAgentSession() bool {
 	return *v.CanManageAgentSession
 }
 
+func (v *VideoGrant) GetCanReceiveSensitiveData() []livekit.SensitivityClass {
+	var classes []livekit.SensitivityClass
+	for _, s := range v.CanReceiveSensitiveData {
+		classes = append(classes, sensitivityClassToProto(s))
+	}
+	return normalizeSensitivityClasses(classes)
+}
+
+func (v *VideoGrant) CanReceiveSensitivityClass(c livekit.SensitivityClass) bool {
+	if c == livekit.SensitivityClass_SC_NONE {
+		return false
+	}
+	for _, s := range v.CanReceiveSensitiveData {
+		if sensitivityClassToProto(s) == c {
+			return true
+		}
+	}
+	return false
+}
+
 func (v *VideoGrant) MatchesPermission(permission *livekit.ParticipantPermission) bool {
 	if permission == nil {
 		return false
@@ -428,6 +464,9 @@ func (v *VideoGrant) MatchesPermission(permission *livekit.ParticipantPermission
 	if v.GetCanManageAgentSession() != permission.CanManageAgentSession {
 		return false
 	}
+	if !slices.Equal(v.GetCanReceiveSensitiveData(), normalizeSensitivityClasses(permission.CanReceiveSensitiveData)) {
+		return false
+	}
 
 	return true
 }
@@ -447,20 +486,22 @@ func (v *VideoGrant) UpdateFromPermission(permission *livekit.ParticipantPermiss
 	// Agent is skipped, it comes only from a signed token
 	v.SetCanSubscribeMetrics(permission.CanSubscribeMetrics)
 	v.SetCanManageAgentSession(permission.CanManageAgentSession)
+	v.SetCanReceiveSensitiveData(permission.CanReceiveSensitiveData)
 }
 
 func (v *VideoGrant) ToPermission() *livekit.ParticipantPermission {
 	return &livekit.ParticipantPermission{
-		CanPublish:            v.GetCanPublish(),
-		CanPublishData:        v.GetCanPublishData(),
-		CanSubscribe:          v.GetCanSubscribe(),
-		CanPublishSources:     v.GetCanPublishSources(),
-		CanUpdateMetadata:     v.GetCanUpdateOwnMetadata(),
-		Hidden:                v.Hidden,
-		Recorder:              v.Recorder,
-		Agent:                 v.Agent,
-		CanSubscribeMetrics:   v.GetCanSubscribeMetrics(),
-		CanManageAgentSession: v.GetCanManageAgentSession(),
+		CanPublish:              v.GetCanPublish(),
+		CanPublishData:          v.GetCanPublishData(),
+		CanSubscribe:            v.GetCanSubscribe(),
+		CanPublishSources:       v.GetCanPublishSources(),
+		CanUpdateMetadata:       v.GetCanUpdateOwnMetadata(),
+		Hidden:                  v.Hidden,
+		Recorder:                v.Recorder,
+		Agent:                   v.Agent,
+		CanSubscribeMetrics:     v.GetCanSubscribeMetrics(),
+		CanManageAgentSession:   v.GetCanManageAgentSession(),
+		CanReceiveSensitiveData: v.GetCanReceiveSensitiveData(),
 	}
 }
 
@@ -506,6 +547,8 @@ func (v *VideoGrant) Clone() *VideoGrant {
 		clone.CanManageAgentSession = &canManageAgentSession
 	}
 
+	clone.CanReceiveSensitiveData = slices.Clone(v.CanReceiveSensitiveData)
+
 	return &clone
 }
 
@@ -544,6 +587,7 @@ func (v *VideoGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 
 	logBoolPtr("CanSubscribeMetrics", v.CanSubscribeMetrics)
 	logBoolPtr("CanManageAgentSession", v.CanManageAgentSession)
+	e.AddArray("CanReceiveSensitiveData", logger.StringSlice(v.CanReceiveSensitiveData))
 	e.AddString("DestinationRoom", v.DestinationRoom)
 	return nil
 }
@@ -580,6 +624,34 @@ func (s *SIPGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 
 // ------------------------------------------------------------------
 
+type MessagingGrant struct {
+	// Admin grants access to all messaging features.
+	Admin bool `json:"admin,omitempty"`
+
+	// Send allows sending outbound messages.
+	Send bool `json:"send,omitempty"`
+}
+
+func (s *MessagingGrant) Clone() *MessagingGrant {
+	if s == nil {
+		return nil
+	}
+
+	clone := *s
+
+	return &clone
+}
+
+func (s *MessagingGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
+	if s == nil {
+		return nil
+	}
+
+	e.AddBool("Admin", s.Admin)
+	e.AddBool("Send", s.Send)
+	return nil
+}
+
 // ------------------------------------------------------------------
 
 type AgentGrant struct {
@@ -587,8 +659,6 @@ type AgentGrant struct {
 	Admin bool `json:"admin,omitempty"`
 	// SimulationAdmin grants access to manage simulations and scenarios for evaluating agents.
 	SimulationAdmin bool `json:"simulationAdmin,omitempty"`
-	// DatabaseAdmin grants access to a project's agent databases (AgentDB).
-	DatabaseAdmin bool `json:"databaseAdmin,omitempty"`
 	// DispatchAdmin grants access to manage a project's agent dispatch queue.
 	DispatchAdmin bool `json:"dispatchAdmin,omitempty"`
 }
@@ -610,7 +680,6 @@ func (s *AgentGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 
 	e.AddBool("Admin", s.Admin)
 	e.AddBool("SimulationAdmin", s.SimulationAdmin)
-	e.AddBool("DatabaseAdmin", s.DatabaseAdmin)
 	e.AddBool("DispatchAdmin", s.DispatchAdmin)
 	return nil
 }
@@ -644,8 +713,12 @@ func (s *InferenceGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 // ------------------------------------------------------------------
 
 type ObservabilityGrant struct {
-	// Write grants to publish observability data
+	// Write grants to publish observability data on all observability routes,
+	// including client SDK telemetry (/observability/client/*)
 	Write bool `json:"write,omitempty"`
+	// ClientWrite grants to publish client SDK telemetry only (/observability/client/*).
+	// Write already includes this access.
+	ClientWrite bool `json:"clientWrite,omitempty"`
 }
 
 func (s *ObservabilityGrant) Clone() *ObservabilityGrant {
@@ -664,6 +737,7 @@ func (s *ObservabilityGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	}
 
 	e.AddBool("Write", s.Write)
+	e.AddBool("ClientWrite", s.ClientWrite)
 	return nil
 }
 
@@ -718,8 +792,9 @@ func (s *AgentEndpointGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 // AgentThreadGrant gives a token access to threads, across the project's
 // agents: list and create within Scope, and read, write and delete the threads
 // in ThreadIDs. All extends it to every thread and scope of the project; the
-// action flags still apply. It grants thread data only; which endpoints a token
-// may call is agentEndpoint's.
+// action flags still apply. SQL opens a covered thread's database, whose id is
+// the thread's. It grants thread data only; which endpoints a token may call is
+// agentEndpoint's.
 type AgentThreadGrant struct {
 	All       bool     `json:"all,omitempty"`
 	Scope     string   `json:"scope,omitempty"`
@@ -729,6 +804,7 @@ type AgentThreadGrant struct {
 	Write     bool     `json:"write,omitempty"`
 	Read      bool     `json:"read,omitempty"`
 	Delete    bool     `json:"delete,omitempty"`
+	SQL       bool     `json:"sql,omitempty"`
 }
 
 // CanCreate reports whether the holder may create threads in scope. A scoped
@@ -742,10 +818,10 @@ func (s *AgentThreadGrant) CanList(scope string) bool {
 	return s != nil && s.List && s.inScope(scope)
 }
 
-// CanUpdate reports whether the holder may change any thread's attributes and
-// idle TTL, which only a project-wide grant may.
-func (s *AgentThreadGrant) CanUpdate() bool {
-	return s != nil && s.All && s.Write
+// CanUpdate reports whether the holder may change threadID's attributes and
+// idle TTL.
+func (s *AgentThreadGrant) CanUpdate(threadID string) bool {
+	return s != nil && s.Write && s.includes(threadID)
 }
 
 // CanRead reports whether the holder may read threadID.
@@ -761,6 +837,11 @@ func (s *AgentThreadGrant) CanWrite(threadID string) bool {
 // CanDelete reports whether the holder may delete threadID.
 func (s *AgentThreadGrant) CanDelete(threadID string) bool {
 	return s != nil && s.Delete && s.includes(threadID)
+}
+
+// CanSQL reports whether the holder may open threadID's database.
+func (s *AgentThreadGrant) CanSQL(threadID string) bool {
+	return s != nil && s.SQL && s.includes(threadID)
 }
 
 func (s *AgentThreadGrant) inScope(scope string) bool {
@@ -797,6 +878,78 @@ func (s *AgentThreadGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	e.AddBool("Write", s.Write)
 	e.AddBool("Read", s.Read)
 	e.AddBool("Delete", s.Delete)
+	e.AddBool("SQL", s.SQL)
+	return nil
+}
+
+// ------------------------------------------------------------------
+
+// AgentDatabaseGrant gives a token access to standalone agent databases
+// ("DB_..."): Read, Write and Delete apply to the databases in DatabaseIDs,
+// Create and List to the project. A thread's own database is agentThread's,
+// with SQL.
+type AgentDatabaseGrant struct {
+	DatabaseIDs []string `json:"databaseIds,omitempty"`
+	Read        bool     `json:"read,omitempty"`
+	Write       bool     `json:"write,omitempty"`
+	Delete      bool     `json:"delete,omitempty"`
+	Create      bool     `json:"create,omitempty"`
+	List        bool     `json:"list,omitempty"`
+}
+
+// CanRead reports whether the holder may read databaseID.
+func (s *AgentDatabaseGrant) CanRead(databaseID string) bool {
+	return s != nil && s.Read && s.includes(databaseID)
+}
+
+// CanWrite reports whether the holder may write databaseID.
+func (s *AgentDatabaseGrant) CanWrite(databaseID string) bool {
+	return s != nil && s.Write && s.includes(databaseID)
+}
+
+// CanDelete reports whether the holder may delete databaseID.
+func (s *AgentDatabaseGrant) CanDelete(databaseID string) bool {
+	return s != nil && s.Delete && s.includes(databaseID)
+}
+
+// CanCreate reports whether the holder may create databases.
+func (s *AgentDatabaseGrant) CanCreate() bool {
+	return s != nil && s.Create
+}
+
+// CanList reports whether the holder may list the project's databases.
+func (s *AgentDatabaseGrant) CanList() bool {
+	return s != nil && s.List
+}
+
+func (s *AgentDatabaseGrant) includes(databaseID string) bool {
+	return databaseID != "" && slices.Contains(s.DatabaseIDs, databaseID)
+}
+
+func (s *AgentDatabaseGrant) Clone() *AgentDatabaseGrant {
+	if s == nil {
+		return nil
+	}
+
+	clone := *s
+	if len(s.DatabaseIDs) > 0 {
+		clone.DatabaseIDs = append([]string{}, s.DatabaseIDs...)
+	}
+
+	return &clone
+}
+
+func (s *AgentDatabaseGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
+	if s == nil {
+		return nil
+	}
+
+	zap.Strings("DatabaseIDs", s.DatabaseIDs).AddTo(e)
+	e.AddBool("Read", s.Read)
+	e.AddBool("Write", s.Write)
+	e.AddBool("Delete", s.Delete)
+	e.AddBool("Create", s.Create)
+	e.AddBool("List", s.List)
 	return nil
 }
 
@@ -811,6 +964,32 @@ func sourceToProto(sourceStr string) livekit.TrackSource {
 		return livekit.TrackSource(val)
 	}
 	return livekit.TrackSource_UNKNOWN
+}
+
+const sensitivityClassPrefix = "SC_"
+
+func sensitivityClassToString(c livekit.SensitivityClass) string {
+	return strings.ToLower(strings.TrimPrefix(c.String(), sensitivityClassPrefix))
+}
+
+func sensitivityClassToProto(s string) livekit.SensitivityClass {
+	for v, name := range livekit.SensitivityClass_name {
+		if strings.EqualFold(strings.TrimPrefix(name, sensitivityClassPrefix), s) {
+			return livekit.SensitivityClass(v)
+		}
+	}
+	return livekit.SensitivityClass_SC_NONE
+}
+
+func normalizeSensitivityClasses(classes []livekit.SensitivityClass) []livekit.SensitivityClass {
+	var out []livekit.SensitivityClass
+	for _, c := range classes {
+		if _, known := livekit.SensitivityClass_name[int32(c)]; known && c != livekit.SensitivityClass_SC_NONE {
+			out = append(out, c)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 func kindFromProto(source livekit.ParticipantInfo_Kind) string {

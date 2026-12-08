@@ -1353,6 +1353,94 @@ func TestMatchMasks(t *testing.T) {
 	}
 }
 
+func TestMatchMasksStrict(t *testing.T) {
+	cases := []struct {
+		name  string
+		addr  string
+		masks []string
+		exp   bool
+	}{
+		{name: "no masks", addr: "192.168.0.10", masks: nil, exp: true},
+		{name: "empty masks", addr: "192.168.0.10", masks: []string{}, exp: true},
+		{name: "no masks, invalid source", addr: "", masks: nil, exp: true},
+		{name: "single ip", addr: "192.168.0.10", masks: []string{"192.168.0.10"}, exp: true},
+		{name: "wrong ip", addr: "192.168.0.10", masks: []string{"192.168.0.11"}, exp: false},
+		{name: "ip mask", addr: "192.168.0.10", masks: []string{"192.168.0.0/24"}, exp: true},
+		{name: "unmasked cidr", addr: "192.168.0.10", masks: []string{"192.168.0.1/24"}, exp: true},
+		{name: "wrong mask", addr: "192.168.0.10", masks: []string{"192.168.1.0/24"}, exp: false},
+		{name: "ipv6", addr: "2001:db8::1", masks: []string{"2001:db8::1"}, exp: true},
+		{name: "ipv6 mask", addr: "2001:db8::1", masks: []string{"2001:db8::/32"}, exp: true},
+		{name: "ipv4 mapped source", addr: "::ffff:192.168.0.10", masks: []string{"192.168.0.0/24"}, exp: true},
+		{name: "ipv4 source, ipv6 mask", addr: "192.168.0.10", masks: []string{"::/0"}, exp: false},
+		{name: "invalid source", addr: "", masks: []string{"0.0.0.0/0"}, exp: false},
+		{name: "unparseable source", addr: "sip.example.com", masks: []string{"0.0.0.0/0"}, exp: false},
+		{name: "valid after invalid", addr: "192.168.0.10", masks: []string{"sip.example.com", "192.168.0.0/24"}, exp: true},
+
+		// Entries that fail inbound trunk validation never match.
+		{name: "hostname", addr: "192.168.0.10", masks: []string{"sip.example.com"}, exp: false},
+		{name: "wildcard", addr: "192.168.0.10", masks: []string{"*"}, exp: false},
+		{name: "wildcard domain", addr: "192.168.0.10", masks: []string{"*.example.com"}, exp: false},
+		{name: "empty entry", addr: "192.168.0.10", masks: []string{""}, exp: false},
+		{name: "comma separated", addr: "192.168.0.10", masks: []string{"192.168.0.10,192.168.0.11"}, exp: false},
+		{name: "space separated", addr: "192.168.0.10", masks: []string{"192.168.0.10 192.168.0.11"}, exp: false},
+		{name: "with port", addr: "192.168.0.10", masks: []string{"192.168.0.10:5060"}, exp: false},
+		{name: "truncated ip", addr: "192.168.0.10", masks: []string{"192.168.0"}, exp: false},
+		{name: "url", addr: "192.168.0.10", masks: []string{"sip://192.168.0.10"}, exp: false},
+		{name: "ipv6 bracketed", addr: "2001:db8::1", masks: []string{"[2001:db8::1]"}, exp: false},
+		{name: "ipv6 bracketed range", addr: "2001:db8::1", masks: []string{"[2001:db8::]/32"}, exp: false},
+		{name: "ipv6 zone", addr: "fe80::1", masks: []string{"fe80::1%eth0"}, exp: false},
+		{name: "ipv4 mapped entry", addr: "192.168.0.10", masks: []string{"::ffff:192.168.0.10"}, exp: false},
+		{name: "ipv4 mapped entry range", addr: "::ffff:192.168.0.10", masks: []string{"::ffff:192.168.0.0/120"}, exp: false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := matchAddrMasksStrict(c.addr, c.masks)
+			require.Equal(t, c.exp, got)
+		})
+	}
+}
+
+func TestMatchTrunkStrictAddresses(t *testing.T) {
+	call := &rpc.SIPCall{
+		SourceIp: "203.0.113.5",
+		From:     &livekit.SIPUri{User: sipNumber1, Host: "sip.example.com"},
+		To:       &livekit.SIPUri{User: sipNumber2},
+	}
+	for _, c := range []struct {
+		name    string
+		allowed []string
+		exp     bool
+	}{
+		{name: "no list", allowed: nil, exp: true},
+		{name: "source ip", allowed: []string{"203.0.113.5"}, exp: true},
+		{name: "source range", allowed: []string{"203.0.113.0/24"}, exp: true},
+		{name: "other ip", allowed: []string{"198.51.100.1"}, exp: false},
+		{name: "from host", allowed: []string{"sip.example.com"}, exp: false},
+		{name: "only invalid entries", allowed: []string{"*", "*.example.com"}, exp: false},
+		{name: "ip with port", allowed: []string{"203.0.113.5:5060"}, exp: false},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			trunk := &livekit.SIPInboundTrunkInfo{SipTrunkId: "aaa", Numbers: []string{sipNumber2}, AllowedAddresses: c.allowed}
+
+			var filtered []TrunkFilteredReason
+			got, err := MatchTrunkIter(iters.Slice([]*livekit.SIPInboundTrunkInfo{trunk}), call,
+				WithStrictAddressMatching(),
+				WithTrunkFiltered(func(_ *livekit.SIPInboundTrunkInfo, reason TrunkFilteredReason) bool {
+					filtered = append(filtered, reason)
+					return false
+				}),
+			)
+			require.NoError(t, err)
+			require.Equal(t, c.exp, got != nil)
+			if c.exp {
+				require.Empty(t, filtered)
+			} else {
+				require.Equal(t, []TrunkFilteredReason{TrunkFilteredSourceAddressDisallowed}, filtered)
+			}
+		})
+	}
+}
+
 func TestMatchTrunkDetailed(t *testing.T) {
 	for _, c := range []struct {
 		name            string
@@ -1489,4 +1577,98 @@ func TestMatchTrunkDetailed(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEvaluateDispatchRuleAgentSplit(t *testing.T) {
+	newReq := func() *rpc.EvaluateSIPDispatchRulesRequest {
+		return &rpc.EvaluateSIPDispatchRulesRequest{
+			SipCallId:     "call-id",
+			CallingNumber: "+11112222",
+			CallingHost:   "sip.example.com",
+			CalledNumber:  "+3333",
+		}
+	}
+	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
+	newSplit := func(weights map[string]uint32, order ...string) *livekit.SIPAgentSplit {
+		split := &livekit.SIPAgentSplit{}
+		for _, name := range order {
+			split.Targets = append(split.Targets, &livekit.SIPAgentSplitTarget{
+				Agent:  &livekit.RoomAgentDispatch{AgentName: name, Deployment: "dep-" + name, Metadata: "meta-" + name},
+				Weight: weights[name],
+			})
+		}
+		return split
+	}
+
+	t.Run("no split keeps room config", func(t *testing.T) {
+		conf := &livekit.RoomConfiguration{
+			Agents: []*livekit.RoomAgentDispatch{{AgentName: "a"}, {AgentName: "b"}},
+		}
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        conf,
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		prototest.Equals(t, conf, res.RoomConfig)
+	})
+
+	t.Run("one agent for each call", func(t *testing.T) {
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        &livekit.RoomConfiguration{EmptyTimeout: 30},
+			AgentSplit:        newSplit(map[string]uint32{"a": 90, "b": 10}, "a", "b"),
+		}
+		// EvaluateDispatchRule upgrades the rule in place. Upgrade first, so that
+		// the check below only finds changes from the split.
+		d.Upgrade()
+		orig := proto.CloneOf(d)
+
+		const calls = 20000
+		counts := make(map[string]int)
+		for range calls {
+			res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+			require.NoError(t, err)
+			require.Len(t, res.RoomConfig.Agents, 1)
+			agent := res.RoomConfig.Agents[0]
+			// The other fields of the target and of the room config stay as they are.
+			require.Equal(t, "dep-"+agent.AgentName, agent.Deployment)
+			require.Equal(t, "meta-"+agent.AgentName, agent.Metadata)
+			require.EqualValues(t, 30, res.RoomConfig.EmptyTimeout)
+			counts[agent.AgentName]++
+		}
+		// Expected 10% for b. The limits are more than 10 standard deviations away.
+		require.InDelta(t, calls/10, counts["b"], calls/40)
+		require.Equal(t, calls, counts["a"]+counts["b"])
+		// The rule itself must not change.
+		prototest.Equals(t, orig, d)
+	})
+
+	t.Run("split without room config", func(t *testing.T) {
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			AgentSplit:        newSplit(map[string]uint32{"a": 1}, "a"),
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		require.Len(t, res.RoomConfig.GetAgents(), 1)
+		require.Equal(t, "a", res.RoomConfig.Agents[0].AgentName)
+		require.Nil(t, d.RoomConfig)
+	})
+
+	t.Run("zero total weight is ignored", func(t *testing.T) {
+		conf := &livekit.RoomConfiguration{Agents: []*livekit.RoomAgentDispatch{{AgentName: "x"}}}
+		d := &livekit.SIPDispatchRuleInfo{
+			SipDispatchRuleId: "rule",
+			Rule:              newDirectDispatch("room", ""),
+			RoomConfig:        conf,
+			AgentSplit:        newSplit(map[string]uint32{"a": 0}, "a"),
+		}
+		res, err := EvaluateDispatchRule("p_123", tr, d, newReq())
+		require.NoError(t, err)
+		prototest.Equals(t, conf, res.RoomConfig)
+	})
 }

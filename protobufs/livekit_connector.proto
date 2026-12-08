@@ -21,6 +21,8 @@ option ruby_package = "LiveKit::Proto";
 
 import "livekit_connector_whatsapp.proto";
 import "livekit_connector_twilio.proto";
+import "livekit_models.proto";
+import "logger/options.proto";
 
 service Connector {
   rpc DialWhatsAppCall(DialWhatsAppCallRequest) returns (DialWhatsAppCallResponse);
@@ -32,10 +34,46 @@ service Connector {
   rpc AcceptWhatsAppCall(AcceptWhatsAppCallRequest) returns (AcceptWhatsAppCallResponse);
 
   rpc ConnectTwilioCall(ConnectTwilioCallRequest) returns (ConnectTwilioCallResponse);
+
+  // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission. StartSIPSensitiveInput
+  // for WhatsApp and Twilio calls.
+  rpc StartConnectorSensitiveInput(StartConnectorSensitiveInputRequest) returns (SensitiveInputInfo);
+  // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
+  rpc StopConnectorSensitiveInput(StopConnectorSensitiveInputRequest) returns (StopSensitiveInputResponse);
+  // LiveKit Cloud only, not supported yet. Requires `roomCreate` permission.
+  rpc ListConnectorSensitiveInputs(ListConnectorSensitiveInputsRequest) returns (ListSensitiveInputsResponse);
 }
 
 enum ConnectorType {
   Unspecified = 0;
   WhatsApp = 1;
   Twilio = 2;
+}
+
+message StartConnectorSensitiveInputRequest {
+  oneof call {
+    // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
+    string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];
+    // ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
+    string twilio_call_id = 2 [(logger.name) = "twilioCallID"];
+  }
+}
+
+message StopConnectorSensitiveInputRequest {
+  oneof call {
+    // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
+    string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];
+    // ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
+    string twilio_call_id = 2 [(logger.name) = "twilioCallID"];
+  }
+  string sensitive_input_id = 3 [(logger.name) = "sensitiveInputID"];
+}
+
+message ListConnectorSensitiveInputsRequest {
+  oneof call {
+    // DialWhatsAppCallResponse.whatsapp_call_id, or the ID passed to AcceptWhatsAppCall.
+    string whatsapp_call_id = 1 [(logger.name) = "whatsappCallID"];
+    // ConnectTwilioCallResponse.call_id, not Twilio's CallSid.
+    string twilio_call_id = 2 [(logger.name) = "twilioCallID"];
+  }
 }

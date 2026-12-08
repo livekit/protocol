@@ -1,16 +1,10 @@
 {
   "name": "github.com/livekit/protocol",
   "private": true,
-  "version": "1.53.4",
-  "scripts": {
-    "changeset": "changeset",
-    "ci:publish": "pnpm --filter @livekit/protocol run build && changeset publish"
-  },
+  "version": "1.56.0",
   "devDependencies": {
     "@babel/core": "^8.0.0",
-    "@changesets/cli": "^3.0.0",
-    "@livekit/changesets-changelog-github": "^0.2.0",
     "esbuild": "^0.28.0"
   },
-  "packageManager": "pnpm@12.14.0"
+  "packageManager": "pnpm@12.17.0"
 }

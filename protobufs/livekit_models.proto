@@ -99,6 +99,12 @@ enum BackupCodecPolicy {
   REGRESSION = 2;
 }
 
+// LiveKit Cloud delivers data of a class only to participants whose can_receive_sensitive_data lists it.
+enum SensitivityClass {
+  SC_NONE = 0;
+  SC_CALL_INPUT = 1;
+}
+
 message PlayoutDelay {
   bool enabled = 1;
   uint32 min = 2;
@@ -128,8 +134,9 @@ message ParticipantPermission {
   bool can_subscribe_metrics = 12;
   // if a participant can manage an agent session via RemoteSession (control and access state)
   bool can_manage_agent_session = 13;
+  repeated SensitivityClass can_receive_sensitive_data = 14;
 
-  // NEXT_ID: 14
+  // NEXT_ID: 15
 }
 
 message ParticipantInfo {
@@ -470,6 +477,8 @@ message DataPacket {
   uint32 sequence = 16;
   // sid of the user that sent the message
   string participant_sid = 17;
+  // Set by LiveKit services only. LiveKit Cloud drops packets from other participants that set it.
+  map<string, bytes> metadata = 19;
 
   // Set exclusively by the SFU when an agent sends a packet "on behalf" of another participant, a
   // concept (as of late 2026) exclusively used with data streams / encrypted packets which may contain
@@ -508,11 +517,11 @@ message DataPacket {
   //     set on the publisher's node.
   //
   // The participant this packet was sent on behalf of.
-  string data_stream_on_behalf_of_identity = 19;
+  string data_stream_on_behalf_of_identity = 20;
   // The participant that actually sent this packet ("" if it is hidden).
-  string data_stream_actual_sender_identity = 20;
+  string data_stream_actual_sender_identity = 21;
 
-  // NEXT_ID: 21
+  // NEXT_ID: 22
 }
 
 message EncryptedPacket {
@@ -574,8 +583,8 @@ message UserPacket {
 }
 
 message SipDTMF {
-  uint32 code = 3;
-  string digit = 4;
+  uint32 code = 3 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string digit = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
 }
 
 message Transcription {
@@ -703,7 +712,7 @@ message ClientInfo {
   string device_model = 6;
   string browser = 7;
   string browser_version = 8;
-  string address = 9;
+  string address = 9 [(logger.sensitivity) = SENSITIVITY_PII];
   // wifi, wired, cellular, vpn, empty if not known
   string network = 10;
   // comma separated list of additional LiveKit SDKs in use of this client, with versions
@@ -1046,4 +1055,34 @@ message WebhookConfig {
 message SubscribedAudioCodec {
   string codec = 1;
   bool enabled = 2;
+}
+
+message SensitiveInputInfo {
+  string sensitive_input_id = 1 [(logger.name) = "sensitiveInputID"];
+}
+
+message StopSensitiveInputResponse {}
+
+message ListSensitiveInputsResponse {
+  repeated SensitiveInputInfo sensitive_inputs = 1;
+}
+
+// Why a sensitive input request failed, attached to the error.
+message SensitiveInputError {
+  SensitiveInputErrorReason reason = 1;
+}
+
+enum SensitiveInputErrorReason {
+  SIE_UNKNOWN = 0;
+  // Sensitive input is turned off. Start only.
+  SIE_DISABLED = 1;
+  // The sensitive input ID was already stopped. Start only.
+  SIE_INPUT_STOPPED = 2;
+  SIE_CALL_NOT_ANSWERED = 3;
+  // The call did not negotiate RFC 4733 telephone events, so its digits exist only in the audio.
+  SIE_NO_TELEPHONE_EVENTS = 4;
+  // The project has no call with this ID in a room.
+  SIE_CALL_NOT_FOUND = 5;
+  // The call has no sensitive input with this ID. Stop only.
+  SIE_INPUT_NOT_FOUND = 6;
 }

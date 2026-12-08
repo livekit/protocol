@@ -15,11 +15,15 @@
 package auth
 
 import (
+	"encoding/base64"
 	"reflect"
+	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.uber.org/zap/zapcore"
 
 	"github.com/livekit/protocol/livekit"
 )
@@ -104,6 +108,20 @@ func TestGrants(t *testing.T) {
 		require.Same(t, grants.Video.CanPublishData, clone.Video.CanPublishData)
 		require.True(t, reflect.DeepEqual(grants, clone))
 		require.True(t, reflect.DeepEqual(grants.Video, clone.Video))
+	})
+
+	t.Run("clone with Messaging", func(t *testing.T) {
+		messaging := &MessagingGrant{
+			Admin: true,
+			Send:  true,
+		}
+		grants := &ClaimGrants{
+			Identity:  "identity",
+			Messaging: messaging,
+		}
+		clone := grants.Clone()
+		require.NotSame(t, grants.Messaging, clone.Messaging)
+		require.True(t, reflect.DeepEqual(grants, clone))
 	})
 
 	t.Run("clone with SIP", func(t *testing.T) {
@@ -544,10 +562,12 @@ func TestAgentThreadGrantChecks(t *testing.T) {
 	require.False(t, g.CanList(""))
 	require.True(t, g.CanCreate("u1"))
 	require.False(t, g.CanCreate("u2"))
-	require.False(t, g.CanUpdate())
+	require.False(t, g.CanUpdate("AT_1"))
 
 	idsOnly := &AgentThreadGrant{ThreadIDs: []string{"AT_4"}, Create: true, Write: true}
 	require.True(t, idsOnly.CanWrite("AT_4"))
+	require.True(t, idsOnly.CanUpdate("AT_4"))
+	require.False(t, idsOnly.CanUpdate("AT_5"))
 	require.False(t, idsOnly.CanCreate(""))
 
 	// All covers every thread and scope, still gated by the action flags.
@@ -557,13 +577,56 @@ func TestAgentThreadGrantChecks(t *testing.T) {
 	require.False(t, all.CanRead(""))
 	require.False(t, all.CanDelete("AT_9"))
 	require.False(t, all.CanCreate("any"))
-	require.False(t, all.CanUpdate())
-	require.True(t, (&AgentThreadGrant{All: true, Write: true}).CanUpdate())
+	require.False(t, all.CanUpdate("AT_9"))
+	require.True(t, (&AgentThreadGrant{All: true, Write: true}).CanUpdate("AT_9"))
+
+	sql := &AgentThreadGrant{ThreadIDs: []string{"AT_1"}, Read: true, Write: true, SQL: true}
+	require.True(t, sql.CanSQL("AT_1"))
+	require.False(t, sql.CanSQL("AT_2"))
+	require.False(t, g.CanSQL("AT_1"))
+	require.True(t, (&AgentThreadGrant{All: true, SQL: true}).CanSQL("AT_9"))
 
 	var none *AgentThreadGrant
+	require.False(t, none.CanSQL("AT_1"))
 	require.False(t, none.CanRead("AT_1"))
 	require.False(t, none.CanCreate("u1"))
-	require.False(t, none.CanUpdate())
+	require.False(t, none.CanUpdate("AT_1"))
+}
+
+func TestAgentDatabaseGrantChecks(t *testing.T) {
+	t.Parallel()
+
+	g := &AgentDatabaseGrant{DatabaseIDs: []string{"DB_1"}, Read: true}
+	require.True(t, g.CanRead("DB_1"))
+	require.False(t, g.CanRead("DB_2"))
+	require.False(t, g.CanRead(""))
+	require.False(t, g.CanWrite("DB_1"))
+
+	require.False(t, g.CanDelete("DB_1"))
+	require.False(t, g.CanCreate())
+	require.False(t, g.CanList())
+
+	// Create and List name no database; Delete is scoped like Read and Write.
+	manage := &AgentDatabaseGrant{DatabaseIDs: []string{"DB_1"}, Delete: true, Create: true, List: true}
+	require.True(t, manage.CanDelete("DB_1"))
+	require.False(t, manage.CanDelete("DB_2"))
+	require.True(t, manage.CanCreate())
+	require.True(t, manage.CanList())
+	require.False(t, manage.CanRead("DB_1"))
+
+	var none *AgentDatabaseGrant
+	require.False(t, none.CanRead("DB_1"))
+	require.False(t, none.CanWrite("DB_1"))
+	require.False(t, none.CanDelete("DB_1"))
+	require.False(t, none.CanCreate())
+	require.False(t, none.CanList())
+
+	grants := &ClaimGrants{AgentDatabase: &AgentDatabaseGrant{DatabaseIDs: []string{"DB_1"}, Write: true}}
+	clone := grants.Clone()
+	require.NotSame(t, grants.AgentDatabase, clone.AgentDatabase)
+	require.True(t, reflect.DeepEqual(grants.AgentDatabase, clone.AgentDatabase))
+	clone.AgentDatabase.DatabaseIDs[0] = "DB_2"
+	require.Equal(t, "DB_1", grants.AgentDatabase.DatabaseIDs[0])
 }
 
 func TestAgentThreadGrantCloneIndependent(t *testing.T) {
@@ -581,6 +644,20 @@ func TestAgentThreadGrantCloneIndependent(t *testing.T) {
 	require.Equal(t, []string{"AT_1"}, grants.AgentThread.ThreadIDs)
 }
 
+func TestObservabilityGrantCloneAndLog(t *testing.T) {
+	t.Parallel()
+
+	grants := &ClaimGrants{Observability: &ObservabilityGrant{ClientWrite: true}}
+	clone := grants.Clone()
+	require.NotSame(t, grants.Observability, clone.Observability)
+	clone.Observability.ClientWrite = false
+	require.True(t, grants.Observability.ClientWrite)
+
+	enc := zapcore.NewMapObjectEncoder()
+	require.NoError(t, grants.Observability.MarshalLogObject(enc))
+	require.Equal(t, map[string]any{"Write": false, "ClientWrite": true}, enc.Fields)
+}
+
 func TestUpdateFromPermissionKeepsAgent(t *testing.T) {
 	v := &VideoGrant{}
 	v.UpdateFromPermission(&livekit.ParticipantPermission{CanSubscribe: true})
@@ -595,4 +672,54 @@ func TestUpdateFromPermissionKeepsAgent(t *testing.T) {
 	require.True(t, v.Agent)
 	require.True(t, v.Hidden)
 	require.True(t, v.GetCanPublish())
+}
+
+func TestMatchesPermissionComparesCanReceiveSensitiveData(t *testing.T) {
+	plain := &livekit.ParticipantPermission{CanSubscribe: true}
+	sensitive := &livekit.ParticipantPermission{CanSubscribe: true, CanReceiveSensitiveData: []livekit.SensitivityClass{livekit.SensitivityClass_SC_CALL_INPUT}}
+
+	v := &VideoGrant{}
+	v.UpdateFromPermission(plain)
+	require.False(t, v.MatchesPermission(sensitive))
+
+	v.UpdateFromPermission(sensitive)
+	require.False(t, v.MatchesPermission(plain))
+}
+
+func TestCanReceiveSensitivityClassMatchesGetter(t *testing.T) {
+	classes := []livekit.SensitivityClass{livekit.SensitivityClass_SC_NONE, livekit.SensitivityClass_SC_CALL_INPUT, 99, -1}
+	names := []string{"call_input", "CALL_INPUT", "call_ınput", "none", "99", "bogus"}
+	for mask := 0; mask < 1<<len(names); mask++ {
+		v := &VideoGrant{}
+		for i, n := range names {
+			if mask&(1<<i) != 0 {
+				v.CanReceiveSensitiveData = append(v.CanReceiveSensitiveData, n)
+			}
+		}
+		for _, c := range classes {
+			require.Equal(t, slices.Contains(v.GetCanReceiveSensitiveData(), c), v.CanReceiveSensitivityClass(c), "%v %v", v.CanReceiveSensitiveData, c)
+		}
+	}
+
+	nearMisses := &VideoGrant{CanReceiveSensitiveData: []string{"bogus", "none", "99", "1", "", " call_input", "SC_CALL_INPUT", "call_ınput", "call_input_extra", "call"}}
+	require.Empty(t, nearMisses.GetCanReceiveSensitiveData())
+	require.False(t, nearMisses.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
+
+	v := &VideoGrant{CanReceiveSensitiveData: []string{"bogus", "call_input"}}
+	require.True(t, v.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
+	require.Zero(t, testing.AllocsPerRun(100, func() { v.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT) }))
+}
+
+func TestCanReceiveSensitiveDataJWTClaim(t *testing.T) {
+	token, err := NewAccessToken("key", "secret").SetVideoGrant(&VideoGrant{RoomJoin: true, CanReceiveSensitiveData: []string{"call_input"}}).ToJWT()
+	require.NoError(t, err)
+	claims, err := base64.RawURLEncoding.DecodeString(strings.Split(token, ".")[1])
+	require.NoError(t, err)
+	require.Contains(t, string(claims), `"canReceiveSensitiveData":["call_input"]`)
+
+	v, err := ParseAPIToken(token)
+	require.NoError(t, err)
+	_, grants, err := v.Verify("secret")
+	require.NoError(t, err)
+	require.True(t, grants.Video.CanReceiveSensitivityClass(livekit.SensitivityClass_SC_CALL_INPUT))
 }

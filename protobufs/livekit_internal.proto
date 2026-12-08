@@ -37,6 +37,7 @@ enum NodeType {
   DIRECTOR = 6;
   HOSTED_AGENT = 7;
   SETTINGS = 8;
+  SIGNAL = 9;
 }
 
 enum NodeState {
@@ -204,8 +205,12 @@ message StartSession {
   int64 token_expires_at = 26;
   // API key that issued the join token, for correlating sessions with the key
   string api_key = 27;
+  // client preferred ICE candidate protocol, UDP means no preference
+  CandidateProtocol candidate_protocol = 28;
+  // `timestamp` of the last Pong the client processed before a resume, 0 if not known
+  int64 last_pong_timestamp = 29;
 
-  // NEXT ID: 28
+  // NEXT ID: 30
 }
 
 // room info that should not be returned to clients
@@ -218,6 +223,8 @@ message RoomInternal {
   bool replay_enabled = 6;
   bool export_room = 7;
   map<string, string> tags = 8;
+  ParticipantEgressConfig participant_egress_config = 9;
+  TrackEgressConfig track_egress_config = 10;
 }
 
 enum ICECandidateType {

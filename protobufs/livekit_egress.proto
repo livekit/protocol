@@ -17,6 +17,7 @@ syntax = "proto3";
 package livekit;
 
 import "livekit_models.proto";
+import "exposure/options.proto";
 import "logger/options.proto";
 
 option go_package = "github.com/livekit/protocol/livekit";
@@ -230,14 +231,14 @@ enum EncodedFileType {
 }
 
 message StreamOutput {
-  StreamProtocol protocol = 1;                  // required
-  repeated string urls = 2;                     // urls or destinations required
-  repeated StreamDestination destinations = 3;  // urls or destinations required
+  StreamProtocol protocol = 1;                                    // required
+  repeated string urls = 2 [(exposure.hide) = HIDE_AGENT_TOOLS];  // urls or destinations required
+  repeated StreamDestination destinations = 3;                    // urls or destinations required
 }
 
 message StreamDestination {
   string id = 1;   // required
-  string url = 2;  // required
+  string url = 2 [(exposure.hide) = HIDE_AGENT_TOOLS];  // required
 }
 
 enum StreamProtocol {
@@ -314,11 +315,11 @@ message StorageConfig {
 }
 
 message S3Upload {
-  string access_key = 1 [(logger.sensitivity) = SENSITIVITY_SECRET];
-  string secret = 2 [(logger.sensitivity) = SENSITIVITY_SECRET];
-  string session_token = 11 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string access_key = 1 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
+  string secret = 2 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
+  string session_token = 11 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string assume_role_arn = 12 [(logger.sensitivity) = SENSITIVITY_PII]; // ARN of the role to assume for file upload. Egress will make an AssumeRole API call using the provided access_key and secret to assume that role. On LiveKit cloud, this is only available on accounts that have the feature enabled
-  string assume_role_external_id = 13 [(logger.sensitivity) = SENSITIVITY_SECRET, (logger.name) = "assumeRoleExternalID"];  // ExternalID to use when assuming role for upload
+  string assume_role_external_id = 13 [(logger.sensitivity) = SENSITIVITY_SECRET, (logger.name) = "assumeRoleExternalID", (exposure.hide) = HIDE_AGENT_TOOLS];  // ExternalID to use when assuming role for upload
   string region = 3;
   string endpoint = 4;
   string bucket = 5;
@@ -333,20 +334,20 @@ message S3Upload {
 
 message GCPUpload {
   // service account credentials serialized in JSON "credentials.json"
-  string credentials = 1 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string credentials = 1 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string bucket = 2;
   ProxyConfig proxy = 3;
 }
 
 message AzureBlobUpload {
   string account_name = 1 [(logger.sensitivity) = SENSITIVITY_PII];
-  string account_key = 2 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string account_key = 2 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string container_name = 3;
 }
 
 message AliOSSUpload {
-  string access_key = 1 [(logger.sensitivity) = SENSITIVITY_SECRET];
-  string secret = 2 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string access_key = 1 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
+  string secret = 2 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string region = 3;
   string endpoint = 4;
   string bucket = 5;
@@ -355,7 +356,7 @@ message AliOSSUpload {
 message ProxyConfig {
   string url = 1;
   string username = 2;
-  string password = 3 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string password = 3 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 }
 
 // --- Control RPCs ---
@@ -508,6 +509,28 @@ message AutoTrackEgress {
     AzureBlobUpload azure = 4;
     AliOSSUpload aliOSS = 6;
   }
+}
+
+message ParticipantEgressConfig {
+  bool prefer_screen_share = 1;
+  bool capture_data = 2;  // also record the participant's data tracks
+  oneof encoding {
+    EncodingOptionsPreset preset = 3;
+    EncodingOptions advanced = 4;
+  }
+  repeated Output outputs = 5;
+  StorageConfig storage = 6;
+  repeated WebhookConfig webhooks = 7;
+}
+
+message TrackEgressConfig {
+  oneof encoding {
+    EncodingOptionsPreset preset = 1;
+    EncodingOptions advanced = 2;
+  }
+  repeated Output outputs = 3;
+  StorageConfig storage = 4;
+  repeated WebhookConfig webhooks = 5;
 }
 
 // --- Replay Export (message only — RPC defined in cloud_replay.proto) ---

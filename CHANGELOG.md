@@ -1,5 +1,118 @@
 # github.com/livekit/protocol
 
+## 1.56.0
+
+### Minor Changes
+
+- Add the `(exposure.hide)` field option, which tells a generator to leave a field out of the tools that an AI agent calls, or out of the whole public API (`HIDE_AGENT_TOOLS_AND_API`). It is separate from `(logger.sensitivity)`, which controls only the logs. Mark the egress storage and proxy credentials, the stream URLs, and the SIP auth passwords, including the deprecated `SIPTrunkInfo` ones, and `AgentSecret.value` `HIDE_AGENT_TOOLS`. - [#2031](https://github.com/livekit/protocol/pull/2031) ([@rektdeckard](https://github.com/rektdeckard))
+- Export the Weaver-generated OTEL telemetry semantic conventions. `@livekit/protocol/semconv` now exposes the TypeScript constants as a dependency-free subpath, and a new Go package `github.com/livekit/protocol/otel/gen/go` exposes the Go constants (attribute keys, enum values, events, spans, checkpoints, metrics) plus `RenamedKeys` and `RenamedValues`, the legacy-key and legacy-value alias maps derived from the registry's `renamed_from` annotations for normalizing older captures. - [#2019](https://github.com/livekit/protocol/pull/2019) ([@ocupe](https://github.com/ocupe))
+- Add sensitive input (LiveKit Cloud only): `StartSIPSensitiveInput`, `StopSIPSensitiveInput`, `ListSIPSensitiveInputs` and their Connector counterparts, the `canReceiveSensitiveData` grant and `DataPacket.metadata`. `logger.Proto` now redacts `SipDTMF` digits. - [#2034](https://github.com/livekit/protocol/pull/2034) ([@anunaym14](https://github.com/anunaym14))
+- `AgentThreadGrant.CanUpdate` now takes a thread id. A write grant that names the thread may update it, as it may write to it. Before, only a project-wide grant (`all`) could. - [#2023](https://github.com/livekit/protocol/pull/2023) ([@davidzhao](https://github.com/davidzhao))
+
+### Patch Changes
+
+- v2 auto track egress writes each track to its own path, and `RedactUpload` redacts S3 and GCP proxy passwords. - [#2030](https://github.com/livekit/protocol/pull/2030) ([@frostbyte73](https://github.com/frostbyte73))
+- Add `join_reported_at` and `join_abandoned_at` to `JobState`, so the room nodes of a job write its join report once. - [#2024](https://github.com/livekit/protocol/pull/2024) ([@boks1971](https://github.com/boks1971))
+- Add `last_pong_timestamp` to `JoinRequest` and `StartSession`, so a resuming client can tell the server the last signal it saw. - [#2025](https://github.com/livekit/protocol/pull/2025) ([@boks1971](https://github.com/boks1971))
+- `sdp.ExtractICECredential` reads the ICE credentials from the session level, the BUNDLE-tagged section or the first section, as pion does, so an ICE restart offer with a rejected section is accepted. - [#2028](https://github.com/livekit/protocol/pull/2028) ([@boks1971](https://github.com/boks1971))
+- Add `agent_split` to `SIPDispatchRuleInfo`, so a dispatch rule can send each call to one of several agents, selected at random by weight. - [#2035](https://github.com/livekit/protocol/pull/2035) ([@hechen-eng](https://github.com/hechen-eng))
+- Add `phone_number` to `rpc.SIPCallObservability`: the LiveKit phone number that the telephony fields describe. - [#2029](https://github.com/livekit/protocol/pull/2029) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
+## 1.55.0
+
+### Minor Changes
+
+- Add `candidate_protocol` to `ConnectionSettings` and `StartSession`, so a client can ask the SFU to prefer TCP or TLS candidates - [#2014](https://github.com/livekit/protocol/pull/2014) ([@boks1971](https://github.com/boks1971))
+
+- Add per-track subscription FEC protection through the optional UpdateTrackSettings.fec field, with disabled, adaptive, fixed, and minimum modes and low, medium, and high levels. - [#1987](https://github.com/livekit/protocol/pull/1987) ([@cloudwebrtc](https://github.com/cloudwebrtc))
+
+### Patch Changes
+
+- Add `ObservabilityGrant.ClientWrite` (`clientWrite`), a grant to publish client SDK telemetry only - [#1883](https://github.com/livekit/protocol/pull/1883) ([@pblazej](https://github.com/pblazej))
+
+## 1.54.2
+
+### Patch Changes
+
+- Update the v1 thread schema for shared partitions, ordered history, and millisecond timestamps. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+- AgentDB.Wire.Error: a numeric code, its name and a description; what each code means is agent-db's. - [#1983](https://github.com/livekit/protocol/pull/1983) ([@theomonnom](https://github.com/theomonnom))
+  AgentDB.Wire: Hello carries client_version; a frame is at most 16 MiB, both ways.
+
+- auth: `VerifyWithKey` verifies a token with the algorithm its key picks, HS256 for a version 1 key and EdDSA for a version 2 key, and `NewAccessTokenWithPrivateKey` signs a token with EdDSA. `ParseAPIToken` accepts EdDSA tokens; `Verify` stays HS256 only. A version 2 token names its API key in the `kid` header and has the `typ` header `livekit-v2+jwt`, and `VerifyWithKey` refuses one that does not. Version 2 keys are not supported by any server yet, so do not use them - [#1985](https://github.com/livekit/protocol/pull/1985) ([@davidzhao](https://github.com/davidzhao))
+
+- Tag `address` on `ClientInfo` as PII, so `logger.Proto` redacts the client IP - [#1999](https://github.com/livekit/protocol/pull/1999) ([@anunaym14](https://github.com/anunaym14))
+
+- Dynacast support for data tracks. - [#1662](https://github.com/livekit/protocol/pull/1662) ([@ladvoc](https://github.com/ladvoc))
+
+- Restore function-call metadata on field 7 for approval identities, resumable tool and delegation state, and provider metadata, keeping incompatible legacy field 6 reserved. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+- Add `utils/netguard`, a check that refuses internal and reserved addresses, for clients that connect to destinations a caller supplies: `IsBlockedIP`, `CheckHost`, `BlockInternal`, `NewDialControl`, `ParseCIDR`, and `ReportOnly` and `ReportOnlyContext`, which report what a check would refuse and let the connection go ahead. Existing packages are unchanged. - [#2004](https://github.com/livekit/protocol/pull/2004) ([@pksgit](https://github.com/pksgit))
+
+- Raise the SIP header value cap from 1 KB to 4 KB so carrier headers like Twilio's `X-Twilio-CallToken` (Immutable Call Forwarding token with SHAKEN/STIR PASSporTs, >1 KB) pass `CreateSIPParticipant` validation - [#1750](https://github.com/livekit/protocol/pull/1750) ([@rkfshakti](https://github.com/rkfshakti))
+
+- Preserve exact framework A2A task states and optional task labels in thread listings. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+- Add `TimeoutQueue.Oldest`, when the least recently reset item was reset, so a caller can sleep until it times out instead of polling - [#1988](https://github.com/livekit/protocol/pull/1988) ([@paulwe](https://github.com/paulwe))
+
+- webhook: export `RedactSendError` for a host whose webhook owners are tenants. It gives the same text for a destination the dial guard refuses and one that does not resolve, and in any other error replaces each address in the private and reserved ranges that `BlockInternal` refuses. `SendError` itself is unchanged. `NewDialControl` is exported so a caller can add blocked and allowed ranges. The dial guard refuses any zoned address that is not explicitly allowed. An IPv4-mapped range in `blocked_cidrs` or `allowed_cidrs` matches as its IPv4 range, and one shorter than 96 bits is rejected. A blocked range also catches the IPv4 address that a NAT64, v4-compatible or 6to4 address embeds - [#2000](https://github.com/livekit/protocol/pull/2000) ([@anunaym14](https://github.com/anunaym14))
+
+- Tag `whatsapp_biz_opaque_callback_data` on `DialWhatsAppCallRequest` and `AcceptWhatsAppCallRequest` as PII, so `logger.Proto` redacts it - [#1990](https://github.com/livekit/protocol/pull/1990) ([@anunaym14](https://github.com/anunaym14))
+
+## 1.54.1
+
+### Patch Changes
+
+- Remove `FunctionCall.extra`: livekit-agents 1.7.0 to 1.8.8 fill it from their own `FunctionCall.extra` and fail to encode the session history. - [#1978](https://github.com/livekit/protocol/pull/1978) ([@theomonnom](https://github.com/theomonnom))
+
+- agent_simulation: choose the persona's model per run - [#1968](https://github.com/livekit/protocol/pull/1968) ([@u9g](https://github.com/u9g))
+
+- A `TimeoutQueue` iteration no longer revisits items reset during it, so resetting every item while iterating ends even when the clock has not moved - [#1981](https://github.com/livekit/protocol/pull/1981) ([@theomonnom](https://github.com/theomonnom))
+
+## 1.54.0
+
+### Minor Changes
+
+- SIP inbound trunks: add validation of allowed_addresses and a new strict validation mode for MatchTrunkIter. - [#1961](https://github.com/livekit/protocol/pull/1961) ([@alexfish8](https://github.com/alexfish8))
+
+### Patch Changes
+
+- utils: CloneProtoRedacted no longer panics on unannotated scalar-valued maps - [#1951](https://github.com/livekit/protocol/pull/1951) ([@paulwe](https://github.com/paulwe))
+
+- Add `lk.connector.requestTime` and `lk.connector.answerTime` connector participant attributes, with helpers to set and parse them - [#1956](https://github.com/livekit/protocol/pull/1956) ([@boks1971](https://github.com/boks1971))
+
+- datatrack: size marshalled extensions from the extension list so a stale `ExtensionsSize` cannot corrupt the marshalled header. - [#1944](https://github.com/livekit/protocol/pull/1944) ([@boks1971](https://github.com/boks1971))
+  datatrack: reset extensions on each `Unmarshal` and reject packets that repeat an extension ID.
+
+- decodebudget: price protojson well-known types, extensions, numbers, escapes and maps, wire-type mismatches and dynamicpb destinations; cut Estimate's own allocation - [#1950](https://github.com/livekit/protocol/pull/1950) ([@paulwe](https://github.com/paulwe))
+
+- guid: invalid IDs marshal to a sentinel and malformed input unmarshals to the zero ID instead of panicking - [#1952](https://github.com/livekit/protocol/pull/1952) ([@paulwe](https://github.com/paulwe))
+
+- `utils.MetricsBatchBuilder.Merge` rejects out-of-range `str_data` indexes on 32-bit builds. - [#1946](https://github.com/livekit/protocol/pull/1946) ([@boks1971](https://github.com/boks1971))
+
+- auth: UpdateFromPermission and MatchesPermission ignore agent, so a permission update cannot grant it - [#1962](https://github.com/livekit/protocol/pull/1962) ([@boks1971](https://github.com/boks1971))
+
+- `rtputil.RTPConverter` returns a zero duration when the clock rate is 0. - [#1942](https://github.com/livekit/protocol/pull/1942) ([@boks1971](https://github.com/boks1971))
+
+- `sdp.CodecsFromMediaDescription` builds the codec map once and returns each payload type once, even when the m= line repeats it. - [#1941](https://github.com/livekit/protocol/pull/1941) ([@boks1971](https://github.com/boks1971))
+  `SDPFragment.PatchICECredentialAndCandidatesIntoSDP` adds the fragment's candidates only to the media section with the fragment's mid.
+
+- `signalling.FromProtoSessionDescription` returns an empty description for a nil input, the same zero value that `ToProtoSessionDescription` maps to nil. - [#1943](https://github.com/livekit/protocol/pull/1943) ([@boks1971](https://github.com/boks1971))
+
+- `SimulationRun.JobMetrics.Turn.entities`: each key-entity saying in the turn, with what the listener heard and whether it was recognized. - [#1894](https://github.com/livekit/protocol/pull/1894) ([@u9g](https://github.com/u9g))
+  `SimulationRun.JobMetrics.Turn.item_id`: the agent's chat item id for the turn's first message, so a turn can link to its place in the stored transcript.
+
+- Add `sip_source_call_id` to `CreateSIPParticipantRequest`, to forward the caller ID of a live inbound call (cloud only) - [#1960](https://github.com/livekit/protocol/pull/1960) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
+- Add the telemetry semantic-conventions registry under `otel/` - [#1866](https://github.com/livekit/protocol/pull/1866) ([@pblazej](https://github.com/pblazej))
+
+- Group generated Python telemetry attribute values in plain classes while preserving string values. - [#1881](https://github.com/livekit/protocol/pull/1881) ([@pblazej](https://github.com/pblazej))
+
+- Group generated TypeScript telemetry attribute values in const objects with matching union types. - [#1872](https://github.com/livekit/protocol/pull/1872) ([@lukasIO](https://github.com/lukasIO))
+
+- webhook: bound each delivery attempt by default (10 s client timeout when none is set) and cap a `Retry-After` wait at `RetryWaitMax`. - [#1945](https://github.com/livekit/protocol/pull/1945) ([@boks1971](https://github.com/boks1971))
+  webhook: mask userinfo and query values of the delivery URL in logs and send errors, log `http.StatusText` instead of the endpoint's status text, and cap the response head at 64 KiB.
+
 ## 1.53.4
 
 ### Patch Changes

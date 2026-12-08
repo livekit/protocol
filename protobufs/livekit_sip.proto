@@ -19,6 +19,8 @@ package livekit;
 import "google/protobuf/any.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "exposure/options.proto";
+import "livekit_agent_dispatch.proto";
 import "livekit_models.proto";
 import "livekit_room.proto";
 import "logger/options.proto";
@@ -76,6 +78,15 @@ service SIP {
 
   rpc CreateSIPParticipant(CreateSIPParticipantRequest) returns (SIPParticipantInfo);
   rpc TransferSIPParticipant(TransferSIPParticipantRequest) returns (TransferSIPParticipantResponse);
+
+  // LiveKit Cloud only. Requires SIP `call` permission. While a call has a sensitive input, the
+  // caller's voice is silenced and their keypad digits reach only participants that can receive
+  // SC_CALL_INPUT.
+  rpc StartSIPSensitiveInput(StartSIPSensitiveInputRequest) returns (SensitiveInputInfo);
+  // LiveKit Cloud only. Requires SIP `call` permission.
+  rpc StopSIPSensitiveInput(StopSIPSensitiveInputRequest) returns (StopSensitiveInputResponse);
+  // LiveKit Cloud only. Requires SIP `call` permission.
+  rpc ListSIPSensitiveInputs(ListSIPSensitiveInputsRequest) returns (ListSensitiveInputsResponse);
 }
 
 enum SIPStatusCode {
@@ -301,9 +312,9 @@ message SIPTrunkInfo {
   // Username and password used to authenticate inbound and outbound SIP invites
   // May be empty to have no Authentication
   string inbound_username = 6 [(logger.sensitivity) = SENSITIVITY_PII];
-  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string inbound_password = 7 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string outbound_username = 8 [(logger.sensitivity) = SENSITIVITY_PII];
-  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string outbound_password = 9 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Human-readable name for the Trunk.
   string name = 11;
@@ -354,7 +365,7 @@ message SIPInboundTrunkInfo {
   // Username and password used to authenticate inbound SIP invites.
   // May be empty to have no authentication.
   string auth_username = 7 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string auth_realm = 19;
 
   // Include these SIP X-* headers in 200 OK responses.
@@ -397,7 +408,7 @@ message SIPInboundTrunkUpdate {
   ListUpdate allowed_addresses = 2;
   ListUpdate allowed_numbers = 3;
   optional string auth_username = 4 [(logger.sensitivity) = SENSITIVITY_PII];
-  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   optional string auth_realm = 9;
   optional string name = 6;
   optional string metadata = 7 [
@@ -449,7 +460,7 @@ message SIPOutboundTrunkInfo {
   // Username and password used to authenticate with SIP server.
   // May be empty to have no authentication.
   string auth_username = 7 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 8 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Include these SIP X-* headers in INVITE request.
   // These headers are sent as-is and may help identify this call as coming from LiveKit for the other SIP endpoint.
@@ -491,7 +502,7 @@ message SIPOutboundTrunkUpdate {
   optional string destination_country = 9;
   ListUpdate numbers = 3;
   optional string auth_username = 4 [(logger.sensitivity) = SENSITIVITY_PII];
-  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  optional string auth_password = 5 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   optional string name = 6;
   optional string metadata = 7 [
     (logger.sensitivity) = SENSITIVITY_PII,
@@ -657,6 +668,21 @@ message UpdateSIPDispatchRuleRequest {
   }
 }
 
+// SIPAgentSplit divides calls between agents.
+// Each call gets exactly one of the targets, selected at random by weight.
+message SIPAgentSplit {
+  repeated SIPAgentSplitTarget targets = 1;
+}
+
+message SIPAgentSplitTarget {
+  // Agent to dispatch when this target is selected.
+  RoomAgentDispatch agent = 1;
+  // Share of calls for this target, relative to the sum of all weights.
+  // For example, weights 90 and 10 send 10% of calls to the second target.
+  // A target with weight 0 gets no calls. At least one weight must be positive.
+  uint32 weight = 2;
+}
+
 message SIPDispatchRuleInfo {
   string sip_dispatch_rule_id = 1 [(logger.name) = "sipDispatchRuleID"];
   SIPDispatchRule rule = 2;
@@ -689,6 +715,11 @@ message SIPDispatchRuleInfo {
   // RoomConfiguration to use if the participant initiates the room
   RoomConfiguration room_config = 10;
 
+  // Sends each call to one agent, selected at random by weight.
+  // Cannot be set together with agents in room_config.
+  // Like room_config, it only applies if the participant initiates the room.
+  SIPAgentSplit agent_split = 17;
+
   SIPMediaConfig media = 16;
   bool krisp_enabled = 11;
   SIPMediaEncryption media_encryption = 12 [deprecated = true];
@@ -696,7 +727,7 @@ message SIPDispatchRuleInfo {
   google.protobuf.Timestamp created_at = 14;
   google.protobuf.Timestamp updated_at = 15;
 
-  // NEXT ID: 17
+  // NEXT ID: 18
 }
 
 message SIPDispatchRuleUpdate {
@@ -746,7 +777,7 @@ message SIPOutboundConfig {
   // Username and password used to authenticate with SIP server.
   // May be empty to have no authentication.
   string auth_username = 3 [(logger.sensitivity) = SENSITIVITY_PII];
-  string auth_password = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
+  string auth_password = 4 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 
   // Map SIP X-* headers from 200 OK to SIP participant attributes.
   // Keys are the names of X-* headers and values are the names of attributes they will be mapped to.
@@ -917,6 +948,22 @@ message TransferSIPParticipantResponse {
   SIPStatus sip_status = 4;
 
   // NEXT ID: 5
+}
+
+message StartSIPSensitiveInputRequest {
+  // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
+  string sip_call_id = 1 [(logger.name) = "sipCallID"];
+}
+
+message StopSIPSensitiveInputRequest {
+  // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
+  string sip_call_id = 1 [(logger.name) = "sipCallID"];
+  string sensitive_input_id = 2 [(logger.name) = "sensitiveInputID"];
+}
+
+message ListSIPSensitiveInputsRequest {
+  // SIPParticipantInfo.sip_call_id or the sip.callID participant attribute.
+  string sip_call_id = 1 [(logger.name) = "sipCallID"];
 }
 
 // Details of a failed SIP transfer, attached to the error.

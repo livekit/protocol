@@ -1,5 +1,97 @@
 # @livekit/protocol
 
+## 1.56.0
+
+### Minor Changes
+
+- Export the Weaver-generated OTEL telemetry semantic conventions. `@livekit/protocol/semconv` now exposes the TypeScript constants as a dependency-free subpath, and a new Go package `github.com/livekit/protocol/otel/gen/go` exposes the Go constants (attribute keys, enum values, events, spans, checkpoints, metrics) plus `RenamedKeys` and `RenamedValues`, the legacy-key and legacy-value alias maps derived from the registry's `renamed_from` annotations for normalizing older captures. - [#2019](https://github.com/livekit/protocol/pull/2019) ([@ocupe](https://github.com/ocupe))
+- Add sensitive input (LiveKit Cloud only): `StartSIPSensitiveInput`, `StopSIPSensitiveInput`, `ListSIPSensitiveInputs` and their Connector counterparts, the `canReceiveSensitiveData` grant and `DataPacket.metadata`. `logger.Proto` now redacts `SipDTMF` digits. - [#2034](https://github.com/livekit/protocol/pull/2034) ([@anunaym14](https://github.com/anunaym14))
+
+### Patch Changes
+
+- v2 auto-egress config on `RoomEgress` (`room_egress`, `participant_egress`, `track_egress`) and `RoomInternal`, where the participant and track configs carry encoding, outputs, storage and webhooks (plus `prefer_screen_share` and `capture_data` for participants), and `egress.AutoRoomRequest`/`AutoParticipantRequest`/`AutoTrackRequest`/`ValidateRoomEgress` to build egress requests from v1 or v2 config - [#2018](https://github.com/livekit/protocol/pull/2018) ([@frostbyte73](https://github.com/frostbyte73))
+- Add `agent_split` to `SIPDispatchRuleInfo`, so a dispatch rule can send each call to one of several agents, selected at random by weight. - [#2035](https://github.com/livekit/protocol/pull/2035) ([@hechen-eng](https://github.com/hechen-eng))
+
+## 1.55.0
+
+### Minor Changes
+
+- Add `candidate_protocol` to `ConnectionSettings` and `StartSession`, so a client can ask the SFU to prefer TCP or TLS candidates - [#2014](https://github.com/livekit/protocol/pull/2014) ([@boks1971](https://github.com/boks1971))
+
+- Add per-track subscription FEC protection through the optional UpdateTrackSettings.fec field, with disabled, adaptive, fixed, and minimum modes and low, medium, and high levels. - [#1987](https://github.com/livekit/protocol/pull/1987) ([@cloudwebrtc](https://github.com/cloudwebrtc))
+
+## 1.54.2
+
+### Patch Changes
+
+- Update the v1 thread schema for shared partitions, ordered history, and millisecond timestamps. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+- AgentDB.Wire.Error: a numeric code, its name and a description; what each code means is agent-db's. - [#1983](https://github.com/livekit/protocol/pull/1983) ([@theomonnom](https://github.com/theomonnom))
+  AgentDB.Wire: Hello carries client_version; a frame is at most 16 MiB, both ways.
+
+- Dynacast support for data tracks. - [#1662](https://github.com/livekit/protocol/pull/1662) ([@ladvoc](https://github.com/ladvoc))
+
+- Restore function-call metadata on field 7 for approval identities, resumable tool and delegation state, and provider metadata, keeping incompatible legacy field 6 reserved. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+- Add the `DataChannelRpcConnectionClosed` (1506, "Connection closed") data channel RPC error code, used by the client SDKs when the caller's own room disconnects while a call is in flight - [#1973](https://github.com/livekit/protocol/pull/1973) ([@1egoman](https://github.com/1egoman))
+
+- Raise the SIP header value cap from 1 KB to 4 KB so carrier headers like Twilio's `X-Twilio-CallToken` (Immutable Call Forwarding token with SHAKEN/STIR PASSporTs, >1 KB) pass `CreateSIPParticipant` validation - [#1750](https://github.com/livekit/protocol/pull/1750) ([@rkfshakti](https://github.com/rkfshakti))
+
+- Preserve exact framework A2A task states and optional task labels in thread listings. - [#1885](https://github.com/livekit/protocol/pull/1885) ([@theomonnom](https://github.com/theomonnom))
+
+## 1.54.1
+
+### Patch Changes
+
+- Scope agent database access: `agentThread.sql` opens a covered thread's database, whose id is the thread's; `agentDatabase` reads, writes or deletes the standalone databases it lists, and creates or lists the project's. Remove `agent.databaseAdmin` and `AgentThread.Thread.database_id` - [#1969](https://github.com/livekit/protocol/pull/1969) ([@theomonnom](https://github.com/theomonnom))
+
+- Remove `FunctionCall.extra`: livekit-agents 1.7.0 to 1.8.8 fill it from their own `FunctionCall.extra` and fail to encode the session history. - [#1978](https://github.com/livekit/protocol/pull/1978) ([@theomonnom](https://github.com/theomonnom))
+
+- Add SIGNAL node type - [#1979](https://github.com/livekit/protocol/pull/1979) ([@paulwe](https://github.com/paulwe))
+
+- agent_simulation: choose the persona's model per run - [#1968](https://github.com/livekit/protocol/pull/1968) ([@u9g](https://github.com/u9g))
+
+- Remove unused full_snapshot from ParticipantUpdate - [#1971](https://github.com/livekit/protocol/pull/1971) ([@lukasIO](https://github.com/lukasIO))
+
+## 1.54.0
+
+### Minor Changes
+
+- SIP inbound trunks: add validation of allowed_addresses and a new strict validation mode for MatchTrunkIter. - [#1961](https://github.com/livekit/protocol/pull/1961) ([@alexfish8](https://github.com/alexfish8))
+
+### Patch Changes
+
+- Add self-hosted join counts and per-job join values (`origin`, dispatch trigger, worker kind, outcome, scope, latency) to the agents observability schema - [#1966](https://github.com/livekit/protocol/pull/1966) ([@boks1971](https://github.com/boks1971))
+
+- Add `lk.connector.requestTime` and `lk.connector.answerTime` connector participant attributes, with helpers to set and parse them - [#1956](https://github.com/livekit/protocol/pull/1956) ([@boks1971](https://github.com/boks1971))
+
+- Add `CreateJobTokenRequest` and `CreateJobTokenResponse` to the agent worker protocol, for a job to ask the server for an access token - [#1970](https://github.com/livekit/protocol/pull/1970) ([@davidzhao](https://github.com/davidzhao))
+  
+  Add `agent.ParseJobTokenClaims` and `agent.BuildJobToken`, which read the claims a job asks for strictly and sign a 10-minute job token; neither accepts `sha256` or `video.agent`
+
+- Add `thread_id` to `CreateAgentDispatchRequest`, `RoomAgentDispatch`, `AgentDispatch` and `Job`, the agent thread a dispatched job's call reads and writes - [#1958](https://github.com/livekit/protocol/pull/1958) ([@theomonnom](https://github.com/theomonnom))
+  
+  Add `guid.IsValidWithPrefix`, a strict check that an id is a prefix followed by exactly `guid.Size` characters of `guid.IDAlphabet`
+
+- Add `attempts`, `first_started_at` and `agent_failed_attempts_ns` to `JobState`, so every node that syncs a job sees how many attempts it took, when the first one started, and how long the attempts the agent's own code failed took - [#1949](https://github.com/livekit/protocol/pull/1949) ([@boks1971](https://github.com/boks1971))
+
+- Add `workers_asked` to `JobState`: how many workers were asked to take the current attempt, the one that took it included - [#1953](https://github.com/livekit/protocol/pull/1953) ([@boks1971](https://github.com/boks1971))
+
+- Add the `no_user` latency scope to the agents observability schema, for an agent join that no user waited for - [#1953](https://github.com/livekit/protocol/pull/1953) ([@boks1971](https://github.com/boks1971))
+
+- Add `full_snapshot` to `ParticipantUpdate`, set when the message lists every visible participant so clients can drop remote participants that are missing from it - [#1967](https://github.com/livekit/protocol/pull/1967) ([@lukasIO](https://github.com/lukasIO))
+
+- `SimulationRun.JobMetrics.Turn.entities`: each key-entity saying in the turn, with what the listener heard and whether it was recognized. - [#1894](https://github.com/livekit/protocol/pull/1894) ([@u9g](https://github.com/u9g))
+  `SimulationRun.JobMetrics.Turn.item_id`: the agent's chat item id for the turn's first message, so a turn can link to its place in the stored transcript.
+
+- Add `sip_source_call_id` to `CreateSIPParticipantRequest`, to forward the caller ID of a live inbound call (cloud only) - [#1960](https://github.com/livekit/protocol/pull/1960) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
+- Add the telemetry semantic-conventions registry under `otel/` - [#1866](https://github.com/livekit/protocol/pull/1866) ([@pblazej](https://github.com/pblazej))
+
+- Group generated Python telemetry attribute values in plain classes while preserving string values. - [#1881](https://github.com/livekit/protocol/pull/1881) ([@pblazej](https://github.com/pblazej))
+
+- Group generated TypeScript telemetry attribute values in const objects with matching union types. - [#1872](https://github.com/livekit/protocol/pull/1872) ([@lukasIO](https://github.com/lukasIO))
+
 ## 1.53.4
 
 ### Patch Changes

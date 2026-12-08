@@ -31,6 +31,7 @@ var (
 				Secret:               "LONG_SECRET_STRING",
 				AssumeRoleExternalId: "EXTERNAL_ID",
 				SessionToken:         "SESSION_TOKEN",
+				Proxy:                &livekit.ProxyConfig{Password: "PROXY_PASSWORD"},
 			},
 		},
 	}
@@ -48,6 +49,7 @@ var (
 		Output: &livekit.SegmentedFileOutput_Gcp{
 			Gcp: &livekit.GCPUpload{
 				Credentials: "CREDENTIALS",
+				Proxy:       &livekit.ProxyConfig{Password: "PROXY_PASSWORD"},
 			},
 		},
 	}
@@ -70,6 +72,7 @@ func TestRedactUpload(t *testing.T) {
 	require.Equal(t, "{secret}", cl.(*livekit.EncodedFileOutput).Output.(*livekit.EncodedFileOutput_S3).S3.Secret)
 	require.Equal(t, "{external_id}", cl.(*livekit.EncodedFileOutput).Output.(*livekit.EncodedFileOutput_S3).S3.AssumeRoleExternalId)
 	require.Equal(t, "{session_token}", cl.(*livekit.EncodedFileOutput).Output.(*livekit.EncodedFileOutput_S3).S3.SessionToken)
+	require.Equal(t, "{proxy_password}", cl.(*livekit.EncodedFileOutput).Output.(*livekit.EncodedFileOutput_S3).S3.Proxy.Password)
 
 	sessionTokenOnly := &livekit.EncodedFileOutput{
 		Output: &livekit.EncodedFileOutput_S3{
@@ -95,6 +98,7 @@ func TestRedactUpload(t *testing.T) {
 	RedactUpload(cl.(UploadRequest))
 
 	require.Equal(t, "{credentials}", cl.(*livekit.SegmentedFileOutput).Output.(*livekit.SegmentedFileOutput_Gcp).Gcp.Credentials)
+	require.Equal(t, "{proxy_password}", cl.(*livekit.SegmentedFileOutput).Output.(*livekit.SegmentedFileOutput_Gcp).Gcp.Proxy.Password)
 
 	cl = proto.Clone(directFile)
 	RedactUpload(cl.(UploadRequest))
