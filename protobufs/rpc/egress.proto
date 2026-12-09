@@ -82,6 +82,8 @@ message StartEgressRequest {
   bool cloud_backup_enabled = 10;
   double estimated_cpu = 14;
   int32 retry_count = 15;
+  // Start a replay export without sending EgressReady first.
+  bool skip_replay_ready = 19;
 }
 
 message ListActiveEgressRequest {}

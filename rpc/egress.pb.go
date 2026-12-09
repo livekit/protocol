@@ -63,8 +63,10 @@ type StartEgressRequest struct {
 	CloudBackupEnabled bool    `protobuf:"varint,10,opt,name=cloud_backup_enabled,json=cloudBackupEnabled,proto3" json:"cloud_backup_enabled,omitempty"`
 	EstimatedCpu       float64 `protobuf:"fixed64,14,opt,name=estimated_cpu,json=estimatedCpu,proto3" json:"estimated_cpu,omitempty"`
 	RetryCount         int32   `protobuf:"varint,15,opt,name=retry_count,json=retryCount,proto3" json:"retry_count,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Start a replay export without sending EgressReady first.
+	SkipReplayReady bool `protobuf:"varint,19,opt,name=skip_replay_ready,json=skipReplayReady,proto3" json:"skip_replay_ready,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *StartEgressRequest) Reset() {
@@ -221,6 +223,13 @@ func (x *StartEgressRequest) GetRetryCount() int32 {
 		return x.RetryCount
 	}
 	return 0
+}
+
+func (x *StartEgressRequest) GetSkipReplayReady() bool {
+	if x != nil {
+		return x.SkipReplayReady
+	}
+	return false
 }
 
 type isStartEgressRequest_Request interface {
@@ -459,7 +468,7 @@ var File_rpc_egress_proto protoreflect.FileDescriptor
 
 const file_rpc_egress_proto_rawDesc = "" +
 	"\n" +
-	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\xed\x05\n" +
+	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\x99\x06\n" +
 	"\x12StartEgressRequest\x12(\n" +
 	"\tegress_id\x18\x01 \x01(\tB\v\xbaP\begressIDR\begressId\x125\n" +
 	"\x06egress\x18\x10 \x01(\v2\x1b.livekit.StartEgressRequestH\x00R\x06egress\x126\n" +
@@ -477,7 +486,8 @@ const file_rpc_egress_proto_rawDesc = "" +
 	" \x01(\bR\x12cloudBackupEnabled\x12#\n" +
 	"\restimated_cpu\x18\x0e \x01(\x01R\festimatedCpu\x12\x1f\n" +
 	"\vretry_count\x18\x0f \x01(\x05R\n" +
-	"retryCountB\t\n" +
+	"retryCount\x12*\n" +
+	"\x11skip_replay_ready\x18\x13 \x01(\bR\x0fskipReplayReadyB\t\n" +
 	"\arequest\"\x19\n" +
 	"\x17ListActiveEgressRequest\"9\n" +
 	"\x18ListActiveEgressResponse\x12\x1d\n" +
