@@ -84,6 +84,8 @@ message StartEgressRequest {
   int32 retry_count = 15;
   // Start a replay export without sending EgressReady first.
   bool skip_replay_ready = 19;
+  // Start time in Unix nanoseconds to use instead of the current time for output names and EgressInfo.started_at. Zero means now.
+  int64 started_at = 20;
 }
 
 message ListActiveEgressRequest {}

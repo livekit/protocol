@@ -65,8 +65,10 @@ type StartEgressRequest struct {
 	RetryCount         int32   `protobuf:"varint,15,opt,name=retry_count,json=retryCount,proto3" json:"retry_count,omitempty"`
 	// Start a replay export without sending EgressReady first.
 	SkipReplayReady bool `protobuf:"varint,19,opt,name=skip_replay_ready,json=skipReplayReady,proto3" json:"skip_replay_ready,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Start time in Unix nanoseconds to use instead of the current time for output names and EgressInfo.started_at. Zero means now.
+	StartedAt     int64 `protobuf:"varint,20,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartEgressRequest) Reset() {
@@ -230,6 +232,13 @@ func (x *StartEgressRequest) GetSkipReplayReady() bool {
 		return x.SkipReplayReady
 	}
 	return false
+}
+
+func (x *StartEgressRequest) GetStartedAt() int64 {
+	if x != nil {
+		return x.StartedAt
+	}
+	return 0
 }
 
 type isStartEgressRequest_Request interface {
@@ -468,7 +477,7 @@ var File_rpc_egress_proto protoreflect.FileDescriptor
 
 const file_rpc_egress_proto_rawDesc = "" +
 	"\n" +
-	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\x99\x06\n" +
+	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\xb8\x06\n" +
 	"\x12StartEgressRequest\x12(\n" +
 	"\tegress_id\x18\x01 \x01(\tB\v\xbaP\begressIDR\begressId\x125\n" +
 	"\x06egress\x18\x10 \x01(\v2\x1b.livekit.StartEgressRequestH\x00R\x06egress\x126\n" +
@@ -487,7 +496,9 @@ const file_rpc_egress_proto_rawDesc = "" +
 	"\restimated_cpu\x18\x0e \x01(\x01R\festimatedCpu\x12\x1f\n" +
 	"\vretry_count\x18\x0f \x01(\x05R\n" +
 	"retryCount\x12*\n" +
-	"\x11skip_replay_ready\x18\x13 \x01(\bR\x0fskipReplayReadyB\t\n" +
+	"\x11skip_replay_ready\x18\x13 \x01(\bR\x0fskipReplayReady\x12\x1d\n" +
+	"\n" +
+	"started_at\x18\x14 \x01(\x03R\tstartedAtB\t\n" +
 	"\arequest\"\x19\n" +
 	"\x17ListActiveEgressRequest\"9\n" +
 	"\x18ListActiveEgressResponse\x12\x1d\n" +
