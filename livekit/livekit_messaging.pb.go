@@ -957,15 +957,9 @@ type SendMessageRequest struct {
 	To string `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
 	// Number to send from. Optional when the trunk names a sender pool,
 	// like a Twilio Messaging Service. Overrides the pool when set.
-	From string `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
-	Body string `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
-	// If false, this message is not added to a Thread, either because it
-	// has already been recorded to a Thread prior to this step, or
-	// because the user doesn't care about history (e.g. "DO NOT REPLY" messages)
-	RecordInThread bool `protobuf:"varint,5,opt,name=record_in_thread,json=recordInThread,proto3" json:"record_in_thread,omitempty"`
-	// Required when record_in_thread is false. When unspecified, the
-	// message goes out on the channel last used in the thread.
-	Channel       MessagingChannel `protobuf:"varint,6,opt,name=channel,proto3,enum=livekit.MessagingChannel" json:"channel,omitempty"`
+	From          string           `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
+	Body          string           `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	Channel       MessagingChannel `protobuf:"varint,5,opt,name=channel,proto3,enum=livekit.MessagingChannel" json:"channel,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1028,13 +1022,6 @@ func (x *SendMessageRequest) GetBody() string {
 	return ""
 }
 
-func (x *SendMessageRequest) GetRecordInThread() bool {
-	if x != nil {
-		return x.RecordInThread
-	}
-	return false
-}
-
 func (x *SendMessageRequest) GetChannel() MessagingChannel {
 	if x != nil {
 		return x.Channel
@@ -1043,14 +1030,11 @@ func (x *SendMessageRequest) GetChannel() MessagingChannel {
 }
 
 type SendMessageResponse struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	MessageId string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
-	// Empty when the message was not recorded in a thread.
-	ThreadId string `protobuf:"bytes,2,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// A long body can be split by LK into several parts.
-	Parts []*SendMessagePart `protobuf:"bytes,3,rep,name=parts,proto3" json:"parts,omitempty"`
-	// Total segments over all parts.
-	Segments      int32 `protobuf:"varint,4,opt,name=segments,proto3" json:"segments,omitempty"`
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	MessageId         string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	ProviderMessageId string                 `protobuf:"bytes,2,opt,name=provider_message_id,json=providerMessageId,proto3" json:"provider_message_id,omitempty"`
+	// Number of segments the provider bills for this message.
+	Segments      int32 `protobuf:"varint,3,opt,name=segments,proto3" json:"segments,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1092,84 +1076,14 @@ func (x *SendMessageResponse) GetMessageId() string {
 	return ""
 }
 
-func (x *SendMessageResponse) GetThreadId() string {
-	if x != nil {
-		return x.ThreadId
-	}
-	return ""
-}
-
-func (x *SendMessageResponse) GetParts() []*SendMessagePart {
-	if x != nil {
-		return x.Parts
-	}
-	return nil
-}
-
-func (x *SendMessageResponse) GetSegments() int32 {
-	if x != nil {
-		return x.Segments
-	}
-	return 0
-}
-
-type SendMessagePart struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Position of this part in the message, starting at 1.
-	Part              int32  `protobuf:"varint,1,opt,name=part,proto3" json:"part,omitempty"`
-	ProviderMessageId string `protobuf:"bytes,2,opt,name=provider_message_id,json=providerMessageId,proto3" json:"provider_message_id,omitempty"`
-	// A single part can be split furthermore by the provider. This represents
-	// this split, i.e. the number of segments the provider bills for this part.
-	Segments      int32 `protobuf:"varint,3,opt,name=segments,proto3" json:"segments,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SendMessagePart) Reset() {
-	*x = SendMessagePart{}
-	mi := &file_livekit_messaging_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SendMessagePart) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SendMessagePart) ProtoMessage() {}
-
-func (x *SendMessagePart) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_messaging_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SendMessagePart.ProtoReflect.Descriptor instead.
-func (*SendMessagePart) Descriptor() ([]byte, []int) {
-	return file_livekit_messaging_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *SendMessagePart) GetPart() int32 {
-	if x != nil {
-		return x.Part
-	}
-	return 0
-}
-
-func (x *SendMessagePart) GetProviderMessageId() string {
+func (x *SendMessageResponse) GetProviderMessageId() string {
 	if x != nil {
 		return x.ProviderMessageId
 	}
 	return ""
 }
 
-func (x *SendMessagePart) GetSegments() int32 {
+func (x *SendMessageResponse) GetSegments() int32 {
 	if x != nil {
 		return x.Segments
 	}
@@ -1231,22 +1145,16 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x1bDeleteMessagingTrunkRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\"M\n" +
 	"\x1cDeleteMessagingTrunkResponse\x12-\n" +
-	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\x94\x02\n" +
+	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\xea\x01\n" +
 	"\x12SendMessageRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\x12\x0e\n" +
 	"\x02to\x18\x02 \x01(\tR\x02to\x12\x12\n" +
 	"\x04from\x18\x03 \x01(\tR\x04from\x128\n" +
-	"\x04body\x18\x04 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body\x12(\n" +
-	"\x10record_in_thread\x18\x05 \x01(\bR\x0erecordInThread\x123\n" +
-	"\achannel\x18\x06 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\"\xb8\x01\n" +
+	"\x04body\x18\x04 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body\x123\n" +
+	"\achannel\x18\x05 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\"\xa4\x01\n" +
 	"\x13SendMessageResponse\x12+\n" +
 	"\n" +
-	"message_id\x18\x01 \x01(\tB\f\xbaP\tmessageIDR\tmessageId\x12(\n" +
-	"\tthread_id\x18\x02 \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x12.\n" +
-	"\x05parts\x18\x03 \x03(\v2\x18.livekit.SendMessagePartR\x05parts\x12\x1a\n" +
-	"\bsegments\x18\x04 \x01(\x05R\bsegments\"\x87\x01\n" +
-	"\x0fSendMessagePart\x12\x12\n" +
-	"\x04part\x18\x01 \x01(\x05R\x04part\x12D\n" +
+	"message_id\x18\x01 \x01(\tB\f\xbaP\tmessageIDR\tmessageId\x12D\n" +
 	"\x13provider_message_id\x18\x02 \x01(\tB\x14\xbaP\x11providerMessageIDR\x11providerMessageId\x12\x1a\n" +
 	"\bsegments\x18\x03 \x01(\x05R\bsegments*P\n" +
 	"\x10MessagingChannel\x12!\n" +
@@ -1286,7 +1194,7 @@ func file_livekit_messaging_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_messaging_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_livekit_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
+var file_livekit_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_livekit_messaging_proto_goTypes = []any{
 	(MessagingChannel)(0),                // 0: livekit.MessagingChannel
 	(MessageStatus)(0),                   // 1: livekit.MessageStatus
@@ -1306,43 +1214,41 @@ var file_livekit_messaging_proto_goTypes = []any{
 	(*DeleteMessagingTrunkResponse)(nil), // 15: livekit.DeleteMessagingTrunkResponse
 	(*SendMessageRequest)(nil),           // 16: livekit.SendMessageRequest
 	(*SendMessageResponse)(nil),          // 17: livekit.SendMessageResponse
-	(*SendMessagePart)(nil),              // 18: livekit.SendMessagePart
-	(*timestamppb.Timestamp)(nil),        // 19: google.protobuf.Timestamp
-	(*Pagination)(nil),                   // 20: livekit.Pagination
+	(*timestamppb.Timestamp)(nil),        // 18: google.protobuf.Timestamp
+	(*Pagination)(nil),                   // 19: livekit.Pagination
 }
 var file_livekit_messaging_proto_depIdxs = []int32{
 	3,  // 0: livekit.MessagingTrunk.twilio:type_name -> livekit.TwilioMessagingConfig
 	4,  // 1: livekit.MessagingTrunk.inbound:type_name -> livekit.MessagingInboundOptions
 	5,  // 2: livekit.MessagingTrunk.outbound:type_name -> livekit.MessagingOutboundOptions
-	19, // 3: livekit.MessagingTrunk.created_at:type_name -> google.protobuf.Timestamp
-	19, // 4: livekit.MessagingTrunk.updated_at:type_name -> google.protobuf.Timestamp
+	18, // 3: livekit.MessagingTrunk.created_at:type_name -> google.protobuf.Timestamp
+	18, // 4: livekit.MessagingTrunk.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 5: livekit.CreateMessagingTrunkRequest.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 6: livekit.CreateMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 7: livekit.UpdateMessagingTrunkRequest.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 8: livekit.UpdateMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 9: livekit.GetMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
-	20, // 10: livekit.ListMessagingTrunkRequest.page:type_name -> livekit.Pagination
+	19, // 10: livekit.ListMessagingTrunkRequest.page:type_name -> livekit.Pagination
 	2,  // 11: livekit.ListMessagingTrunkResponse.items:type_name -> livekit.MessagingTrunk
 	2,  // 12: livekit.DeleteMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
 	0,  // 13: livekit.SendMessageRequest.channel:type_name -> livekit.MessagingChannel
-	18, // 14: livekit.SendMessageResponse.parts:type_name -> livekit.SendMessagePart
-	6,  // 15: livekit.Messaging.CreateMessagingTrunk:input_type -> livekit.CreateMessagingTrunkRequest
-	8,  // 16: livekit.Messaging.UpdateMessagingTrunk:input_type -> livekit.UpdateMessagingTrunkRequest
-	10, // 17: livekit.Messaging.GetMessagingTrunk:input_type -> livekit.GetMessagingTrunkRequest
-	12, // 18: livekit.Messaging.ListMessagingTrunk:input_type -> livekit.ListMessagingTrunkRequest
-	14, // 19: livekit.Messaging.DeleteMessagingTrunk:input_type -> livekit.DeleteMessagingTrunkRequest
-	16, // 20: livekit.Messaging.SendMessage:input_type -> livekit.SendMessageRequest
-	7,  // 21: livekit.Messaging.CreateMessagingTrunk:output_type -> livekit.CreateMessagingTrunkResponse
-	9,  // 22: livekit.Messaging.UpdateMessagingTrunk:output_type -> livekit.UpdateMessagingTrunkResponse
-	11, // 23: livekit.Messaging.GetMessagingTrunk:output_type -> livekit.GetMessagingTrunkResponse
-	13, // 24: livekit.Messaging.ListMessagingTrunk:output_type -> livekit.ListMessagingTrunkResponse
-	15, // 25: livekit.Messaging.DeleteMessagingTrunk:output_type -> livekit.DeleteMessagingTrunkResponse
-	17, // 26: livekit.Messaging.SendMessage:output_type -> livekit.SendMessageResponse
-	21, // [21:27] is the sub-list for method output_type
-	15, // [15:21] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	6,  // 14: livekit.Messaging.CreateMessagingTrunk:input_type -> livekit.CreateMessagingTrunkRequest
+	8,  // 15: livekit.Messaging.UpdateMessagingTrunk:input_type -> livekit.UpdateMessagingTrunkRequest
+	10, // 16: livekit.Messaging.GetMessagingTrunk:input_type -> livekit.GetMessagingTrunkRequest
+	12, // 17: livekit.Messaging.ListMessagingTrunk:input_type -> livekit.ListMessagingTrunkRequest
+	14, // 18: livekit.Messaging.DeleteMessagingTrunk:input_type -> livekit.DeleteMessagingTrunkRequest
+	16, // 19: livekit.Messaging.SendMessage:input_type -> livekit.SendMessageRequest
+	7,  // 20: livekit.Messaging.CreateMessagingTrunk:output_type -> livekit.CreateMessagingTrunkResponse
+	9,  // 21: livekit.Messaging.UpdateMessagingTrunk:output_type -> livekit.UpdateMessagingTrunkResponse
+	11, // 22: livekit.Messaging.GetMessagingTrunk:output_type -> livekit.GetMessagingTrunkResponse
+	13, // 23: livekit.Messaging.ListMessagingTrunk:output_type -> livekit.ListMessagingTrunkResponse
+	15, // 24: livekit.Messaging.DeleteMessagingTrunk:output_type -> livekit.DeleteMessagingTrunkResponse
+	17, // 25: livekit.Messaging.SendMessage:output_type -> livekit.SendMessageResponse
+	20, // [20:26] is the sub-list for method output_type
+	14, // [14:20] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_livekit_messaging_proto_init() }
@@ -1360,7 +1266,7 @@ func file_livekit_messaging_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_messaging_proto_rawDesc), len(file_livekit_messaging_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   17,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

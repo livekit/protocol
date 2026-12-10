@@ -32,6 +32,7 @@ service Messaging {
   rpc ListMessagingTrunk(ListMessagingTrunkRequest) returns (ListMessagingTrunkResponse);
   rpc DeleteMessagingTrunk(DeleteMessagingTrunkRequest) returns (DeleteMessagingTrunkResponse);
 
+  // Call this through the agent server, not directly.
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
 }
 
@@ -181,36 +182,12 @@ message SendMessageRequest {
     (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
   ];
 
-  // If true, this message will be added to its corresponding Thread. 
-  // Only possible if there's a dispatch rule associated with the 
-  // messaging trunk or number sending the message. If there's no 
-  // dispatch rule, and record_in_thread is true, an error is returned.
-  
-  // If false, this message is not added to a Thread, either because it 
-  // has already been recorded to a Thread prior to this step, or 
-  // because the user doesn't care about history (e.g. "DO NOT REPLY" messages)
-  bool record_in_thread = 5;
-
-  // Required when record_in_thread is false. When unspecified, the
-  // message goes out on the channel last used in the thread.
-  MessagingChannel channel = 6;
+  MessagingChannel channel = 5;
 }
 
 message SendMessageResponse {
   string message_id = 1 [(logger.name) = "messageID"];
-  // Empty when the message was not recorded in a thread.
-  string thread_id = 2 [(logger.name) = "threadID"];
-  // A long body can be split by LK into several parts.
-  repeated SendMessagePart parts = 3;
-  // Total segments over all parts.
-  int32 segments = 4;
-}
-
-message SendMessagePart {
-  // Position of this part in the message, starting at 1.
-  int32 part = 1;
   string provider_message_id = 2 [(logger.name) = "providerMessageID"];
-  // A single part can be split furthermore by the provider. This represents
-  // this split, i.e. the number of segments the provider bills for this part.
+  // Number of segments the provider bills for this message.
   int32 segments = 3;
 }
