@@ -329,7 +329,9 @@ func (x *RoomAgent) GetDispatches() []*RoomAgentDispatch {
 type ListRoomsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// when set, will only return rooms with name match
-	Names         []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	Names []string `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	// when set, will only return rooms hosted on nodes that are draining (shutting down)
+	DrainingOnly  bool `protobuf:"varint,2,opt,name=draining_only,json=drainingOnly,proto3" json:"draining_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -369,6 +371,13 @@ func (x *ListRoomsRequest) GetNames() []string {
 		return x.Names
 	}
 	return nil
+}
+
+func (x *ListRoomsRequest) GetDrainingOnly() bool {
+	if x != nil {
+		return x.DrainingOnly
+	}
+	return false
 }
 
 type ListRoomsResponse struct {
@@ -1680,9 +1689,10 @@ const file_livekit_room_proto_rawDesc = "" +
 	"\tRoomAgent\x12:\n" +
 	"\n" +
 	"dispatches\x18\x01 \x03(\v2\x1a.livekit.RoomAgentDispatchR\n" +
-	"dispatches\"(\n" +
+	"dispatches\"M\n" +
 	"\x10ListRoomsRequest\x12\x14\n" +
-	"\x05names\x18\x01 \x03(\tR\x05names\"8\n" +
+	"\x05names\x18\x01 \x03(\tR\x05names\x12#\n" +
+	"\rdraining_only\x18\x02 \x01(\bR\fdrainingOnly\"8\n" +
 	"\x11ListRoomsResponse\x12#\n" +
 	"\x05rooms\x18\x01 \x03(\v2\r.livekit.RoomR\x05rooms\"'\n" +
 	"\x11DeleteRoomRequest\x12\x12\n" +
