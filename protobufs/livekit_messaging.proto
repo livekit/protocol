@@ -188,6 +188,4 @@ message SendMessageRequest {
 message SendMessageResponse {
   string message_id = 1 [(logger.name) = "messageID"];
   string provider_message_id = 2 [(logger.name) = "providerMessageID"];
-  // Number of segments the provider bills for this message.
-  int32 segments = 3;
 }

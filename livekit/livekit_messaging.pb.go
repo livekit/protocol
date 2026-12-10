@@ -1033,10 +1033,8 @@ type SendMessageResponse struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	MessageId         string                 `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	ProviderMessageId string                 `protobuf:"bytes,2,opt,name=provider_message_id,json=providerMessageId,proto3" json:"provider_message_id,omitempty"`
-	// Number of segments the provider bills for this message.
-	Segments      int32 `protobuf:"varint,3,opt,name=segments,proto3" json:"segments,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *SendMessageResponse) Reset() {
@@ -1081,13 +1079,6 @@ func (x *SendMessageResponse) GetProviderMessageId() string {
 		return x.ProviderMessageId
 	}
 	return ""
-}
-
-func (x *SendMessageResponse) GetSegments() int32 {
-	if x != nil {
-		return x.Segments
-	}
-	return 0
 }
 
 var File_livekit_messaging_proto protoreflect.FileDescriptor
@@ -1151,12 +1142,11 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x02to\x18\x02 \x01(\tR\x02to\x12\x12\n" +
 	"\x04from\x18\x03 \x01(\tR\x04from\x128\n" +
 	"\x04body\x18\x04 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body\x123\n" +
-	"\achannel\x18\x05 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\"\xa4\x01\n" +
+	"\achannel\x18\x05 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\"\x88\x01\n" +
 	"\x13SendMessageResponse\x12+\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tB\f\xbaP\tmessageIDR\tmessageId\x12D\n" +
-	"\x13provider_message_id\x18\x02 \x01(\tB\x14\xbaP\x11providerMessageIDR\x11providerMessageId\x12\x1a\n" +
-	"\bsegments\x18\x03 \x01(\x05R\bsegments*P\n" +
+	"\x13provider_message_id\x18\x02 \x01(\tB\x14\xbaP\x11providerMessageIDR\x11providerMessageId*P\n" +
 	"\x10MessagingChannel\x12!\n" +
 	"\x1dMESSAGING_CHANNEL_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15MESSAGING_CHANNEL_SMS\x10\x01*\xd2\x02\n" +
