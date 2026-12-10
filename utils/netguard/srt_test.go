@@ -19,6 +19,7 @@ import (
 	"errors"
 	"net"
 	"net/netip"
+	"strings"
 	"testing"
 	"time"
 )
@@ -111,8 +112,11 @@ func TestResolveHostHonoursContext(t *testing.T) {
 		<-ctx.Done()
 		return nil, ctx.Err()
 	})
-	if _, err := ResolveHost(ctx, blocking, "public.example"); !errors.Is(err, ErrUnresolvedHost) {
-		t.Fatalf("ResolveHost with a cancelled context = %v, want %v", err, ErrUnresolvedHost)
+	for name, r := range map[string]Resolver{"fake": blocking, "default": nil} {
+		_, err := ResolveHost(ctx, r, "unresolved.invalid")
+		if !errors.Is(err, ErrResolverUnavailable) || !errors.Is(err, context.Canceled) || errors.Is(err, ErrUnresolvedHost) {
+			t.Errorf("%s resolver: ResolveHost with a canceled context = %v, want %v wrapping %v", name, err, ErrResolverUnavailable, context.Canceled)
+		}
 	}
 }
 
@@ -185,6 +189,21 @@ func TestPinSRTURL(t *testing.T) {
 		got, err := PinSRTURL(context.Background(), testResolver, tc.url)
 		if !errors.Is(err, tc.err) {
 			t.Errorf("PinSRTURL(%q) = %q, %v, want %v", tc.url, got, err, tc.err)
+		}
+	}
+}
+
+func TestPinSRTURLErrorsOmitSecrets(t *testing.T) {
+	for _, rawURL := range []string{
+		"srt://public.example:port?streamid=publish:SECRET&passphrase=SECRET",
+		"srt://public example:9000?streamid=publish:SECRET&passphrase=SECRET",
+		"srt://public.example:9000?passphrase:SECRET",
+	} {
+		_, err := PinSRTURL(context.Background(), testResolver, rawURL)
+		if !errors.Is(err, ErrInvalidSRTURL) {
+			t.Errorf("PinSRTURL(%q) error = %v, want %v", rawURL, err, ErrInvalidSRTURL)
+		} else if strings.Contains(err.Error(), "SECRET") {
+			t.Errorf("PinSRTURL(%q) error %q contains the URL's secrets", rawURL, err)
 		}
 	}
 }

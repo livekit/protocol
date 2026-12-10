@@ -51,6 +51,11 @@ var droppedSRTOptions = map[string]bool{
 func PinSRTURL(ctx context.Context, r Resolver, rawURL string) (string, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
+		// url.Error quotes the whole URL, including its streamid and passphrase.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
 		return "", fmt.Errorf("%w: %w", ErrInvalidSRTURL, err)
 	}
 	if u.Scheme != "srt" {
@@ -97,7 +102,7 @@ func parseSRTQuery(rawQuery string) ([]string, error) {
 		}
 		rawKey, rawValue, ok := strings.Cut(part, "=")
 		if !ok {
-			return nil, fmt.Errorf("%w: option %q has no value", ErrInvalidSRTURL, rawKey)
+			return nil, fmt.Errorf("%w: option has no value", ErrInvalidSRTURL)
 		}
 		key, err := url.PathUnescape(rawKey)
 		if err != nil {

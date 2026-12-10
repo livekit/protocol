@@ -32,8 +32,8 @@ const LookupTimeout = 5 * time.Second
 // ErrUnresolvedHost marks a host name that did not resolve to any address.
 var ErrUnresolvedHost = errors.New("host did not resolve")
 
-// ErrResolverUnavailable marks a lookup that timed out or failed temporarily,
-// so the same host may resolve on a later attempt.
+// ErrResolverUnavailable marks a lookup that timed out, was canceled or failed
+// temporarily, so the same host may resolve on a later attempt.
 var ErrResolverUnavailable = errors.New("host lookup unavailable")
 
 // Resolver looks up host names. *net.Resolver satisfies it.
@@ -43,10 +43,11 @@ type Resolver interface {
 
 // ResolveHost resolves host and returns its first address. It fails with
 // ErrBlockedAddress if host fails CheckHost or any address is blocked, with
-// ErrResolverUnavailable if the lookup timed out or failed temporarily, and with
-// ErrUnresolvedHost if it failed otherwise or returned nothing. A nil r uses
-// net.DefaultResolver. A host name with non-ASCII characters is converted to
-// its IDNA ASCII form before it is checked and looked up, as GLib's resolver does.
+// ErrResolverUnavailable if the lookup timed out, was canceled or failed
+// temporarily, and with ErrUnresolvedHost if it failed otherwise or returned
+// nothing. A nil r uses net.DefaultResolver. A host name with non-ASCII
+// characters is converted to its IDNA ASCII form before it is checked and
+// looked up, as GLib's resolver does.
 func ResolveHost(ctx context.Context, r Resolver, host string) (netip.Addr, error) {
 	host, err := asciiHost(host)
 	if err != nil {
@@ -84,7 +85,7 @@ func isTemporaryLookupError(err error) bool {
 	if errors.As(err, &dnsErr) && (dnsErr.IsTimeout || dnsErr.IsTemporary) {
 		return true
 	}
-	return errors.Is(err, context.DeadlineExceeded)
+	return errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)
 }
 
 func asciiHost(host string) (string, error) {
