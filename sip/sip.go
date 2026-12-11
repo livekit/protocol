@@ -295,15 +295,16 @@ const noRoomNameLimit = math.MaxInt
 // The user part of a SIP URI has no length limit, and some carriers put long data in it.
 // A long num is cut, and a hash of the full value keeps the result unique.
 func fitRoomNumber(num string, limit int) string {
-	const hashLen = 16
-	if len(num) <= limit || limit <= hashLen {
+	// hashHexLen is the length of the hash suffix in hex characters: 2 for each byte of the hash.
+	const hashHexLen = 16
+	if len(num) <= limit || limit <= hashHexLen {
 		// It fits, or there is no space to shorten it in a useful way.
 		return num
 	}
 	h := sha256.Sum256([]byte(num))
 	// The cut can split a multi-byte character.
-	head := strings.ToValidUTF8(num[:limit-hashLen-1], "")
-	return head + "_" + hex.EncodeToString(h[:hashLen/2])
+	head := strings.ToValidUTF8(num[:limit-hashHexLen-1], "")
+	return head + "_" + hex.EncodeToString(h[:hashHexLen/2])
 }
 
 // GetPinAndRoom returns a room name/prefix and the pin for a dispatch rule. Just a convenience wrapper.
