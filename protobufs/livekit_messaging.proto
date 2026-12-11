@@ -32,6 +32,12 @@ service Messaging {
   rpc ListMessagingTrunk(ListMessagingTrunkRequest) returns (ListMessagingTrunkResponse);
   rpc DeleteMessagingTrunk(DeleteMessagingTrunkRequest) returns (DeleteMessagingTrunkResponse);
 
+  rpc CreateMessagingDispatchRule(CreateMessagingDispatchRuleRequest) returns (CreateMessagingDispatchRuleResponse);
+  rpc UpdateMessagingDispatchRule(UpdateMessagingDispatchRuleRequest) returns (UpdateMessagingDispatchRuleResponse);
+  rpc GetMessagingDispatchRule(GetMessagingDispatchRuleRequest) returns (GetMessagingDispatchRuleResponse);
+  rpc ListMessagingDispatchRule(ListMessagingDispatchRuleRequest) returns (ListMessagingDispatchRuleResponse);
+  rpc DeleteMessagingDispatchRule(DeleteMessagingDispatchRuleRequest) returns (DeleteMessagingDispatchRuleResponse);
+
   // Call this through the agent server, not directly.
   rpc SendMessage(SendMessageRequest) returns (SendMessageResponse);
 }
@@ -168,6 +174,79 @@ message DeleteMessagingTrunkRequest {
 message DeleteMessagingTrunkResponse {
   // The deleted trunk.
   MessagingTrunk trunk = 1;
+}
+
+// MessagingDispatchRule picks the agent that receives inbound messages.
+message MessagingDispatchRule {
+  string messaging_dispatch_rule_id = 1 [(logger.name) = "messagingDispatchRuleID"];
+  string name = 2;
+
+  // Trunks this rule applies to. Empty means every trunk in the project.
+  repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
+  // Receiving numbers this rule applies to, in E.164. Empty means every number.
+  // Only supported for LiveKit phone numbers.
+  repeated string numbers = 4;
+
+  string agent_name = 5;
+  // Empty means the default deployment.
+  string agent_deployment = 6;
+  // Name of the endpoint on the agent that receives the message.
+  string endpoint = 7;
+
+  bool disabled = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+message CreateMessagingDispatchRuleRequest {
+  MessagingDispatchRule rule = 1;
+}
+
+message CreateMessagingDispatchRuleResponse {
+  MessagingDispatchRule rule = 1;
+}
+
+message UpdateMessagingDispatchRuleRequest {
+  string messaging_dispatch_rule_id = 1 [(logger.name) = "messagingDispatchRuleID"];
+  // Replaces the rule.
+  MessagingDispatchRule rule = 2;
+}
+
+message UpdateMessagingDispatchRuleResponse {
+  MessagingDispatchRule rule = 1;
+}
+
+message GetMessagingDispatchRuleRequest {
+  string messaging_dispatch_rule_id = 1 [(logger.name) = "messagingDispatchRuleID"];
+}
+
+message GetMessagingDispatchRuleResponse {
+  MessagingDispatchRule rule = 1;
+}
+
+// ListMessagingDispatchRuleRequest lists rules for given filters. If no filters are set, all rules are listed.
+message ListMessagingDispatchRuleRequest {
+  Pagination page = 1;
+  // Rule IDs to list. If this option is set, the response will contain rules in the same order.
+  // If any of the rules is missing, a nil item in that position will be sent in the response.
+  repeated string messaging_dispatch_rule_ids = 2 [(logger.name) = "messagingDispatchRuleIDs"];
+  // Only list rules that apply to one of the trunk IDs, including rules for every trunk.
+  repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
+  // Only list rules that apply to one of the numbers, including rules for every number.
+  repeated string numbers = 4;
+}
+
+message ListMessagingDispatchRuleResponse {
+  repeated MessagingDispatchRule items = 1;
+}
+
+message DeleteMessagingDispatchRuleRequest {
+  string messaging_dispatch_rule_id = 1 [(logger.name) = "messagingDispatchRuleID"];
+}
+
+message DeleteMessagingDispatchRuleResponse {
+  // The deleted rule.
+  MessagingDispatchRule rule = 1;
 }
 
 message SendMessageRequest {

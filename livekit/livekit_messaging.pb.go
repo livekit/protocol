@@ -950,6 +950,607 @@ func (x *DeleteMessagingTrunkResponse) GetTrunk() *MessagingTrunk {
 	return nil
 }
 
+// MessagingDispatchRule picks the agent that receives inbound messages.
+type MessagingDispatchRule struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	MessagingDispatchRuleId string                 `protobuf:"bytes,1,opt,name=messaging_dispatch_rule_id,json=messagingDispatchRuleId,proto3" json:"messaging_dispatch_rule_id,omitempty"`
+	Name                    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	// Trunks this rule applies to. Empty means every trunk in the project.
+	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
+	// Receiving numbers this rule applies to, in E.164. Empty means every number.
+	// Only supported for LiveKit phone numbers.
+	Numbers   []string `protobuf:"bytes,4,rep,name=numbers,proto3" json:"numbers,omitempty"`
+	AgentName string   `protobuf:"bytes,5,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
+	// Empty means the default deployment.
+	AgentDeployment string `protobuf:"bytes,6,opt,name=agent_deployment,json=agentDeployment,proto3" json:"agent_deployment,omitempty"`
+	// Name of the endpoint on the agent that receives the message.
+	Endpoint      string                 `protobuf:"bytes,7,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Disabled      bool                   `protobuf:"varint,8,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MessagingDispatchRule) Reset() {
+	*x = MessagingDispatchRule{}
+	mi := &file_livekit_messaging_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessagingDispatchRule) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessagingDispatchRule) ProtoMessage() {}
+
+func (x *MessagingDispatchRule) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MessagingDispatchRule.ProtoReflect.Descriptor instead.
+func (*MessagingDispatchRule) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *MessagingDispatchRule) GetMessagingDispatchRuleId() string {
+	if x != nil {
+		return x.MessagingDispatchRuleId
+	}
+	return ""
+}
+
+func (x *MessagingDispatchRule) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *MessagingDispatchRule) GetMessagingTrunkIds() []string {
+	if x != nil {
+		return x.MessagingTrunkIds
+	}
+	return nil
+}
+
+func (x *MessagingDispatchRule) GetNumbers() []string {
+	if x != nil {
+		return x.Numbers
+	}
+	return nil
+}
+
+func (x *MessagingDispatchRule) GetAgentName() string {
+	if x != nil {
+		return x.AgentName
+	}
+	return ""
+}
+
+func (x *MessagingDispatchRule) GetAgentDeployment() string {
+	if x != nil {
+		return x.AgentDeployment
+	}
+	return ""
+}
+
+func (x *MessagingDispatchRule) GetEndpoint() string {
+	if x != nil {
+		return x.Endpoint
+	}
+	return ""
+}
+
+func (x *MessagingDispatchRule) GetDisabled() bool {
+	if x != nil {
+		return x.Disabled
+	}
+	return false
+}
+
+func (x *MessagingDispatchRule) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *MessagingDispatchRule) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
+type CreateMessagingDispatchRuleRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          *MessagingDispatchRule `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateMessagingDispatchRuleRequest) Reset() {
+	*x = CreateMessagingDispatchRuleRequest{}
+	mi := &file_livekit_messaging_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateMessagingDispatchRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateMessagingDispatchRuleRequest) ProtoMessage() {}
+
+func (x *CreateMessagingDispatchRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateMessagingDispatchRuleRequest.ProtoReflect.Descriptor instead.
+func (*CreateMessagingDispatchRuleRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *CreateMessagingDispatchRuleRequest) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+type CreateMessagingDispatchRuleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          *MessagingDispatchRule `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateMessagingDispatchRuleResponse) Reset() {
+	*x = CreateMessagingDispatchRuleResponse{}
+	mi := &file_livekit_messaging_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateMessagingDispatchRuleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateMessagingDispatchRuleResponse) ProtoMessage() {}
+
+func (x *CreateMessagingDispatchRuleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateMessagingDispatchRuleResponse.ProtoReflect.Descriptor instead.
+func (*CreateMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *CreateMessagingDispatchRuleResponse) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+type UpdateMessagingDispatchRuleRequest struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	MessagingDispatchRuleId string                 `protobuf:"bytes,1,opt,name=messaging_dispatch_rule_id,json=messagingDispatchRuleId,proto3" json:"messaging_dispatch_rule_id,omitempty"`
+	// Replaces the rule.
+	Rule          *MessagingDispatchRule `protobuf:"bytes,2,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMessagingDispatchRuleRequest) Reset() {
+	*x = UpdateMessagingDispatchRuleRequest{}
+	mi := &file_livekit_messaging_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMessagingDispatchRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMessagingDispatchRuleRequest) ProtoMessage() {}
+
+func (x *UpdateMessagingDispatchRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMessagingDispatchRuleRequest.ProtoReflect.Descriptor instead.
+func (*UpdateMessagingDispatchRuleRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *UpdateMessagingDispatchRuleRequest) GetMessagingDispatchRuleId() string {
+	if x != nil {
+		return x.MessagingDispatchRuleId
+	}
+	return ""
+}
+
+func (x *UpdateMessagingDispatchRuleRequest) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+type UpdateMessagingDispatchRuleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          *MessagingDispatchRule `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateMessagingDispatchRuleResponse) Reset() {
+	*x = UpdateMessagingDispatchRuleResponse{}
+	mi := &file_livekit_messaging_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateMessagingDispatchRuleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateMessagingDispatchRuleResponse) ProtoMessage() {}
+
+func (x *UpdateMessagingDispatchRuleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateMessagingDispatchRuleResponse.ProtoReflect.Descriptor instead.
+func (*UpdateMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *UpdateMessagingDispatchRuleResponse) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+type GetMessagingDispatchRuleRequest struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	MessagingDispatchRuleId string                 `protobuf:"bytes,1,opt,name=messaging_dispatch_rule_id,json=messagingDispatchRuleId,proto3" json:"messaging_dispatch_rule_id,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *GetMessagingDispatchRuleRequest) Reset() {
+	*x = GetMessagingDispatchRuleRequest{}
+	mi := &file_livekit_messaging_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMessagingDispatchRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMessagingDispatchRuleRequest) ProtoMessage() {}
+
+func (x *GetMessagingDispatchRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMessagingDispatchRuleRequest.ProtoReflect.Descriptor instead.
+func (*GetMessagingDispatchRuleRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *GetMessagingDispatchRuleRequest) GetMessagingDispatchRuleId() string {
+	if x != nil {
+		return x.MessagingDispatchRuleId
+	}
+	return ""
+}
+
+type GetMessagingDispatchRuleResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Rule          *MessagingDispatchRule `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetMessagingDispatchRuleResponse) Reset() {
+	*x = GetMessagingDispatchRuleResponse{}
+	mi := &file_livekit_messaging_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetMessagingDispatchRuleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetMessagingDispatchRuleResponse) ProtoMessage() {}
+
+func (x *GetMessagingDispatchRuleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetMessagingDispatchRuleResponse.ProtoReflect.Descriptor instead.
+func (*GetMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetMessagingDispatchRuleResponse) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
+// ListMessagingDispatchRuleRequest lists rules for given filters. If no filters are set, all rules are listed.
+type ListMessagingDispatchRuleRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Page  *Pagination            `protobuf:"bytes,1,opt,name=page,proto3" json:"page,omitempty"`
+	// Rule IDs to list. If this option is set, the response will contain rules in the same order.
+	// If any of the rules is missing, a nil item in that position will be sent in the response.
+	MessagingDispatchRuleIds []string `protobuf:"bytes,2,rep,name=messaging_dispatch_rule_ids,json=messagingDispatchRuleIds,proto3" json:"messaging_dispatch_rule_ids,omitempty"`
+	// Only list rules that apply to one of the trunk IDs, including rules for every trunk.
+	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
+	// Only list rules that apply to one of the numbers, including rules for every number.
+	Numbers       []string `protobuf:"bytes,4,rep,name=numbers,proto3" json:"numbers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMessagingDispatchRuleRequest) Reset() {
+	*x = ListMessagingDispatchRuleRequest{}
+	mi := &file_livekit_messaging_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMessagingDispatchRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMessagingDispatchRuleRequest) ProtoMessage() {}
+
+func (x *ListMessagingDispatchRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMessagingDispatchRuleRequest.ProtoReflect.Descriptor instead.
+func (*ListMessagingDispatchRuleRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListMessagingDispatchRuleRequest) GetPage() *Pagination {
+	if x != nil {
+		return x.Page
+	}
+	return nil
+}
+
+func (x *ListMessagingDispatchRuleRequest) GetMessagingDispatchRuleIds() []string {
+	if x != nil {
+		return x.MessagingDispatchRuleIds
+	}
+	return nil
+}
+
+func (x *ListMessagingDispatchRuleRequest) GetMessagingTrunkIds() []string {
+	if x != nil {
+		return x.MessagingTrunkIds
+	}
+	return nil
+}
+
+func (x *ListMessagingDispatchRuleRequest) GetNumbers() []string {
+	if x != nil {
+		return x.Numbers
+	}
+	return nil
+}
+
+type ListMessagingDispatchRuleResponse struct {
+	state         protoimpl.MessageState   `protogen:"open.v1"`
+	Items         []*MessagingDispatchRule `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMessagingDispatchRuleResponse) Reset() {
+	*x = ListMessagingDispatchRuleResponse{}
+	mi := &file_livekit_messaging_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMessagingDispatchRuleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMessagingDispatchRuleResponse) ProtoMessage() {}
+
+func (x *ListMessagingDispatchRuleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMessagingDispatchRuleResponse.ProtoReflect.Descriptor instead.
+func (*ListMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ListMessagingDispatchRuleResponse) GetItems() []*MessagingDispatchRule {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type DeleteMessagingDispatchRuleRequest struct {
+	state                   protoimpl.MessageState `protogen:"open.v1"`
+	MessagingDispatchRuleId string                 `protobuf:"bytes,1,opt,name=messaging_dispatch_rule_id,json=messagingDispatchRuleId,proto3" json:"messaging_dispatch_rule_id,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *DeleteMessagingDispatchRuleRequest) Reset() {
+	*x = DeleteMessagingDispatchRuleRequest{}
+	mi := &file_livekit_messaging_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMessagingDispatchRuleRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMessagingDispatchRuleRequest) ProtoMessage() {}
+
+func (x *DeleteMessagingDispatchRuleRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMessagingDispatchRuleRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMessagingDispatchRuleRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *DeleteMessagingDispatchRuleRequest) GetMessagingDispatchRuleId() string {
+	if x != nil {
+		return x.MessagingDispatchRuleId
+	}
+	return ""
+}
+
+type DeleteMessagingDispatchRuleResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The deleted rule.
+	Rule          *MessagingDispatchRule `protobuf:"bytes,1,opt,name=rule,proto3" json:"rule,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMessagingDispatchRuleResponse) Reset() {
+	*x = DeleteMessagingDispatchRuleResponse{}
+	mi := &file_livekit_messaging_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMessagingDispatchRuleResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMessagingDispatchRuleResponse) ProtoMessage() {}
+
+func (x *DeleteMessagingDispatchRuleResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_messaging_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMessagingDispatchRuleResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *DeleteMessagingDispatchRuleResponse) GetRule() *MessagingDispatchRule {
+	if x != nil {
+		return x.Rule
+	}
+	return nil
+}
+
 type SendMessageRequest struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	MessagingTrunkId string                 `protobuf:"bytes,1,opt,name=messaging_trunk_id,json=messagingTrunkId,proto3" json:"messaging_trunk_id,omitempty"`
@@ -966,7 +1567,7 @@ type SendMessageRequest struct {
 
 func (x *SendMessageRequest) Reset() {
 	*x = SendMessageRequest{}
-	mi := &file_livekit_messaging_proto_msgTypes[14]
+	mi := &file_livekit_messaging_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -978,7 +1579,7 @@ func (x *SendMessageRequest) String() string {
 func (*SendMessageRequest) ProtoMessage() {}
 
 func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_messaging_proto_msgTypes[14]
+	mi := &file_livekit_messaging_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -991,7 +1592,7 @@ func (x *SendMessageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageRequest.ProtoReflect.Descriptor instead.
 func (*SendMessageRequest) Descriptor() ([]byte, []int) {
-	return file_livekit_messaging_proto_rawDescGZIP(), []int{14}
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *SendMessageRequest) GetMessagingTrunkId() string {
@@ -1039,7 +1640,7 @@ type SendMessageResponse struct {
 
 func (x *SendMessageResponse) Reset() {
 	*x = SendMessageResponse{}
-	mi := &file_livekit_messaging_proto_msgTypes[15]
+	mi := &file_livekit_messaging_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1051,7 +1652,7 @@ func (x *SendMessageResponse) String() string {
 func (*SendMessageResponse) ProtoMessage() {}
 
 func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_messaging_proto_msgTypes[15]
+	mi := &file_livekit_messaging_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1064,7 +1665,7 @@ func (x *SendMessageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendMessageResponse.ProtoReflect.Descriptor instead.
 func (*SendMessageResponse) Descriptor() ([]byte, []int) {
-	return file_livekit_messaging_proto_rawDescGZIP(), []int{15}
+	return file_livekit_messaging_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SendMessageResponse) GetMessageId() string {
@@ -1136,7 +1737,46 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x1bDeleteMessagingTrunkRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\"M\n" +
 	"\x1cDeleteMessagingTrunkResponse\x12-\n" +
-	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\xea\x01\n" +
+	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\xdc\x03\n" +
+	"\x15MessagingDispatchRule\x12W\n" +
+	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12D\n" +
+	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x18\n" +
+	"\anumbers\x18\x04 \x03(\tR\anumbers\x12\x1d\n" +
+	"\n" +
+	"agent_name\x18\x05 \x01(\tR\tagentName\x12)\n" +
+	"\x10agent_deployment\x18\x06 \x01(\tR\x0fagentDeployment\x12\x1a\n" +
+	"\bendpoint\x18\a \x01(\tR\bendpoint\x12\x1a\n" +
+	"\bdisabled\x18\b \x01(\bR\bdisabled\x129\n" +
+	"\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"\n" +
+	"updated_at\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"X\n" +
+	"\"CreateMessagingDispatchRuleRequest\x122\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"Y\n" +
+	"#CreateMessagingDispatchRuleResponse\x122\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\xb1\x01\n" +
+	"\"UpdateMessagingDispatchRuleRequest\x12W\n" +
+	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\x122\n" +
+	"\x04rule\x18\x02 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"Y\n" +
+	"#UpdateMessagingDispatchRuleResponse\x122\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"z\n" +
+	"\x1fGetMessagingDispatchRuleRequest\x12W\n" +
+	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\"V\n" +
+	" GetMessagingDispatchRuleResponse\x122\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\x87\x02\n" +
+	" ListMessagingDispatchRuleRequest\x12'\n" +
+	"\x04page\x18\x01 \x01(\v2\x13.livekit.PaginationR\x04page\x12Z\n" +
+	"\x1bmessaging_dispatch_rule_ids\x18\x02 \x03(\tB\x1b\xbaP\x18messagingDispatchRuleIDsR\x18messagingDispatchRuleIds\x12D\n" +
+	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x18\n" +
+	"\anumbers\x18\x04 \x03(\tR\anumbers\"Y\n" +
+	"!ListMessagingDispatchRuleResponse\x124\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.livekit.MessagingDispatchRuleR\x05items\"}\n" +
+	"\"DeleteMessagingDispatchRuleRequest\x12W\n" +
+	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\"Y\n" +
+	"#DeleteMessagingDispatchRuleResponse\x122\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\xea\x01\n" +
 	"\x12SendMessageRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\x12\x0e\n" +
 	"\x02to\x18\x02 \x01(\tR\x02to\x12\x12\n" +
@@ -1162,13 +1802,18 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x18MESSAGE_STATUS_DELIVERED\x10\b\x12\x1e\n" +
 	"\x1aMESSAGE_STATUS_UNDELIVERED\x10\t\x12\x19\n" +
 	"\x15MESSAGE_STATUS_FAILED\x10\n" +
-	"2\xbf\x04\n" +
+	"2\x92\t\n" +
 	"\tMessaging\x12c\n" +
 	"\x14CreateMessagingTrunk\x12$.livekit.CreateMessagingTrunkRequest\x1a%.livekit.CreateMessagingTrunkResponse\x12c\n" +
 	"\x14UpdateMessagingTrunk\x12$.livekit.UpdateMessagingTrunkRequest\x1a%.livekit.UpdateMessagingTrunkResponse\x12Z\n" +
 	"\x11GetMessagingTrunk\x12!.livekit.GetMessagingTrunkRequest\x1a\".livekit.GetMessagingTrunkResponse\x12]\n" +
 	"\x12ListMessagingTrunk\x12\".livekit.ListMessagingTrunkRequest\x1a#.livekit.ListMessagingTrunkResponse\x12c\n" +
-	"\x14DeleteMessagingTrunk\x12$.livekit.DeleteMessagingTrunkRequest\x1a%.livekit.DeleteMessagingTrunkResponse\x12H\n" +
+	"\x14DeleteMessagingTrunk\x12$.livekit.DeleteMessagingTrunkRequest\x1a%.livekit.DeleteMessagingTrunkResponse\x12x\n" +
+	"\x1bCreateMessagingDispatchRule\x12+.livekit.CreateMessagingDispatchRuleRequest\x1a,.livekit.CreateMessagingDispatchRuleResponse\x12x\n" +
+	"\x1bUpdateMessagingDispatchRule\x12+.livekit.UpdateMessagingDispatchRuleRequest\x1a,.livekit.UpdateMessagingDispatchRuleResponse\x12o\n" +
+	"\x18GetMessagingDispatchRule\x12(.livekit.GetMessagingDispatchRuleRequest\x1a).livekit.GetMessagingDispatchRuleResponse\x12r\n" +
+	"\x19ListMessagingDispatchRule\x12).livekit.ListMessagingDispatchRuleRequest\x1a*.livekit.ListMessagingDispatchRuleResponse\x12x\n" +
+	"\x1bDeleteMessagingDispatchRule\x12+.livekit.DeleteMessagingDispatchRuleRequest\x1a,.livekit.DeleteMessagingDispatchRuleResponse\x12H\n" +
 	"\vSendMessage\x12\x1b.livekit.SendMessageRequest\x1a\x1c.livekit.SendMessageResponseBFZ#github.com/livekit/protocol/livekit\xaa\x02\rLiveKit.Proto\xea\x02\x0eLiveKit::Protob\x06proto3"
 
 var (
@@ -1184,61 +1829,92 @@ func file_livekit_messaging_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_messaging_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_livekit_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_livekit_messaging_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_livekit_messaging_proto_goTypes = []any{
-	(MessagingChannel)(0),                // 0: livekit.MessagingChannel
-	(MessageStatus)(0),                   // 1: livekit.MessageStatus
-	(*MessagingTrunk)(nil),               // 2: livekit.MessagingTrunk
-	(*TwilioMessagingConfig)(nil),        // 3: livekit.TwilioMessagingConfig
-	(*MessagingInboundOptions)(nil),      // 4: livekit.MessagingInboundOptions
-	(*MessagingOutboundOptions)(nil),     // 5: livekit.MessagingOutboundOptions
-	(*CreateMessagingTrunkRequest)(nil),  // 6: livekit.CreateMessagingTrunkRequest
-	(*CreateMessagingTrunkResponse)(nil), // 7: livekit.CreateMessagingTrunkResponse
-	(*UpdateMessagingTrunkRequest)(nil),  // 8: livekit.UpdateMessagingTrunkRequest
-	(*UpdateMessagingTrunkResponse)(nil), // 9: livekit.UpdateMessagingTrunkResponse
-	(*GetMessagingTrunkRequest)(nil),     // 10: livekit.GetMessagingTrunkRequest
-	(*GetMessagingTrunkResponse)(nil),    // 11: livekit.GetMessagingTrunkResponse
-	(*ListMessagingTrunkRequest)(nil),    // 12: livekit.ListMessagingTrunkRequest
-	(*ListMessagingTrunkResponse)(nil),   // 13: livekit.ListMessagingTrunkResponse
-	(*DeleteMessagingTrunkRequest)(nil),  // 14: livekit.DeleteMessagingTrunkRequest
-	(*DeleteMessagingTrunkResponse)(nil), // 15: livekit.DeleteMessagingTrunkResponse
-	(*SendMessageRequest)(nil),           // 16: livekit.SendMessageRequest
-	(*SendMessageResponse)(nil),          // 17: livekit.SendMessageResponse
-	(*timestamppb.Timestamp)(nil),        // 18: google.protobuf.Timestamp
-	(*Pagination)(nil),                   // 19: livekit.Pagination
+	(MessagingChannel)(0),                       // 0: livekit.MessagingChannel
+	(MessageStatus)(0),                          // 1: livekit.MessageStatus
+	(*MessagingTrunk)(nil),                      // 2: livekit.MessagingTrunk
+	(*TwilioMessagingConfig)(nil),               // 3: livekit.TwilioMessagingConfig
+	(*MessagingInboundOptions)(nil),             // 4: livekit.MessagingInboundOptions
+	(*MessagingOutboundOptions)(nil),            // 5: livekit.MessagingOutboundOptions
+	(*CreateMessagingTrunkRequest)(nil),         // 6: livekit.CreateMessagingTrunkRequest
+	(*CreateMessagingTrunkResponse)(nil),        // 7: livekit.CreateMessagingTrunkResponse
+	(*UpdateMessagingTrunkRequest)(nil),         // 8: livekit.UpdateMessagingTrunkRequest
+	(*UpdateMessagingTrunkResponse)(nil),        // 9: livekit.UpdateMessagingTrunkResponse
+	(*GetMessagingTrunkRequest)(nil),            // 10: livekit.GetMessagingTrunkRequest
+	(*GetMessagingTrunkResponse)(nil),           // 11: livekit.GetMessagingTrunkResponse
+	(*ListMessagingTrunkRequest)(nil),           // 12: livekit.ListMessagingTrunkRequest
+	(*ListMessagingTrunkResponse)(nil),          // 13: livekit.ListMessagingTrunkResponse
+	(*DeleteMessagingTrunkRequest)(nil),         // 14: livekit.DeleteMessagingTrunkRequest
+	(*DeleteMessagingTrunkResponse)(nil),        // 15: livekit.DeleteMessagingTrunkResponse
+	(*MessagingDispatchRule)(nil),               // 16: livekit.MessagingDispatchRule
+	(*CreateMessagingDispatchRuleRequest)(nil),  // 17: livekit.CreateMessagingDispatchRuleRequest
+	(*CreateMessagingDispatchRuleResponse)(nil), // 18: livekit.CreateMessagingDispatchRuleResponse
+	(*UpdateMessagingDispatchRuleRequest)(nil),  // 19: livekit.UpdateMessagingDispatchRuleRequest
+	(*UpdateMessagingDispatchRuleResponse)(nil), // 20: livekit.UpdateMessagingDispatchRuleResponse
+	(*GetMessagingDispatchRuleRequest)(nil),     // 21: livekit.GetMessagingDispatchRuleRequest
+	(*GetMessagingDispatchRuleResponse)(nil),    // 22: livekit.GetMessagingDispatchRuleResponse
+	(*ListMessagingDispatchRuleRequest)(nil),    // 23: livekit.ListMessagingDispatchRuleRequest
+	(*ListMessagingDispatchRuleResponse)(nil),   // 24: livekit.ListMessagingDispatchRuleResponse
+	(*DeleteMessagingDispatchRuleRequest)(nil),  // 25: livekit.DeleteMessagingDispatchRuleRequest
+	(*DeleteMessagingDispatchRuleResponse)(nil), // 26: livekit.DeleteMessagingDispatchRuleResponse
+	(*SendMessageRequest)(nil),                  // 27: livekit.SendMessageRequest
+	(*SendMessageResponse)(nil),                 // 28: livekit.SendMessageResponse
+	(*timestamppb.Timestamp)(nil),               // 29: google.protobuf.Timestamp
+	(*Pagination)(nil),                          // 30: livekit.Pagination
 }
 var file_livekit_messaging_proto_depIdxs = []int32{
 	3,  // 0: livekit.MessagingTrunk.twilio:type_name -> livekit.TwilioMessagingConfig
 	4,  // 1: livekit.MessagingTrunk.inbound:type_name -> livekit.MessagingInboundOptions
 	5,  // 2: livekit.MessagingTrunk.outbound:type_name -> livekit.MessagingOutboundOptions
-	18, // 3: livekit.MessagingTrunk.created_at:type_name -> google.protobuf.Timestamp
-	18, // 4: livekit.MessagingTrunk.updated_at:type_name -> google.protobuf.Timestamp
+	29, // 3: livekit.MessagingTrunk.created_at:type_name -> google.protobuf.Timestamp
+	29, // 4: livekit.MessagingTrunk.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 5: livekit.CreateMessagingTrunkRequest.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 6: livekit.CreateMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 7: livekit.UpdateMessagingTrunkRequest.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 8: livekit.UpdateMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
 	2,  // 9: livekit.GetMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
-	19, // 10: livekit.ListMessagingTrunkRequest.page:type_name -> livekit.Pagination
+	30, // 10: livekit.ListMessagingTrunkRequest.page:type_name -> livekit.Pagination
 	2,  // 11: livekit.ListMessagingTrunkResponse.items:type_name -> livekit.MessagingTrunk
 	2,  // 12: livekit.DeleteMessagingTrunkResponse.trunk:type_name -> livekit.MessagingTrunk
-	0,  // 13: livekit.SendMessageRequest.channel:type_name -> livekit.MessagingChannel
-	6,  // 14: livekit.Messaging.CreateMessagingTrunk:input_type -> livekit.CreateMessagingTrunkRequest
-	8,  // 15: livekit.Messaging.UpdateMessagingTrunk:input_type -> livekit.UpdateMessagingTrunkRequest
-	10, // 16: livekit.Messaging.GetMessagingTrunk:input_type -> livekit.GetMessagingTrunkRequest
-	12, // 17: livekit.Messaging.ListMessagingTrunk:input_type -> livekit.ListMessagingTrunkRequest
-	14, // 18: livekit.Messaging.DeleteMessagingTrunk:input_type -> livekit.DeleteMessagingTrunkRequest
-	16, // 19: livekit.Messaging.SendMessage:input_type -> livekit.SendMessageRequest
-	7,  // 20: livekit.Messaging.CreateMessagingTrunk:output_type -> livekit.CreateMessagingTrunkResponse
-	9,  // 21: livekit.Messaging.UpdateMessagingTrunk:output_type -> livekit.UpdateMessagingTrunkResponse
-	11, // 22: livekit.Messaging.GetMessagingTrunk:output_type -> livekit.GetMessagingTrunkResponse
-	13, // 23: livekit.Messaging.ListMessagingTrunk:output_type -> livekit.ListMessagingTrunkResponse
-	15, // 24: livekit.Messaging.DeleteMessagingTrunk:output_type -> livekit.DeleteMessagingTrunkResponse
-	17, // 25: livekit.Messaging.SendMessage:output_type -> livekit.SendMessageResponse
-	20, // [20:26] is the sub-list for method output_type
-	14, // [14:20] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	29, // 13: livekit.MessagingDispatchRule.created_at:type_name -> google.protobuf.Timestamp
+	29, // 14: livekit.MessagingDispatchRule.updated_at:type_name -> google.protobuf.Timestamp
+	16, // 15: livekit.CreateMessagingDispatchRuleRequest.rule:type_name -> livekit.MessagingDispatchRule
+	16, // 16: livekit.CreateMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
+	16, // 17: livekit.UpdateMessagingDispatchRuleRequest.rule:type_name -> livekit.MessagingDispatchRule
+	16, // 18: livekit.UpdateMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
+	16, // 19: livekit.GetMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
+	30, // 20: livekit.ListMessagingDispatchRuleRequest.page:type_name -> livekit.Pagination
+	16, // 21: livekit.ListMessagingDispatchRuleResponse.items:type_name -> livekit.MessagingDispatchRule
+	16, // 22: livekit.DeleteMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
+	0,  // 23: livekit.SendMessageRequest.channel:type_name -> livekit.MessagingChannel
+	6,  // 24: livekit.Messaging.CreateMessagingTrunk:input_type -> livekit.CreateMessagingTrunkRequest
+	8,  // 25: livekit.Messaging.UpdateMessagingTrunk:input_type -> livekit.UpdateMessagingTrunkRequest
+	10, // 26: livekit.Messaging.GetMessagingTrunk:input_type -> livekit.GetMessagingTrunkRequest
+	12, // 27: livekit.Messaging.ListMessagingTrunk:input_type -> livekit.ListMessagingTrunkRequest
+	14, // 28: livekit.Messaging.DeleteMessagingTrunk:input_type -> livekit.DeleteMessagingTrunkRequest
+	17, // 29: livekit.Messaging.CreateMessagingDispatchRule:input_type -> livekit.CreateMessagingDispatchRuleRequest
+	19, // 30: livekit.Messaging.UpdateMessagingDispatchRule:input_type -> livekit.UpdateMessagingDispatchRuleRequest
+	21, // 31: livekit.Messaging.GetMessagingDispatchRule:input_type -> livekit.GetMessagingDispatchRuleRequest
+	23, // 32: livekit.Messaging.ListMessagingDispatchRule:input_type -> livekit.ListMessagingDispatchRuleRequest
+	25, // 33: livekit.Messaging.DeleteMessagingDispatchRule:input_type -> livekit.DeleteMessagingDispatchRuleRequest
+	27, // 34: livekit.Messaging.SendMessage:input_type -> livekit.SendMessageRequest
+	7,  // 35: livekit.Messaging.CreateMessagingTrunk:output_type -> livekit.CreateMessagingTrunkResponse
+	9,  // 36: livekit.Messaging.UpdateMessagingTrunk:output_type -> livekit.UpdateMessagingTrunkResponse
+	11, // 37: livekit.Messaging.GetMessagingTrunk:output_type -> livekit.GetMessagingTrunkResponse
+	13, // 38: livekit.Messaging.ListMessagingTrunk:output_type -> livekit.ListMessagingTrunkResponse
+	15, // 39: livekit.Messaging.DeleteMessagingTrunk:output_type -> livekit.DeleteMessagingTrunkResponse
+	18, // 40: livekit.Messaging.CreateMessagingDispatchRule:output_type -> livekit.CreateMessagingDispatchRuleResponse
+	20, // 41: livekit.Messaging.UpdateMessagingDispatchRule:output_type -> livekit.UpdateMessagingDispatchRuleResponse
+	22, // 42: livekit.Messaging.GetMessagingDispatchRule:output_type -> livekit.GetMessagingDispatchRuleResponse
+	24, // 43: livekit.Messaging.ListMessagingDispatchRule:output_type -> livekit.ListMessagingDispatchRuleResponse
+	26, // 44: livekit.Messaging.DeleteMessagingDispatchRule:output_type -> livekit.DeleteMessagingDispatchRuleResponse
+	28, // 45: livekit.Messaging.SendMessage:output_type -> livekit.SendMessageResponse
+	35, // [35:46] is the sub-list for method output_type
+	24, // [24:35] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_livekit_messaging_proto_init() }
@@ -1256,7 +1932,7 @@ func file_livekit_messaging_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_messaging_proto_rawDesc), len(file_livekit_messaging_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   16,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
