@@ -46,6 +46,6 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @livekit/protocol run build
 
-      - uses: livekit/verwalter@fdd5d50cee3ed37bc946d01925ef391c03d48619 # v0.32.0
+      - uses: livekit/verwalter@f9dbd7f409625db0a367b62118e67f561b3201b5 # v0.33.0
         with:
           command: check
