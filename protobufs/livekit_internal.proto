@@ -225,6 +225,9 @@ message RoomInternal {
   map<string, string> tags = 8;
   ParticipantEgressConfig participant_egress_config = 9;
   TrackEgressConfig track_egress_config = 10;
+  // room-scoped webhooks, resolved from CreateRoomRequest/RoomConfiguration at
+  // room creation. Not exposed on the public Room proto: entries carry signing keys.
+  repeated WebhookConfig webhooks = 11;
 }
 
 enum ICECandidateType {
