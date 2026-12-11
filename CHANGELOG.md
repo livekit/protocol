@@ -1,5 +1,22 @@
 # github.com/livekit/protocol
 
+## 1.57.0
+
+### Minor Changes
+
+- Add `livekit_messaging.proto` with the `Messaging` service, `MessagingTrunk`, and `SendMessage`, and add `MessagingGrant` to the access token claims. - [#2036](https://github.com/livekit/protocol/pull/2036) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
+### Patch Changes
+
+- Add `data_stream_on_behalf_of_identity` and `data_stream_actual_sender_identity` to `DataPacket`, which the SFU sets (from server protocol 20) when an agent sends a packet on behalf of another participant - [#1965](https://github.com/livekit/protocol/pull/1965) ([@1egoman](https://github.com/1egoman))
+- Add `IngressObservability` to `StartIngressRequest` and `GetIngressInfoResponse` so ingress nodes can route observability data by project. - [#2040](https://github.com/livekit/protocol/pull/2040) ([@barrust](https://github.com/barrust))
+- Add the `MDR_` and `MSG_` ID prefixes for messaging dispatch rules and messages. - [#2044](https://github.com/livekit/protocol/pull/2044) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Remove message parts and thread fields from `SendMessageRequest` and `SendMessageResponse`, and add `provider_message_id` to `SendMessageResponse`. - [#2049](https://github.com/livekit/protocol/pull/2049) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Replace `auth_token` with `webhook_signing_secrets` in `TwilioMessagingConfig`. - [#2039](https://github.com/livekit/protocol/pull/2039) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Add `netguard.ResolveHost` and `netguard.PinSRTURL`, which resolve a destination host, refuse internal addresses, and rebuild an SRT caller URL around the checked address. A lookup that times out, is canceled or fails temporarily returns `netguard.ErrResolverUnavailable`. Host names with non-ASCII characters are converted to their IDNA ASCII form before they are checked and looked up - [#2045](https://github.com/livekit/protocol/pull/2045) ([@pksgit](https://github.com/pksgit))
+- Record the Agents 1.7.0 renames of `lk.user_transcript` to `lk.pii.user_transcript` and `lk.response.text` to `lk.pii.response.text` in the semconv registry, so `RenamedKeys` / `RENAMED_KEYS`, `NormalizeKey` / `normalizeKey` and `AliasesFor` / `aliasesFor` cover them. - [#2041](https://github.com/livekit/protocol/pull/2041) ([@ocupe](https://github.com/ocupe))
+- Keep the room name of a SIP dispatch rule within the room name limit when the phone number is long. Add WithMaxRoomNameLength to set the limit. - [#2037](https://github.com/livekit/protocol/pull/2037) ([@hechen-eng](https://github.com/hechen-eng))
+
 ## 1.56.0
 
 ### Minor Changes
