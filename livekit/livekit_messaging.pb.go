@@ -1420,7 +1420,7 @@ func (x *ListMessagingDispatchRuleRequest) GetNumbers() []string {
 
 type ListMessagingDispatchRuleResponse struct {
 	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Rules         []*MessagingDispatchRule `protobuf:"bytes,1,rep,name=rules,proto3" json:"rules,omitempty"`
+	Items         []*MessagingDispatchRule `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1455,9 +1455,9 @@ func (*ListMessagingDispatchRuleResponse) Descriptor() ([]byte, []int) {
 	return file_livekit_messaging_proto_rawDescGZIP(), []int{22}
 }
 
-func (x *ListMessagingDispatchRuleResponse) GetRules() []*MessagingDispatchRule {
+func (x *ListMessagingDispatchRuleResponse) GetItems() []*MessagingDispatchRule {
 	if x != nil {
-		return x.Rules
+		return x.Items
 	}
 	return nil
 }
@@ -1772,7 +1772,7 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x18\n" +
 	"\anumbers\x18\x04 \x03(\tR\anumbers\"Y\n" +
 	"!ListMessagingDispatchRuleResponse\x124\n" +
-	"\x05rules\x18\x01 \x03(\v2\x1e.livekit.MessagingDispatchRuleR\x05rules\"}\n" +
+	"\x05items\x18\x01 \x03(\v2\x1e.livekit.MessagingDispatchRuleR\x05items\"}\n" +
 	"\"DeleteMessagingDispatchRuleRequest\x12W\n" +
 	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\"Y\n" +
 	"#DeleteMessagingDispatchRuleResponse\x122\n" +
@@ -1885,7 +1885,7 @@ var file_livekit_messaging_proto_depIdxs = []int32{
 	16, // 18: livekit.UpdateMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
 	16, // 19: livekit.GetMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
 	30, // 20: livekit.ListMessagingDispatchRuleRequest.page:type_name -> livekit.Pagination
-	16, // 21: livekit.ListMessagingDispatchRuleResponse.rules:type_name -> livekit.MessagingDispatchRule
+	16, // 21: livekit.ListMessagingDispatchRuleResponse.items:type_name -> livekit.MessagingDispatchRule
 	16, // 22: livekit.DeleteMessagingDispatchRuleResponse.rule:type_name -> livekit.MessagingDispatchRule
 	0,  // 23: livekit.SendMessageRequest.channel:type_name -> livekit.MessagingChannel
 	6,  // 24: livekit.Messaging.CreateMessagingTrunk:input_type -> livekit.CreateMessagingTrunkRequest

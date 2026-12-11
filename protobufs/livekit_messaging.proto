@@ -237,7 +237,7 @@ message ListMessagingDispatchRuleRequest {
 }
 
 message ListMessagingDispatchRuleResponse {
-  repeated MessagingDispatchRule rules = 1;
+  repeated MessagingDispatchRule items = 1;
 }
 
 message DeleteMessagingDispatchRuleRequest {
