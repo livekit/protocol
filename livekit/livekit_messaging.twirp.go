@@ -38,6 +38,16 @@ type Messaging interface {
 
 	DeleteMessagingTrunk(context.Context, *DeleteMessagingTrunkRequest) (*DeleteMessagingTrunkResponse, error)
 
+	CreateMessagingDispatchRule(context.Context, *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error)
+
+	UpdateMessagingDispatchRule(context.Context, *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error)
+
+	GetMessagingDispatchRule(context.Context, *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error)
+
+	ListMessagingDispatchRule(context.Context, *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error)
+
+	DeleteMessagingDispatchRule(context.Context, *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error)
+
 	// Call this through the agent server, not directly.
 	SendMessage(context.Context, *SendMessageRequest) (*SendMessageResponse, error)
 }
@@ -48,7 +58,7 @@ type Messaging interface {
 
 type messagingProtobufClient struct {
 	client      HTTPClient
-	urls        [6]string
+	urls        [11]string
 	interceptor twirp.Interceptor
 	opts        twirp.ClientOptions
 }
@@ -76,12 +86,17 @@ func NewMessagingProtobufClient(baseURL string, client HTTPClient, opts ...twirp
 	// Build method URLs: <baseURL>[<prefix>]/<package>.<Service>/<Method>
 	serviceURL := sanitizeBaseURL(baseURL)
 	serviceURL += baseServicePath(pathPrefix, "livekit", "Messaging")
-	urls := [6]string{
+	urls := [11]string{
 		serviceURL + "CreateMessagingTrunk",
 		serviceURL + "UpdateMessagingTrunk",
 		serviceURL + "GetMessagingTrunk",
 		serviceURL + "ListMessagingTrunk",
 		serviceURL + "DeleteMessagingTrunk",
+		serviceURL + "CreateMessagingDispatchRule",
+		serviceURL + "UpdateMessagingDispatchRule",
+		serviceURL + "GetMessagingDispatchRule",
+		serviceURL + "ListMessagingDispatchRule",
+		serviceURL + "DeleteMessagingDispatchRule",
 		serviceURL + "SendMessage",
 	}
 
@@ -323,6 +338,236 @@ func (c *messagingProtobufClient) callDeleteMessagingTrunk(ctx context.Context, 
 	return out, nil
 }
 
+func (c *messagingProtobufClient) CreateMessagingDispatchRule(ctx context.Context, in *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "CreateMessagingDispatchRule")
+	caller := c.callCreateMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*CreateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*CreateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callCreateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*CreateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*CreateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingProtobufClient) callCreateMessagingDispatchRule(ctx context.Context, in *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+	out := new(CreateMessagingDispatchRuleResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingProtobufClient) UpdateMessagingDispatchRule(ctx context.Context, in *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "UpdateMessagingDispatchRule")
+	caller := c.callUpdateMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*UpdateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*UpdateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callUpdateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*UpdateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*UpdateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingProtobufClient) callUpdateMessagingDispatchRule(ctx context.Context, in *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+	out := new(UpdateMessagingDispatchRuleResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingProtobufClient) GetMessagingDispatchRule(ctx context.Context, in *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "GetMessagingDispatchRule")
+	caller := c.callGetMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callGetMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingProtobufClient) callGetMessagingDispatchRule(ctx context.Context, in *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+	out := new(GetMessagingDispatchRuleResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingProtobufClient) ListMessagingDispatchRule(ctx context.Context, in *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "ListMessagingDispatchRule")
+	caller := c.callListMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*ListMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*ListMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callListMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*ListMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*ListMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingProtobufClient) callListMessagingDispatchRule(ctx context.Context, in *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+	out := new(ListMessagingDispatchRuleResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[8], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingProtobufClient) DeleteMessagingDispatchRule(ctx context.Context, in *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "DeleteMessagingDispatchRule")
+	caller := c.callDeleteMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*DeleteMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*DeleteMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callDeleteMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*DeleteMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*DeleteMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingProtobufClient) callDeleteMessagingDispatchRule(ctx context.Context, in *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+	out := new(DeleteMessagingDispatchRuleResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[9], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
 func (c *messagingProtobufClient) SendMessage(ctx context.Context, in *SendMessageRequest) (*SendMessageResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
@@ -354,7 +599,7 @@ func (c *messagingProtobufClient) SendMessage(ctx context.Context, in *SendMessa
 
 func (c *messagingProtobufClient) callSendMessage(ctx context.Context, in *SendMessageRequest) (*SendMessageResponse, error) {
 	out := new(SendMessageResponse)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[10], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -375,7 +620,7 @@ func (c *messagingProtobufClient) callSendMessage(ctx context.Context, in *SendM
 
 type messagingJSONClient struct {
 	client      HTTPClient
-	urls        [6]string
+	urls        [11]string
 	interceptor twirp.Interceptor
 	opts        twirp.ClientOptions
 }
@@ -403,12 +648,17 @@ func NewMessagingJSONClient(baseURL string, client HTTPClient, opts ...twirp.Cli
 	// Build method URLs: <baseURL>[<prefix>]/<package>.<Service>/<Method>
 	serviceURL := sanitizeBaseURL(baseURL)
 	serviceURL += baseServicePath(pathPrefix, "livekit", "Messaging")
-	urls := [6]string{
+	urls := [11]string{
 		serviceURL + "CreateMessagingTrunk",
 		serviceURL + "UpdateMessagingTrunk",
 		serviceURL + "GetMessagingTrunk",
 		serviceURL + "ListMessagingTrunk",
 		serviceURL + "DeleteMessagingTrunk",
+		serviceURL + "CreateMessagingDispatchRule",
+		serviceURL + "UpdateMessagingDispatchRule",
+		serviceURL + "GetMessagingDispatchRule",
+		serviceURL + "ListMessagingDispatchRule",
+		serviceURL + "DeleteMessagingDispatchRule",
 		serviceURL + "SendMessage",
 	}
 
@@ -650,6 +900,236 @@ func (c *messagingJSONClient) callDeleteMessagingTrunk(ctx context.Context, in *
 	return out, nil
 }
 
+func (c *messagingJSONClient) CreateMessagingDispatchRule(ctx context.Context, in *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "CreateMessagingDispatchRule")
+	caller := c.callCreateMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*CreateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*CreateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callCreateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*CreateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*CreateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingJSONClient) callCreateMessagingDispatchRule(ctx context.Context, in *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+	out := new(CreateMessagingDispatchRuleResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingJSONClient) UpdateMessagingDispatchRule(ctx context.Context, in *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "UpdateMessagingDispatchRule")
+	caller := c.callUpdateMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*UpdateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*UpdateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callUpdateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*UpdateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*UpdateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingJSONClient) callUpdateMessagingDispatchRule(ctx context.Context, in *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+	out := new(UpdateMessagingDispatchRuleResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingJSONClient) GetMessagingDispatchRule(ctx context.Context, in *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "GetMessagingDispatchRule")
+	caller := c.callGetMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callGetMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingJSONClient) callGetMessagingDispatchRule(ctx context.Context, in *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+	out := new(GetMessagingDispatchRuleResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingJSONClient) ListMessagingDispatchRule(ctx context.Context, in *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "ListMessagingDispatchRule")
+	caller := c.callListMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*ListMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*ListMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callListMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*ListMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*ListMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingJSONClient) callListMessagingDispatchRule(ctx context.Context, in *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+	out := new(ListMessagingDispatchRuleResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[8], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *messagingJSONClient) DeleteMessagingDispatchRule(ctx context.Context, in *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
+	ctx = ctxsetters.WithMethodName(ctx, "DeleteMessagingDispatchRule")
+	caller := c.callDeleteMessagingDispatchRule
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*DeleteMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*DeleteMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return c.callDeleteMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*DeleteMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*DeleteMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *messagingJSONClient) callDeleteMessagingDispatchRule(ctx context.Context, in *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+	out := new(DeleteMessagingDispatchRuleResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[9], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
 func (c *messagingJSONClient) SendMessage(ctx context.Context, in *SendMessageRequest) (*SendMessageResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Messaging")
@@ -681,7 +1161,7 @@ func (c *messagingJSONClient) SendMessage(ctx context.Context, in *SendMessageRe
 
 func (c *messagingJSONClient) callSendMessage(ctx context.Context, in *SendMessageRequest) (*SendMessageResponse, error) {
 	out := new(SendMessageResponse)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[10], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -807,6 +1287,21 @@ func (s *messagingServer) ServeHTTP(resp http.ResponseWriter, req *http.Request)
 		return
 	case "DeleteMessagingTrunk":
 		s.serveDeleteMessagingTrunk(ctx, resp, req)
+		return
+	case "CreateMessagingDispatchRule":
+		s.serveCreateMessagingDispatchRule(ctx, resp, req)
+		return
+	case "UpdateMessagingDispatchRule":
+		s.serveUpdateMessagingDispatchRule(ctx, resp, req)
+		return
+	case "GetMessagingDispatchRule":
+		s.serveGetMessagingDispatchRule(ctx, resp, req)
+		return
+	case "ListMessagingDispatchRule":
+		s.serveListMessagingDispatchRule(ctx, resp, req)
+		return
+	case "DeleteMessagingDispatchRule":
+		s.serveDeleteMessagingDispatchRule(ctx, resp, req)
 		return
 	case "SendMessage":
 		s.serveSendMessage(ctx, resp, req)
@@ -1718,6 +2213,906 @@ func (s *messagingServer) serveDeleteMessagingTrunkProtobuf(ctx context.Context,
 	callResponseSent(ctx, s.hooks)
 }
 
+func (s *messagingServer) serveCreateMessagingDispatchRule(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveCreateMessagingDispatchRuleJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveCreateMessagingDispatchRuleProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *messagingServer) serveCreateMessagingDispatchRuleJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "CreateMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(CreateMessagingDispatchRuleRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Messaging.CreateMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*CreateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*CreateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.CreateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*CreateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*CreateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *CreateMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *CreateMessagingDispatchRuleResponse and nil error while calling CreateMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveCreateMessagingDispatchRuleProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "CreateMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(CreateMessagingDispatchRuleRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Messaging.CreateMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *CreateMessagingDispatchRuleRequest) (*CreateMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*CreateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*CreateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.CreateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*CreateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*CreateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *CreateMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *CreateMessagingDispatchRuleResponse and nil error while calling CreateMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveUpdateMessagingDispatchRule(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveUpdateMessagingDispatchRuleJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveUpdateMessagingDispatchRuleProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *messagingServer) serveUpdateMessagingDispatchRuleJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "UpdateMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(UpdateMessagingDispatchRuleRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Messaging.UpdateMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*UpdateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*UpdateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.UpdateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*UpdateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*UpdateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *UpdateMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *UpdateMessagingDispatchRuleResponse and nil error while calling UpdateMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveUpdateMessagingDispatchRuleProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "UpdateMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(UpdateMessagingDispatchRuleRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Messaging.UpdateMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *UpdateMessagingDispatchRuleRequest) (*UpdateMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*UpdateMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*UpdateMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.UpdateMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*UpdateMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*UpdateMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *UpdateMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *UpdateMessagingDispatchRuleResponse and nil error while calling UpdateMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveGetMessagingDispatchRule(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveGetMessagingDispatchRuleJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveGetMessagingDispatchRuleProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *messagingServer) serveGetMessagingDispatchRuleJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "GetMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(GetMessagingDispatchRuleRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Messaging.GetMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.GetMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *GetMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *GetMessagingDispatchRuleResponse and nil error while calling GetMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveGetMessagingDispatchRuleProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "GetMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(GetMessagingDispatchRuleRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Messaging.GetMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *GetMessagingDispatchRuleRequest) (*GetMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.GetMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *GetMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *GetMessagingDispatchRuleResponse and nil error while calling GetMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveListMessagingDispatchRule(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveListMessagingDispatchRuleJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveListMessagingDispatchRuleProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *messagingServer) serveListMessagingDispatchRuleJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "ListMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(ListMessagingDispatchRuleRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Messaging.ListMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*ListMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*ListMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.ListMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*ListMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*ListMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *ListMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListMessagingDispatchRuleResponse and nil error while calling ListMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveListMessagingDispatchRuleProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "ListMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(ListMessagingDispatchRuleRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Messaging.ListMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *ListMessagingDispatchRuleRequest) (*ListMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*ListMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*ListMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.ListMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*ListMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*ListMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *ListMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListMessagingDispatchRuleResponse and nil error while calling ListMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveDeleteMessagingDispatchRule(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveDeleteMessagingDispatchRuleJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveDeleteMessagingDispatchRuleProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *messagingServer) serveDeleteMessagingDispatchRuleJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "DeleteMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(DeleteMessagingDispatchRuleRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Messaging.DeleteMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*DeleteMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*DeleteMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.DeleteMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*DeleteMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*DeleteMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *DeleteMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *DeleteMessagingDispatchRuleResponse and nil error while calling DeleteMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *messagingServer) serveDeleteMessagingDispatchRuleProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "DeleteMessagingDispatchRule")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(DeleteMessagingDispatchRuleRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Messaging.DeleteMessagingDispatchRule
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *DeleteMessagingDispatchRuleRequest) (*DeleteMessagingDispatchRuleResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*DeleteMessagingDispatchRuleRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*DeleteMessagingDispatchRuleRequest) when calling interceptor")
+					}
+					return s.Messaging.DeleteMessagingDispatchRule(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*DeleteMessagingDispatchRuleResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*DeleteMessagingDispatchRuleResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *DeleteMessagingDispatchRuleResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *DeleteMessagingDispatchRuleResponse and nil error while calling DeleteMessagingDispatchRule. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
 func (s *messagingServer) serveSendMessage(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
 	header := req.Header.Get("Content-Type")
 	i := strings.Index(header, ";")
@@ -1914,81 +3309,104 @@ func (s *messagingServer) PathPrefix() string {
 }
 
 var twirpFileDescriptor6 = []byte{
-	// 1216 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xb4, 0x57, 0x4b, 0x73, 0xd3, 0xd6,
-	0x17, 0xc7, 0x8e, 0xf3, 0xf0, 0x09, 0x04, 0xe5, 0x26, 0xc1, 0x8a, 0xcd, 0xc3, 0x18, 0xfe, 0xc3,
-	0xeb, 0x5f, 0x67, 0x26, 0x6c, 0x28, 0x7d, 0xcc, 0xd8, 0x96, 0x48, 0x0c, 0x8e, 0x51, 0x25, 0x9b,
-	0x05, 0x33, 0x54, 0x95, 0xa5, 0x8b, 0xb9, 0x13, 0x59, 0xd7, 0x95, 0xae, 0xc3, 0xa4, 0x0c, 0xfb,
-	0x4e, 0x37, 0xfd, 0x1e, 0x5d, 0x76, 0x99, 0x4d, 0xe9, 0x57, 0xe8, 0x4c, 0xbf, 0x04, 0x9f, 0xa2,
-	0xa3, 0xab, 0x2b, 0xd9, 0xd8, 0x8a, 0x69, 0x33, 0xb0, 0xbb, 0x3e, 0xe7, 0xf7, 0x3b, 0x6f, 0x9d,
-	0x93, 0x40, 0xc1, 0x25, 0x47, 0xf8, 0x90, 0x30, 0x73, 0x80, 0x83, 0xc0, 0xea, 0x13, 0xaf, 0x5f,
-	0x1d, 0xfa, 0x94, 0x51, 0xb4, 0x2c, 0x14, 0xc5, 0x6b, 0x7d, 0x4a, 0xfb, 0x2e, 0xde, 0xe1, 0xe2,
-	0xde, 0xe8, 0xe5, 0x0e, 0x23, 0x03, 0x1c, 0x30, 0x6b, 0x30, 0x8c, 0x90, 0xc5, 0xcd, 0xc4, 0x04,
-	0x75, 0xb0, 0x1b, 0x24, 0x52, 0xda, 0xef, 0x63, 0x7f, 0x87, 0x0e, 0x19, 0xa1, 0x9e, 0x90, 0x56,
-	0xfe, 0x5e, 0x80, 0xb5, 0x83, 0xd8, 0x53, 0xc7, 0x1f, 0x79, 0x87, 0xa8, 0x06, 0x28, 0xf1, 0x6d,
-	0xb2, 0x50, 0x64, 0x12, 0x47, 0xce, 0x94, 0x33, 0xb7, 0xf3, 0xf5, 0x8d, 0x13, 0x4d, 0x1a, 0x7c,
-	0x00, 0x6f, 0x2a, 0xfa, 0xb4, 0xc4, 0x41, 0x08, 0x72, 0x9e, 0x35, 0xc0, 0x72, 0x36, 0x24, 0xe9,
-	0xfc, 0x8d, 0xaa, 0xb0, 0xfa, 0x1a, 0xf7, 0x5e, 0x51, 0x7a, 0x68, 0x8e, 0x7c, 0x57, 0x5e, 0xe0,
-	0xf6, 0x2e, 0x9c, 0x68, 0x20, 0xa4, 0x5d, 0xbd, 0xa5, 0x27, 0x6f, 0xdf, 0x45, 0x0f, 0x60, 0x89,
-	0xbd, 0x26, 0x2e, 0xa1, 0x72, 0xae, 0x9c, 0xb9, 0xbd, 0xba, 0x7b, 0xb5, 0x2a, 0xd2, 0xaa, 0x76,
-	0xb8, 0x38, 0x89, 0xba, 0x41, 0xbd, 0x97, 0xa4, 0xbf, 0x7f, 0x4e, 0x17, 0x78, 0xf4, 0x10, 0x96,
-	0x89, 0xd7, 0xa3, 0x23, 0xcf, 0x91, 0x17, 0x39, 0xb5, 0x9c, 0x50, 0x13, 0x52, 0x33, 0x02, 0x3c,
-	0x8d, 0x8a, 0xa1, 0xc7, 0x04, 0xf4, 0x0d, 0xac, 0xd0, 0x11, 0x8b, 0xc8, 0x4b, 0x9c, 0x7c, 0x7d,
-	0x96, 0xfc, 0x54, 0x20, 0x62, 0x76, 0x42, 0x41, 0x5f, 0x02, 0xd8, 0x3e, 0xb6, 0x18, 0x76, 0x4c,
-	0x8b, 0xc9, 0xcb, 0xdc, 0x40, 0xb1, 0x1a, 0x35, 0xac, 0x1a, 0x37, 0xac, 0xda, 0x89, 0x1b, 0xa6,
-	0xe7, 0x05, 0xba, 0xc6, 0x42, 0xea, 0x68, 0xe8, 0xc4, 0xd4, 0x95, 0x8f, 0x53, 0x05, 0xba, 0xc6,
-	0xea, 0xeb, 0x70, 0x71, 0xe8, 0xd3, 0x23, 0xe2, 0x60, 0xdf, 0xb4, 0x79, 0x35, 0x2a, 0x7f, 0x66,
-	0x61, 0x2b, 0xb5, 0x4e, 0x61, 0x1f, 0x2c, 0xdb, 0xa6, 0x23, 0x8f, 0x99, 0x41, 0xd2, 0xd7, 0xb0,
-	0x0f, 0x42, 0x6a, 0x34, 0x15, 0x3d, 0x79, 0x13, 0x07, 0xfd, 0x1f, 0x56, 0xad, 0x21, 0x31, 0x0f,
-	0xf1, 0x31, 0xc7, 0xf3, 0x96, 0xd6, 0xcf, 0x9f, 0x68, 0x79, 0x6b, 0x48, 0x9e, 0xe0, 0xe3, 0x10,
-	0x1e, 0x3f, 0x89, 0x83, 0xee, 0xc0, 0x5a, 0x82, 0xc6, 0xb6, 0x8f, 0x99, 0x68, 0xf4, 0xc2, 0x3b,
-	0x2d, 0xab, 0x9f, 0x17, 0x38, 0xae, 0x40, 0x5f, 0x41, 0x21, 0x1e, 0x88, 0x80, 0xf4, 0xbd, 0x70,
-	0xda, 0x22, 0x4a, 0x20, 0xe7, 0xca, 0x0b, 0x31, 0x67, 0x4b, 0x60, 0x8c, 0x08, 0x12, 0x71, 0x03,
-	0xf4, 0x18, 0xb6, 0xc6, 0x43, 0x1a, 0x60, 0xff, 0x88, 0xd8, 0x98, 0xc7, 0xb7, 0xc8, 0xdd, 0x5d,
-	0x3a, 0xd1, 0x36, 0x12, 0xbd, 0x11, 0xa9, 0xc3, 0x48, 0x67, 0x85, 0xc4, 0x41, 0x97, 0x60, 0xc9,
-	0xc7, 0x7d, 0x42, 0x3d, 0xde, 0xf1, 0xbc, 0x2e, 0x7e, 0x55, 0xbe, 0x87, 0xc2, 0x29, 0xf3, 0x82,
-	0x8a, 0xb0, 0xe2, 0x90, 0xc0, 0xea, 0xb9, 0x38, 0xaa, 0xe0, 0x8a, 0x9e, 0xfc, 0x46, 0xb7, 0xe0,
-	0xa2, 0xe5, 0xba, 0xf4, 0x35, 0x76, 0xcc, 0x00, 0x7b, 0x0e, 0xf6, 0x03, 0x39, 0x1b, 0xe6, 0xa3,
-	0xaf, 0x09, 0xb1, 0x11, 0x49, 0x2b, 0x36, 0xc8, 0xa7, 0x8d, 0xd4, 0x5c, 0x07, 0xf7, 0x60, 0x3d,
-	0x76, 0xe0, 0x63, 0x1b, 0x93, 0xa3, 0xb1, 0x0b, 0x49, 0x28, 0xf4, 0x58, 0x5e, 0x69, 0x41, 0xa9,
-	0xc1, 0x67, 0xec, 0xc3, 0xaf, 0x5c, 0xc7, 0x3f, 0x8e, 0x70, 0xc0, 0xd0, 0x17, 0xb0, 0xc8, 0x3f,
-	0x71, 0xee, 0x64, 0x75, 0xb7, 0x30, 0x3b, 0xec, 0x11, 0x3c, 0x42, 0x55, 0x0e, 0xe0, 0x72, 0xba,
-	0xb5, 0x60, 0x48, 0xbd, 0x00, 0xff, 0x57, 0x73, 0xbf, 0x66, 0xa0, 0xd4, 0xe5, 0x63, 0x9c, 0x1e,
-	0xdd, 0x27, 0x58, 0x45, 0x49, 0x44, 0xd9, 0x7f, 0x9b, 0x60, 0x7a, 0x40, 0x67, 0x4b, 0xf0, 0x05,
-	0xc8, 0x7b, 0x98, 0x7d, 0xae, 0xe4, 0x2a, 0x8f, 0x61, 0x3b, 0xc5, 0xfc, 0xd9, 0x42, 0xfd, 0x25,
-	0x03, 0xdb, 0x2d, 0x12, 0x9c, 0x12, 0xec, 0x2d, 0xc8, 0x0d, 0xad, 0x3e, 0x16, 0xb6, 0x36, 0x12,
-	0x5b, 0x5a, 0x08, 0xb5, 0xc2, 0x99, 0xd5, 0x39, 0x00, 0x29, 0xb0, 0x31, 0x9b, 0x95, 0x18, 0xcf,
-	0xfa, 0xe6, 0x89, 0xb6, 0x3e, 0x9d, 0x56, 0xa0, 0x4f, 0x8b, 0x9c, 0xa0, 0xf2, 0x04, 0x8a, 0x69,
-	0xb1, 0x8c, 0x33, 0x23, 0x0c, 0x0f, 0x02, 0x39, 0x53, 0x5e, 0x98, 0x9b, 0x19, 0x47, 0x55, 0x7e,
-	0x80, 0x92, 0x82, 0x5d, 0xfc, 0xf9, 0x86, 0x2c, 0x9c, 0x9a, 0x74, 0x0f, 0x67, 0x6b, 0xc5, 0xfb,
-	0x0c, 0xa0, 0x70, 0x49, 0x44, 0x5a, 0xfc, 0x09, 0xbf, 0x86, 0x35, 0xc8, 0x32, 0x2a, 0xce, 0x72,
-	0x96, 0xd1, 0xf0, 0x50, 0xbf, 0xf4, 0xe9, 0x20, 0x5a, 0xd2, 0x3a, 0x7f, 0xa3, 0x07, 0x90, 0xeb,
-	0x51, 0xe7, 0x98, 0x9f, 0xdd, 0x7c, 0xfd, 0xe6, 0xef, 0xda, 0xd5, 0xaf, 0x7d, 0xec, 0x58, 0x36,
-	0xc3, 0x4e, 0xf9, 0xf6, 0x9b, 0x37, 0xe5, 0xaa, 0x41, 0x7e, 0xc2, 0xe5, 0xb7, 0x6f, 0xcb, 0xbd,
-	0x63, 0x86, 0x83, 0x3b, 0xdf, 0xbe, 0xd3, 0x32, 0x3a, 0x67, 0xa0, 0xfb, 0xb0, 0x6c, 0xbf, 0xb2,
-	0x3c, 0x0f, 0xbb, 0x7c, 0x0d, 0xaf, 0xed, 0x6e, 0xcf, 0x26, 0xda, 0x88, 0x00, 0x7a, 0x8c, 0xac,
-	0xfc, 0x9c, 0x81, 0x8d, 0x0f, 0x92, 0x15, 0x35, 0xbb, 0x07, 0x10, 0x85, 0x8f, 0xc7, 0x59, 0x86,
-	0x67, 0x47, 0x08, 0xc3, 0xb3, 0x13, 0x3f, 0x9d, 0x70, 0xea, 0x92, 0x0b, 0x38, 0xc1, 0x8a, 0x8e,
-	0x55, 0x38, 0x75, 0xb1, 0xf6, 0x20, 0x61, 0xcf, 0x88, 0x9c, 0xbb, 0x1a, 0x48, 0xd3, 0x71, 0xa2,
-	0xeb, 0x70, 0xe5, 0x40, 0x35, 0x8c, 0xda, 0x5e, 0xb3, 0xbd, 0x67, 0x36, 0xf6, 0x6b, 0xed, 0xb6,
-	0xda, 0x32, 0xbb, 0x6d, 0x43, 0x53, 0x1b, 0xcd, 0x47, 0x4d, 0x55, 0x91, 0xce, 0xa1, 0x6d, 0xd8,
-	0x9a, 0x85, 0x18, 0x07, 0x86, 0x94, 0xb9, 0xfb, 0x57, 0x16, 0x2e, 0x08, 0xfb, 0x06, 0xb3, 0xd8,
-	0x28, 0x40, 0x57, 0xa1, 0x18, 0x81, 0x55, 0xd3, 0xe8, 0xd4, 0x3a, 0x5d, 0x63, 0xca, 0x58, 0x09,
-	0x0a, 0x53, 0x7a, 0x5d, 0x6d, 0xa8, 0xcd, 0x67, 0xaa, 0x22, 0x65, 0x52, 0x95, 0x8f, 0xd5, 0x46,
-	0x47, 0x55, 0xa4, 0x2c, 0x2a, 0xc2, 0xa5, 0x29, 0x65, 0xfb, 0xa9, 0xa9, 0x77, 0x5b, 0xaa, 0xb4,
-	0x80, 0xae, 0xc0, 0xf6, 0x94, 0x4e, 0x69, 0x1a, 0x5a, 0xad, 0xd3, 0xd8, 0x57, 0x15, 0x29, 0x87,
-	0xae, 0x41, 0x69, 0x4a, 0x5d, 0xdb, 0x53, 0xdb, 0x1d, 0xf3, 0x51, 0xad, 0xd9, 0x52, 0x15, 0x69,
-	0x71, 0x9c, 0x62, 0x02, 0xf8, 0xae, 0xab, 0x76, 0x55, 0x45, 0x5a, 0x42, 0x05, 0xd8, 0x98, 0x52,
-	0x19, 0x6a, 0xbb, 0x23, 0x2d, 0xa3, 0xcb, 0x20, 0x4f, 0xfb, 0x54, 0x5b, 0xcd, 0x67, 0xaa, 0xae,
-	0x2a, 0xd2, 0x4a, 0x6a, 0x1d, 0xc6, 0xfa, 0x7c, 0x8a, 0x47, 0x11, 0x0c, 0xec, 0xfe, 0x91, 0x83,
-	0x7c, 0xd2, 0x27, 0x64, 0xc3, 0x66, 0xda, 0x49, 0x42, 0x37, 0x93, 0xd9, 0x9b, 0x73, 0xff, 0x8a,
-	0xff, 0xfb, 0x08, 0x4a, 0x0c, 0xa3, 0x0d, 0x9b, 0x69, 0x67, 0x61, 0xc2, 0xc9, 0x9c, 0x33, 0x36,
-	0xe1, 0x64, 0xee, 0x6d, 0x79, 0x0e, 0xeb, 0x33, 0xdb, 0x1c, 0x8d, 0xff, 0xfc, 0x3c, 0xed, 0x90,
-	0x14, 0x2b, 0xf3, 0x20, 0xc2, 0xf6, 0x0b, 0x40, 0xb3, 0x0b, 0x15, 0x8d, 0x99, 0xa7, 0x6e, 0xfe,
-	0xe2, 0x8d, 0xb9, 0x98, 0x71, 0x7d, 0xd2, 0x16, 0xe0, 0x44, 0x7d, 0xe6, 0x6c, 0xe0, 0x89, 0xfa,
-	0xcc, 0xdd, 0xa2, 0xfb, 0xb0, 0x3a, 0xb1, 0x28, 0x50, 0x29, 0x61, 0xcd, 0xee, 0xca, 0xe2, 0xe5,
-	0x74, 0x65, 0x64, 0xa9, 0xfe, 0xe8, 0xf9, 0x8d, 0x3e, 0x61, 0xaf, 0x46, 0xbd, 0xaa, 0x4d, 0x07,
-	0x3b, 0x02, 0x19, 0xfd, 0x43, 0x65, 0x53, 0x37, 0x16, 0xfc, 0x96, 0xbd, 0xd0, 0x22, 0x47, 0xf8,
-	0x49, 0x78, 0xe6, 0x42, 0xd5, 0xfb, 0xec, 0x9a, 0xf8, 0xfd, 0xf0, 0x21, 0x17, 0xf4, 0x96, 0x38,
-	0xe5, 0xfe, 0x3f, 0x01, 0x00, 0x00, 0xff, 0xff, 0x22, 0xba, 0x63, 0xb2, 0xb5, 0x0d, 0x00, 0x00,
+	// 1580 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0xbc, 0x58, 0x4d, 0x73, 0xd3, 0x56,
+	0x17, 0xc6, 0x76, 0xbe, 0x7c, 0x02, 0xc1, 0xb9, 0x49, 0x88, 0x63, 0x43, 0x30, 0x0a, 0xef, 0x90,
+	0x00, 0xaf, 0x33, 0x13, 0xde, 0x05, 0x2f, 0xfd, 0x98, 0x71, 0x2c, 0x91, 0x18, 0x1c, 0xe3, 0x4a,
+	0x0e, 0x2d, 0xcc, 0x50, 0x55, 0x96, 0x2e, 0x8e, 0x26, 0xb2, 0xae, 0x2b, 0xc9, 0xa1, 0x81, 0x61,
+	0xdd, 0x4e, 0x37, 0x9d, 0xe9, 0xcf, 0xe8, 0xae, 0x5d, 0x66, 0x45, 0xff, 0x42, 0x67, 0xba, 0xeb,
+	0x2f, 0xe0, 0x57, 0x74, 0x74, 0x75, 0x25, 0xdb, 0xb2, 0xac, 0x7c, 0x40, 0xd8, 0x5d, 0x9d, 0xf3,
+	0x9c, 0xef, 0xe3, 0x7b, 0xee, 0x31, 0x2c, 0x1a, 0xfa, 0x01, 0xde, 0xd7, 0x1d, 0xb9, 0x8d, 0x6d,
+	0x5b, 0x69, 0xe9, 0x66, 0xab, 0xd8, 0xb1, 0x88, 0x43, 0xd0, 0x24, 0x63, 0xe4, 0xae, 0xb7, 0x08,
+	0x69, 0x19, 0x78, 0x9d, 0x92, 0x9b, 0xdd, 0x97, 0xeb, 0x8e, 0xde, 0xc6, 0xb6, 0xa3, 0xb4, 0x3b,
+	0x1e, 0x32, 0x37, 0x1f, 0xa8, 0x20, 0x1a, 0x36, 0xec, 0x80, 0x4a, 0x5a, 0x2d, 0x6c, 0xad, 0x93,
+	0x8e, 0xa3, 0x13, 0x93, 0x51, 0xb9, 0xbf, 0x53, 0x30, 0xb3, 0xe3, 0x5b, 0x6a, 0x58, 0x5d, 0x73,
+	0x1f, 0x95, 0x00, 0x05, 0xb6, 0x65, 0xc7, 0x25, 0xc9, 0xba, 0x96, 0x4d, 0x14, 0x12, 0xab, 0xe9,
+	0xcd, 0xb9, 0xa3, 0x7a, 0xa6, 0x3d, 0x00, 0xaf, 0xf0, 0x62, 0x98, 0xa2, 0x21, 0x04, 0x63, 0xa6,
+	0xd2, 0xc6, 0xd9, 0xa4, 0x2b, 0x24, 0xd2, 0x33, 0x2a, 0xc2, 0xf4, 0x2b, 0xdc, 0xdc, 0x23, 0x64,
+	0x5f, 0xee, 0x5a, 0x46, 0x36, 0x45, 0xf5, 0x5d, 0x3a, 0xaa, 0x03, 0xa3, 0xee, 0x8a, 0x55, 0x31,
+	0x38, 0x5b, 0x06, 0xba, 0x0f, 0x13, 0xce, 0x2b, 0xdd, 0xd0, 0x49, 0x76, 0xac, 0x90, 0x58, 0x9d,
+	0xde, 0x58, 0x2e, 0xb2, 0xb0, 0x8a, 0x0d, 0x4a, 0x0e, 0xbc, 0x2e, 0x13, 0xf3, 0xa5, 0xde, 0xda,
+	0xbe, 0x20, 0x32, 0x3c, 0x7a, 0x00, 0x93, 0xba, 0xd9, 0x24, 0x5d, 0x53, 0xcb, 0x8e, 0x53, 0xd1,
+	0x42, 0x20, 0x1a, 0x08, 0x55, 0x3c, 0xc0, 0x13, 0x2f, 0x19, 0xa2, 0x2f, 0x80, 0xbe, 0x80, 0x29,
+	0xd2, 0x75, 0x3c, 0xe1, 0x09, 0x2a, 0x7c, 0x63, 0x58, 0xf8, 0x09, 0x43, 0xf8, 0xd2, 0x81, 0x08,
+	0xfa, 0x3f, 0x80, 0x6a, 0x61, 0xc5, 0xc1, 0x9a, 0xac, 0x38, 0xd9, 0x49, 0xaa, 0x20, 0x57, 0xf4,
+	0x0a, 0x56, 0xf4, 0x0b, 0x56, 0x6c, 0xf8, 0x05, 0x13, 0xd3, 0x0c, 0x5d, 0x72, 0x5c, 0xd1, 0x6e,
+	0x47, 0xf3, 0x45, 0xa7, 0x8e, 0x17, 0x65, 0xe8, 0x92, 0xb3, 0x39, 0x0b, 0x97, 0x3b, 0x16, 0x39,
+	0xd0, 0x35, 0x6c, 0xc9, 0x2a, 0xcd, 0x06, 0xf7, 0x67, 0x12, 0x16, 0x22, 0xf3, 0xe4, 0xd6, 0x41,
+	0x51, 0x55, 0xd2, 0x35, 0x1d, 0xd9, 0x0e, 0xea, 0xea, 0xd6, 0x81, 0x51, 0xa5, 0x0a, 0x2f, 0x06,
+	0x67, 0x5d, 0x43, 0x77, 0x61, 0x5a, 0xe9, 0xe8, 0xf2, 0x3e, 0x3e, 0xa4, 0x78, 0x5a, 0xd2, 0xcd,
+	0x8b, 0x47, 0xf5, 0xb4, 0xd2, 0xd1, 0x1f, 0xe3, 0x43, 0x17, 0xee, 0x1f, 0x75, 0x0d, 0xad, 0xc1,
+	0x4c, 0x80, 0xc6, 0xaa, 0x85, 0x1d, 0x56, 0xe8, 0xd4, 0xbb, 0x7a, 0x52, 0xbc, 0xc8, 0x70, 0x94,
+	0x81, 0x3e, 0x83, 0x45, 0xbf, 0x21, 0x6c, 0xbd, 0x65, 0xba, 0xdd, 0xe6, 0x89, 0xd8, 0xd9, 0xb1,
+	0x42, 0xca, 0x97, 0x59, 0x60, 0x18, 0xc9, 0x83, 0x78, 0xb2, 0x36, 0x7a, 0x04, 0x0b, 0xbd, 0x26,
+	0xb5, 0xb1, 0x75, 0xa0, 0xab, 0x98, 0xfa, 0x37, 0x4e, 0xcd, 0x5d, 0x39, 0xaa, 0xcf, 0x05, 0x7c,
+	0xc9, 0x63, 0xbb, 0x9e, 0x0e, 0x13, 0x75, 0x0d, 0x5d, 0x81, 0x09, 0x0b, 0xb7, 0x74, 0x62, 0xd2,
+	0x8a, 0xa7, 0x45, 0xf6, 0xc5, 0x7d, 0x0b, 0x8b, 0x23, 0xfa, 0x05, 0xe5, 0x60, 0x4a, 0xd3, 0x6d,
+	0xa5, 0x69, 0x60, 0x2f, 0x83, 0x53, 0x62, 0xf0, 0x8d, 0x6e, 0xc1, 0x65, 0xc5, 0x30, 0xc8, 0x2b,
+	0xac, 0xc9, 0x36, 0x36, 0x35, 0x6c, 0xd9, 0xd9, 0xa4, 0x1b, 0x8f, 0x38, 0xc3, 0xc8, 0x92, 0x47,
+	0xe5, 0x54, 0xc8, 0x8e, 0x6a, 0xa9, 0x58, 0x03, 0x77, 0x60, 0xd6, 0x37, 0x60, 0x61, 0x15, 0xeb,
+	0x07, 0x3d, 0x13, 0x19, 0xc6, 0x10, 0x7d, 0x3a, 0x57, 0x85, 0x7c, 0x99, 0xf6, 0xd8, 0xe0, 0xaf,
+	0x5c, 0xc4, 0xdf, 0x77, 0xb1, 0xed, 0xa0, 0xff, 0xc2, 0x38, 0xfd, 0x89, 0x53, 0x23, 0xd3, 0x1b,
+	0x8b, 0xc3, 0xcd, 0xee, 0xc1, 0x3d, 0x14, 0xb7, 0x03, 0x57, 0xa3, 0xb5, 0xd9, 0x1d, 0x62, 0xda,
+	0xf8, 0xb4, 0xea, 0x7e, 0x49, 0x40, 0x7e, 0x97, 0xb6, 0x71, 0xb4, 0x77, 0x1f, 0xe1, 0x2a, 0x0a,
+	0x3c, 0x4a, 0x9e, 0x34, 0xc0, 0x68, 0x87, 0xce, 0x16, 0xe0, 0x0b, 0xc8, 0x6e, 0x61, 0xe7, 0xbc,
+	0x82, 0xe3, 0x1e, 0xc1, 0x52, 0x84, 0xfa, 0xb3, 0xb9, 0xfa, 0x73, 0x02, 0x96, 0xaa, 0xba, 0x3d,
+	0xc2, 0xd9, 0x5b, 0x30, 0xd6, 0x51, 0x5a, 0x98, 0xe9, 0x9a, 0x0b, 0x74, 0xd5, 0x5d, 0xa8, 0xe2,
+	0xf6, 0xac, 0x48, 0x01, 0x88, 0x87, 0xb9, 0xe1, 0xa8, 0x58, 0x7b, 0x6e, 0xce, 0x1f, 0xd5, 0x67,
+	0xc3, 0x61, 0xd9, 0x62, 0x98, 0xa4, 0xd9, 0xdc, 0x63, 0xc8, 0x45, 0xf9, 0xd2, 0x8b, 0x4c, 0x77,
+	0x70, 0xdb, 0xce, 0x26, 0x0a, 0xa9, 0xd8, 0xc8, 0x28, 0x8a, 0xfb, 0x0e, 0xf2, 0x3c, 0x36, 0xf0,
+	0xf9, 0x35, 0x99, 0xdb, 0x35, 0xd1, 0x16, 0xce, 0x56, 0x8a, 0x7f, 0x52, 0xb0, 0x10, 0x70, 0x78,
+	0xdd, 0xee, 0x28, 0x8e, 0xba, 0x27, 0x76, 0x0d, 0x8c, 0xbe, 0x86, 0x5c, 0xcf, 0x57, 0x8d, 0x71,
+	0x64, 0xab, 0x6b, 0xe0, 0x9e, 0xcf, 0xb9, 0xa3, 0xfa, 0x62, 0x3b, 0x4a, 0xba, 0xc2, 0x8b, 0x23,
+	0x18, 0xd1, 0x13, 0x7b, 0x44, 0x29, 0x53, 0xa7, 0x2a, 0x25, 0xca, 0xc2, 0xa4, 0xd9, 0x6d, 0x37,
+	0xdd, 0x3b, 0x8a, 0x5e, 0xeb, 0xa2, 0xff, 0x89, 0xae, 0x01, 0x28, 0x2d, 0x6c, 0x3a, 0x32, 0xb5,
+	0x4c, 0x2f, 0x6e, 0x31, 0x4d, 0x29, 0x35, 0xd7, 0xfc, 0x1a, 0x64, 0x3c, 0xb6, 0x86, 0x3b, 0x06,
+	0x39, 0x6c, 0x63, 0xd3, 0x61, 0x17, 0xf4, 0x65, 0x4a, 0xe7, 0x03, 0xb2, 0x7b, 0x5b, 0x62, 0x53,
+	0xeb, 0x10, 0xdd, 0xf4, 0x86, 0x6e, 0x5a, 0x0c, 0xbe, 0x07, 0x6e, 0xd2, 0xa9, 0xd0, 0x4d, 0x3a,
+	0x38, 0xae, 0xd3, 0x67, 0x1f, 0xd7, 0x70, 0x8a, 0x71, 0xcd, 0x7d, 0x03, 0x5c, 0xe8, 0x12, 0xed,
+	0x2f, 0x86, 0xdf, 0x96, 0x1b, 0x30, 0xe6, 0xd6, 0x95, 0xb5, 0xcc, 0xf2, 0x70, 0xcb, 0x0c, 0x08,
+	0x51, 0x2c, 0xf7, 0x0c, 0x56, 0x62, 0x35, 0xb3, 0x76, 0x3c, 0x8b, 0xea, 0xdf, 0x13, 0xc0, 0x85,
+	0x6e, 0xc6, 0x28, 0xaf, 0xcf, 0xad, 0x41, 0x7d, 0x9f, 0x93, 0xa7, 0x4b, 0x47, 0xac, 0xcb, 0x1f,
+	0x90, 0x8e, 0xd7, 0x70, 0xbd, 0xff, 0xe6, 0xfd, 0x94, 0xa9, 0xe0, 0x9e, 0x42, 0x61, 0xb4, 0xed,
+	0x0f, 0x88, 0xe9, 0xc7, 0x24, 0x14, 0x06, 0x6e, 0xdd, 0xa8, 0xa8, 0x4e, 0x3c, 0x08, 0x9e, 0x43,
+	0x7e, 0x74, 0xf8, 0xfe, 0x40, 0xc8, 0x1f, 0xd5, 0xb3, 0x23, 0xe2, 0xb7, 0xc5, 0x11, 0x1c, 0xcd,
+	0x3e, 0xef, 0x9b, 0x89, 0x7b, 0x06, 0x37, 0x62, 0x12, 0xc1, 0x52, 0xfc, 0x3f, 0x18, 0x77, 0xa3,
+	0xf1, 0xa7, 0xd0, 0x71, 0x39, 0xf6, 0xc0, 0xdc, 0x5b, 0xe0, 0x42, 0xa3, 0xe2, 0x93, 0xf6, 0xce,
+	0x33, 0x58, 0x89, 0x35, 0xff, 0x01, 0xed, 0xf3, 0x3e, 0x01, 0xc8, 0x7d, 0xda, 0x7a, 0x18, 0xfc,
+	0x11, 0xdf, 0x70, 0x33, 0x90, 0x74, 0x08, 0x1b, 0x4d, 0x49, 0x87, 0xb8, 0xc3, 0xea, 0xa5, 0x45,
+	0xda, 0xde, 0x6a, 0x21, 0xd2, 0x33, 0xba, 0x0f, 0x63, 0x4d, 0xa2, 0x1d, 0xd2, 0x65, 0x31, 0xbd,
+	0x79, 0xf3, 0x8f, 0xfa, 0xf2, 0xe7, 0x16, 0xd6, 0x14, 0xd5, 0xc1, 0x5a, 0x61, 0xf5, 0xcd, 0x9b,
+	0x42, 0x51, 0xd2, 0x5f, 0xe3, 0xc2, 0xdb, 0xb7, 0x85, 0xe6, 0xa1, 0x83, 0xed, 0xb5, 0x2f, 0xdf,
+	0xd5, 0x13, 0x22, 0x95, 0x40, 0xf7, 0x60, 0x52, 0xdd, 0x53, 0x4c, 0x13, 0x1b, 0x74, 0x06, 0xcd,
+	0x6c, 0x2c, 0x0d, 0x87, 0x5b, 0xf6, 0x00, 0xa2, 0x8f, 0xe4, 0x7e, 0x4a, 0xc0, 0xdc, 0x40, 0xb0,
+	0x2c, 0x71, 0x77, 0x00, 0x3c, 0xf7, 0xfb, 0x0a, 0xe5, 0x2e, 0x4b, 0x8c, 0xe8, 0x2e, 0x4b, 0xfe,
+	0x51, 0x73, 0xdb, 0x38, 0xd8, 0xdb, 0xfa, 0xa4, 0xbc, 0x15, 0xcb, 0x6d, 0x63, 0x9f, 0xbb, 0x13,
+	0x48, 0x0f, 0x91, 0xb4, 0xdb, 0x75, 0xc8, 0x84, 0xfd, 0x44, 0x37, 0xe0, 0xda, 0x8e, 0x20, 0x49,
+	0xa5, 0xad, 0x4a, 0x6d, 0x4b, 0x2e, 0x6f, 0x97, 0x6a, 0x35, 0xa1, 0x2a, 0xef, 0xd6, 0xa4, 0xba,
+	0x50, 0xae, 0x3c, 0xac, 0x08, 0x7c, 0xe6, 0x02, 0x5a, 0x82, 0x85, 0x61, 0x88, 0xb4, 0x23, 0x65,
+	0x12, 0xb7, 0xff, 0x4a, 0xc2, 0x25, 0xa6, 0x5f, 0x72, 0x14, 0xa7, 0x6b, 0xa3, 0x65, 0xc8, 0x79,
+	0x60, 0x41, 0x96, 0x1a, 0xa5, 0xc6, 0xae, 0x14, 0x52, 0x96, 0x87, 0xc5, 0x10, 0x5f, 0x14, 0xca,
+	0x42, 0xe5, 0xa9, 0xc0, 0x67, 0x12, 0x91, 0xcc, 0x47, 0x42, 0xb9, 0x21, 0xf0, 0x99, 0x24, 0xca,
+	0xc1, 0x95, 0x10, 0xb3, 0xf6, 0x44, 0x16, 0x77, 0xab, 0x42, 0x26, 0x85, 0xae, 0xc1, 0x52, 0x88,
+	0xc7, 0x57, 0xa4, 0x7a, 0xa9, 0x51, 0xde, 0x16, 0xf8, 0xcc, 0x18, 0xba, 0x0e, 0xf9, 0x10, 0xbb,
+	0xb4, 0x25, 0xd4, 0x1a, 0xf2, 0xc3, 0x52, 0xa5, 0x2a, 0xf0, 0x99, 0xf1, 0x5e, 0x88, 0x01, 0xe0,
+	0xab, 0x5d, 0x61, 0x57, 0xe0, 0x33, 0x13, 0x68, 0x11, 0xe6, 0x42, 0x2c, 0x49, 0xa8, 0x35, 0x32,
+	0x93, 0xe8, 0x2a, 0x64, 0xc3, 0x36, 0x85, 0x6a, 0xe5, 0xa9, 0x20, 0x0a, 0x7c, 0x66, 0x2a, 0x32,
+	0x0f, 0x3d, 0x7e, 0x3a, 0xc2, 0x22, 0x73, 0x06, 0x36, 0x7e, 0x4d, 0x43, 0x3a, 0xa8, 0x13, 0x52,
+	0x61, 0x3e, 0x6a, 0x91, 0x42, 0x37, 0x83, 0xde, 0x8b, 0xd9, 0xda, 0x72, 0xff, 0x39, 0x06, 0xc5,
+	0x9a, 0x51, 0x85, 0xf9, 0xa8, 0x65, 0xa6, 0xcf, 0x48, 0xcc, 0xf2, 0xd5, 0x67, 0x24, 0x76, 0x23,
+	0x7a, 0x0e, 0xb3, 0x43, 0x3b, 0x08, 0xea, 0xfd, 0x69, 0x32, 0x6a, 0xfd, 0xc9, 0x71, 0x71, 0x10,
+	0xa6, 0xfb, 0x05, 0xa0, 0xe1, 0x35, 0x00, 0xf5, 0x24, 0x47, 0xee, 0x2b, 0xb9, 0x95, 0x58, 0x4c,
+	0x2f, 0x3f, 0x51, 0xcf, 0xf6, 0xbe, 0xfc, 0xc4, 0xec, 0x0d, 0x7d, 0xf9, 0x89, 0x7d, 0xfb, 0xff,
+	0x30, 0xb4, 0x80, 0x0f, 0xbc, 0xe8, 0xef, 0x8c, 0x2a, 0x65, 0xc4, 0x58, 0xc8, 0xdd, 0x3d, 0x19,
+	0xb8, 0x67, 0x39, 0xe6, 0xf9, 0xd3, 0x67, 0xf9, 0xf8, 0x77, 0x5d, 0x9f, 0xe5, 0x93, 0xbc, 0xa8,
+	0xc8, 0xe0, 0xda, 0x3b, 0x60, 0x76, 0x35, 0xb2, 0xee, 0x51, 0x36, 0xd7, 0x4e, 0x80, 0x64, 0x06,
+	0xad, 0xd0, 0xee, 0x3a, 0x60, 0x71, 0x2d, 0xba, 0x17, 0xa2, 0x4c, 0xde, 0x3e, 0x09, 0xb4, 0x97,
+	0xde, 0x98, 0x51, 0xda, 0x97, 0xde, 0xe3, 0xe7, 0x7d, 0x5f, 0x7a, 0x4f, 0x32, 0x9d, 0xb7, 0x61,
+	0xba, 0x6f, 0xf6, 0xa0, 0x7c, 0x20, 0x3c, 0x3c, 0x7e, 0x73, 0x57, 0xa3, 0x99, 0x9e, 0xa6, 0xcd,
+	0x87, 0xcf, 0x57, 0x5a, 0xba, 0xb3, 0xd7, 0x6d, 0x16, 0x55, 0xd2, 0x5e, 0x67, 0x48, 0xef, 0x9f,
+	0x65, 0x95, 0x18, 0x3e, 0xe1, 0xb7, 0xe4, 0xa5, 0xaa, 0x7e, 0x80, 0x1f, 0xbb, 0xcf, 0x3c, 0x97,
+	0xf5, 0x3e, 0x39, 0xc3, 0xbe, 0x1f, 0x3c, 0xa0, 0x84, 0xe6, 0x04, 0x15, 0xb9, 0xf7, 0x6f, 0x00,
+	0x00, 0x00, 0xff, 0xff, 0xfe, 0xcf, 0x78, 0x02, 0xbe, 0x16, 0x00, 0x00,
 }
