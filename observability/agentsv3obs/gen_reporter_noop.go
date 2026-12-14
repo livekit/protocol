@@ -148,7 +148,6 @@ func (r *noopWorkerReporter) ReportRegion(v string)                             
 func (r *noopWorkerReporter) ReportVersion(v string)                              {}
 func (r *noopWorkerReporter) ReportSdkVersion(v string)                           {}
 func (r *noopWorkerReporter) ReportState(v WorkerState)                           {}
-func (r *noopWorkerReporter) ReportThreadID(v string)                             {}
 func (r *noopWorkerReporter) WithJob(id string) JobReporter {
 	return &noopJobReporter{}
 }
@@ -176,7 +175,6 @@ func (t *noopWorkerTx) ReportRegion(v string)       {}
 func (t *noopWorkerTx) ReportVersion(v string)      {}
 func (t *noopWorkerTx) ReportSdkVersion(v string)   {}
 func (t *noopWorkerTx) ReportState(v WorkerState)   {}
-func (t *noopWorkerTx) ReportThreadID(v string)     {}
 
 type noopJobReporter struct{}
 
@@ -188,6 +186,7 @@ func (r *noopJobReporter) RegisterFunc(f func(ts time.Time, tx JobTx) bool) {}
 func (r *noopJobReporter) Tx(f func(JobTx))                                 {}
 func (r *noopJobReporter) TxAt(ts time.Time, f func(JobTx))                 {}
 func (r *noopJobReporter) ReportRoomSessionID(v string)                     {}
+func (r *noopJobReporter) ReportThreadID(v string)                          {}
 func (r *noopJobReporter) ReportKind(v JobKind)                             {}
 func (r *noopJobReporter) ReportWorkerKind(v WorkerKind)                    {}
 func (r *noopJobReporter) ReportStatus(v JobStatus)                         {}
@@ -214,6 +213,7 @@ func (t *noopJobTx) Worker() WorkerTx {
 }
 
 func (t *noopJobTx) ReportRoomSessionID(v string)            {}
+func (t *noopJobTx) ReportThreadID(v string)                 {}
 func (t *noopJobTx) ReportKind(v JobKind)                    {}
 func (t *noopJobTx) ReportWorkerKind(v WorkerKind)           {}
 func (t *noopJobTx) ReportStatus(v JobStatus)                {}
