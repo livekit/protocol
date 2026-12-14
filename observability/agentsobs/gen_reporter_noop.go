@@ -124,6 +124,7 @@ func (r *noopWorkerReporter) ReportRegion(v string)                             
 func (r *noopWorkerReporter) ReportVersion(v string)                              {}
 func (r *noopWorkerReporter) ReportSdkVersion(v string)                           {}
 func (r *noopWorkerReporter) ReportState(v WorkerState)                           {}
+func (r *noopWorkerReporter) ReportThreadID(v string)                             {}
 func (r *noopWorkerReporter) WithJob(id string) JobReporter {
 	return &noopJobReporter{}
 }
@@ -151,6 +152,7 @@ func (t *noopWorkerTx) ReportRegion(v string)       {}
 func (t *noopWorkerTx) ReportVersion(v string)      {}
 func (t *noopWorkerTx) ReportSdkVersion(v string)   {}
 func (t *noopWorkerTx) ReportState(v WorkerState)   {}
+func (t *noopWorkerTx) ReportThreadID(v string)     {}
 
 type noopJobReporter struct{}
 

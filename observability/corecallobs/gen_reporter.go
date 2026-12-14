@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_FOSFDP8 = true
+const Version_DIDNS38 = true
 
 type KeyResolver interface {
 	Resolve(string)
@@ -49,6 +49,7 @@ type callReporter interface {
 	ReportRoomName(v string)
 	ReportError(v string)
 	ReportStatus(v CallStatus)
+	ReportThreadID(v string)
 }
 
 type CallTx interface {
