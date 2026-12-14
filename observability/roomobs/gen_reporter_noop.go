@@ -102,6 +102,7 @@ func (r *noopRoomSessionReporter) ReportRoomDuration(v uint32)                  
 func (r *noopRoomSessionReporter) ReportTags(v []string)                                    {}
 func (r *noopRoomSessionReporter) ReportClosed(v bool)                                      {}
 func (r *noopRoomSessionReporter) ReportThreadID(v string)                                  {}
+func (r *noopRoomSessionReporter) ReportThreadChannel(v string)                             {}
 func (r *noopRoomSessionReporter) WithParticipant(identity string) ParticipantReporter {
 	return &noopParticipantReporter{}
 }
@@ -115,13 +116,14 @@ func (t *noopRoomSessionTx) Room() RoomTx {
 	return &noopRoomTx{}
 }
 
-func (t *noopRoomSessionTx) ReportStartTime(v time.Time) {}
-func (t *noopRoomSessionTx) ReportEndTime(v time.Time)   {}
-func (t *noopRoomSessionTx) ReportFeatures(v uint16)     {}
-func (t *noopRoomSessionTx) ReportRoomDuration(v uint32) {}
-func (t *noopRoomSessionTx) ReportTags(v []string)       {}
-func (t *noopRoomSessionTx) ReportClosed(v bool)         {}
-func (t *noopRoomSessionTx) ReportThreadID(v string)     {}
+func (t *noopRoomSessionTx) ReportStartTime(v time.Time)  {}
+func (t *noopRoomSessionTx) ReportEndTime(v time.Time)    {}
+func (t *noopRoomSessionTx) ReportFeatures(v uint16)      {}
+func (t *noopRoomSessionTx) ReportRoomDuration(v uint32)  {}
+func (t *noopRoomSessionTx) ReportTags(v []string)        {}
+func (t *noopRoomSessionTx) ReportClosed(v bool)          {}
+func (t *noopRoomSessionTx) ReportThreadID(v string)      {}
+func (t *noopRoomSessionTx) ReportThreadChannel(v string) {}
 
 type noopParticipantReporter struct{}
 
