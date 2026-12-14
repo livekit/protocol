@@ -955,7 +955,7 @@ type MessagingDispatchRule struct {
 	state                   protoimpl.MessageState `protogen:"open.v1"`
 	MessagingDispatchRuleId string                 `protobuf:"bytes,1,opt,name=messaging_dispatch_rule_id,json=messagingDispatchRuleId,proto3" json:"messaging_dispatch_rule_id,omitempty"`
 	Name                    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// Trunks this rule applies to. Empty means every trunk in the project.
+	// Trunks this rule applies to. At least one is required, and a trunk can be on one rule only.
 	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
 	// Receiving numbers this rule applies to, in E.164. Empty means every number.
 	// Only supported for LiveKit phone numbers.
@@ -1352,7 +1352,7 @@ type ListMessagingDispatchRuleRequest struct {
 	// Rule IDs to list. If this option is set, the response will contain rules in the same order.
 	// If any of the rules is missing, a nil item in that position will be sent in the response.
 	MessagingDispatchRuleIds []string `protobuf:"bytes,2,rep,name=messaging_dispatch_rule_ids,json=messagingDispatchRuleIds,proto3" json:"messaging_dispatch_rule_ids,omitempty"`
-	// Only list rules that apply to one of the trunk IDs, including rules for every trunk.
+	// Only list rules that apply to one of the trunk IDs.
 	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
 	// Only list rules that apply to one of the numbers, including rules for every number.
 	Numbers       []string `protobuf:"bytes,4,rep,name=numbers,proto3" json:"numbers,omitempty"`

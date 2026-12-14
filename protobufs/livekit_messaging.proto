@@ -181,7 +181,7 @@ message MessagingDispatchRule {
   string messaging_dispatch_rule_id = 1 [(logger.name) = "messagingDispatchRuleID"];
   string name = 2;
 
-  // Trunks this rule applies to. Empty means every trunk in the project.
+  // Trunks this rule applies to. At least one is required, and a trunk can be on one rule only.
   repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
   // Receiving numbers this rule applies to, in E.164. Empty means every number.
   // Only supported for LiveKit phone numbers.
@@ -230,7 +230,7 @@ message ListMessagingDispatchRuleRequest {
   // Rule IDs to list. If this option is set, the response will contain rules in the same order.
   // If any of the rules is missing, a nil item in that position will be sent in the response.
   repeated string messaging_dispatch_rule_ids = 2 [(logger.name) = "messagingDispatchRuleIDs"];
-  // Only list rules that apply to one of the trunk IDs, including rules for every trunk.
+  // Only list rules that apply to one of the trunk IDs.
   repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
   // Only list rules that apply to one of the numbers, including rules for every number.
   repeated string numbers = 4;
