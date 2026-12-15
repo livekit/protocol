@@ -858,10 +858,10 @@ func MatchDispatchRuleIter(trunk *livekit.SIPInboundTrunkInfo, rules iters.Iter[
 		} else if err != nil {
 			return nil, err
 		}
-		if len(info.InboundNumbers) != 0 && !slices.Contains(info.InboundNumbers, req.CallingNumber) {
+		if !matchNumbers(req.CallingNumber, info.InboundNumbers) {
 			continue
 		}
-		if len(info.Numbers) != 0 && !slices.Contains(info.Numbers, req.CalledNumber) {
+		if !matchNumbers(req.CalledNumber, info.Numbers) {
 			continue
 		}
 		_, rulePin, err := GetPinAndRoom(info)
