@@ -24,3 +24,19 @@ func TestTag(t *testing.T) {
 	require.Equal(t, "us-west", value)
 	require.Equal(t, Tag("region\x1eus-west"), tag)
 }
+
+func TestToSessionChannel(t *testing.T) {
+	for in, want := range map[string]SessionChannel{
+		"sms":      SessionChannelSMS,
+		"email":    SessionChannelEmail,
+		"phone":    SessionChannelPhone,
+		"chat":     SessionChannelChat,
+		"SMS":      SessionChannelSMS,
+		" Phone ":  SessionChannelPhone,
+		"":         SessionChannelUndefined,
+		"voice":    SessionChannelUndefined,
+		"whatsapp": SessionChannelUndefined,
+	} {
+		require.Equal(t, want, ToSessionChannel(in), in)
+	}
+}

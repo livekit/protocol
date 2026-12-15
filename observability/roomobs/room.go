@@ -79,6 +79,36 @@ func ToClientOS(os string) ClientOS {
 	}
 }
 
+// SessionChannel is a known channel of an agent session. Dispatches carry a
+// free-form session_channel; ToSessionChannel maps it to one of these before it is
+// reported on room sessions and agent jobs.
+type SessionChannel string
+
+const (
+	SessionChannelUndefined SessionChannel = ""
+	SessionChannelSMS       SessionChannel = "sms"
+	SessionChannelEmail     SessionChannel = "email"
+	SessionChannelPhone     SessionChannel = "phone"
+	SessionChannelChat      SessionChannel = "chat"
+)
+
+// ToSessionChannel maps a dispatch's session channel to a known one; a channel
+// outside the known set is undefined.
+func ToSessionChannel(channel string) SessionChannel {
+	switch strings.ToLower(strings.TrimSpace(channel)) {
+	case "sms":
+		return SessionChannelSMS
+	case "email":
+		return SessionChannelEmail
+	case "phone":
+		return SessionChannelPhone
+	case "chat":
+		return SessionChannelChat
+	default:
+		return SessionChannelUndefined
+	}
+}
+
 func FormatBrowser(clientInfo *livekit.ClientInfo) string {
 	return strings.TrimSpace(fmt.Sprintf("%s %s", clientInfo.GetBrowser(), clientInfo.GetBrowserVersion()))
 }
