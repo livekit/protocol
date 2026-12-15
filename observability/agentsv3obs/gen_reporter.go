@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_T3QTUV8 = true
+const Version_PD1H2LO = true
 
 type KeyResolver interface {
 	Resolve(string)
@@ -119,7 +119,7 @@ type WorkerReporter interface {
 type jobReporter interface {
 	ReportRoomSessionID(v string)
 	ReportThreadID(v string)
-	ReportThreadChannel(v string)
+	ReportSessionChannel(v string)
 	ReportKind(v JobKind)
 	ReportWorkerKind(v WorkerKind)
 	ReportStatus(v JobStatus)
