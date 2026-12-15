@@ -848,6 +848,7 @@ func MatchDispatchRuleIter(trunk *livekit.SIPInboundTrunkInfo, rules iters.Iter[
 		specificRuleCnt int
 		defaultRule     *livekit.SIPDispatchRuleInfo
 		defaultRuleCnt  int
+		totalRuleCnt    int // before any filtering
 	)
 	noPin := req.NoPin
 	sentPin := req.GetPin()
@@ -858,10 +859,11 @@ func MatchDispatchRuleIter(trunk *livekit.SIPInboundTrunkInfo, rules iters.Iter[
 		} else if err != nil {
 			return nil, err
 		}
-		if len(info.InboundNumbers) != 0 && !slices.Contains(info.InboundNumbers, req.CallingNumber) {
+		totalRuleCnt++
+		if !matchNumbers(req.CallingNumber, info.InboundNumbers) {
 			continue
 		}
-		if len(info.Numbers) != 0 && !slices.Contains(info.Numbers, req.CalledNumber) {
+		if !matchNumbers(req.CalledNumber, info.Numbers) {
 			continue
 		}
 		_, rulePin, err := GetPinAndRoom(info)
@@ -907,7 +909,7 @@ func MatchDispatchRuleIter(trunk *livekit.SIPInboundTrunkInfo, rules iters.Iter[
 		}
 	}
 	if specificRuleCnt == 0 && defaultRuleCnt == 0 {
-		err := &ErrNoDispatchMatched{NoRules: true, NoTrunks: trunk == nil, CalledNumber: req.CalledNumber}
+		err := &ErrNoDispatchMatched{NoRules: totalRuleCnt == 0, NoTrunks: trunk == nil, CalledNumber: req.CalledNumber}
 		return nil, twirp.WrapError(twirp.NewErrorf(twirp.FailedPrecondition, "%s", err.Error()), err)
 	}
 	if specificRule != nil {

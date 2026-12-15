@@ -1737,3 +1737,57 @@ func TestEvaluateDispatchRuleLongNumber(t *testing.T) {
 		require.True(t, utf8.ValidString(room))
 	})
 }
+
+func TestSIPMatchDispatchRuleNormalizedNumbers(t *testing.T) {
+	trunk := &livekit.SIPInboundTrunkInfo{SipTrunkId: sipTrunkID1}
+	cases := []struct {
+		name    string
+		rule    *livekit.SIPDispatchRuleInfo
+		calling string
+		called  string
+		match   bool
+	}{
+		{
+			name:    "numbers e164, called without plus",
+			rule:    &livekit.SIPDispatchRuleInfo{TrunkIds: []string{sipTrunkID1}, Numbers: []string{"+12165004656"}},
+			calling: "+15550001111",
+			called:  "12165004656",
+			match:   true,
+		},
+		{
+			name:    "numbers without plus, called e164",
+			rule:    &livekit.SIPDispatchRuleInfo{TrunkIds: []string{sipTrunkID1}, Numbers: []string{"12165004656"}},
+			calling: "+15550001111",
+			called:  "+12165004656",
+			match:   true,
+		},
+		{
+			name:    "inbound numbers e164, calling without plus",
+			rule:    &livekit.SIPDispatchRuleInfo{TrunkIds: []string{sipTrunkID1}, InboundNumbers: []string{"+15550001111"}},
+			calling: "15550001111",
+			called:  "+12165004656",
+			match:   true,
+		},
+		{
+			name:    "different number",
+			rule:    &livekit.SIPDispatchRuleInfo{TrunkIds: []string{sipTrunkID1}, Numbers: []string{"+12165004657"}},
+			calling: "+15550001111",
+			called:  "12165004656",
+			match:   false,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			c.rule.SipDispatchRuleId = "rule"
+			c.rule.Rule = newDirectDispatch("room", "")
+			req := &rpc.EvaluateSIPDispatchRulesRequest{CallingNumber: c.calling, CalledNumber: c.called}
+			got, err := MatchDispatchRuleIter(trunk, iters.Slice([]*livekit.SIPDispatchRuleInfo{c.rule}), req)
+			if !c.match {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			require.Equal(t, c.rule, got)
+		})
+	}
+}
