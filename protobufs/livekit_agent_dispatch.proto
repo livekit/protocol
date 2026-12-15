@@ -49,9 +49,9 @@ message CreateAgentDispatchRequest {
   // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
   // call reads and writes. Empty means the call keeps no durable thread.
   string thread_id = 7;
-  // The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-  // "voice". Free-form; empty means unspecified.
-  string thread_channel = 8;
+  // The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+  // "phone". Free-form; empty means unspecified.
+  string session_channel = 8;
 }
 
 message RoomAgentDispatch {
@@ -69,9 +69,9 @@ message RoomAgentDispatch {
   // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
   // call reads and writes. Empty means the call keeps no durable thread.
   string thread_id = 6;
-  // The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-  // "voice". Free-form; empty means unspecified.
-  string thread_channel = 7;
+  // The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+  // "phone". Free-form; empty means unspecified.
+  string session_channel = 7;
 }
 
 message DeleteAgentDispatchRequest {
@@ -106,9 +106,9 @@ message AgentDispatch {
   // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
   // call reads and writes. Empty means the call keeps no durable thread.
   string thread_id = 9;
-  // The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-  // "voice". Free-form; empty means unspecified.
-  string thread_channel = 10;
+  // The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+  // "phone". Free-form; empty means unspecified.
+  string session_channel = 10;
 }
 
 message AgentDispatchState {

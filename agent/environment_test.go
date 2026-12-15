@@ -52,11 +52,11 @@ func TestValidateThreadID(t *testing.T) {
 	}
 }
 
-func TestValidateThreadChannel(t *testing.T) {
-	for _, channel := range []string{"", "sms", "email", "voice", "web_chat", strings.Repeat("a", MaxThreadChannelLength)} {
-		require.NoError(t, ValidateThreadChannel(channel), channel)
+func TestValidateSessionChannel(t *testing.T) {
+	for _, channel := range []string{"", "sms", "email", "phone", "web_chat", strings.Repeat("a", MaxSessionChannelLength)} {
+		require.NoError(t, ValidateSessionChannel(channel), channel)
 	}
-	for _, channel := range []string{"sm s", "sms\n", "\tvoice", "sms\x00", "sms\x7f", strings.Repeat("a", MaxThreadChannelLength+1)} {
-		require.Error(t, ValidateThreadChannel(channel), channel)
+	for _, channel := range []string{"sm s", "sms\n", "\tphone", "sms\x00", "sms\x7f", strings.Repeat("a", MaxSessionChannelLength+1)} {
+		require.Error(t, ValidateSessionChannel(channel), channel)
 	}
 }

@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	MaxDeploymentLength    = 64
-	MaxThreadChannelLength = 64
+	MaxDeploymentLength     = 64
+	MaxSessionChannelLength = 64
 )
 
 func ValidateDeployment(deployment string) error {
@@ -39,16 +39,16 @@ func ValidateThreadID(threadID string) error {
 	return nil
 }
 
-// ValidateThreadChannel accepts an empty thread channel (unspecified) or a free-form channel
-// name such as "sms", "email" or "voice": at most MaxThreadChannelLength bytes, without
+// ValidateSessionChannel accepts an empty session channel (unspecified) or a free-form channel
+// name such as "sms", "email" or "phone": at most MaxSessionChannelLength bytes, without
 // whitespace or control bytes.
-func ValidateThreadChannel(channel string) error {
-	if len(channel) > MaxThreadChannelLength {
-		return fmt.Errorf("thread channel exceeds %d bytes", MaxThreadChannelLength)
+func ValidateSessionChannel(channel string) error {
+	if len(channel) > MaxSessionChannelLength {
+		return fmt.Errorf("session channel exceeds %d bytes", MaxSessionChannelLength)
 	}
 	for i := 0; i < len(channel); i++ {
 		if c := channel[i]; c <= ' ' || c == 0x7f {
-			return fmt.Errorf("thread channel contains whitespace or control byte at position %d", i)
+			return fmt.Errorf("session channel contains whitespace or control byte at position %d", i)
 		}
 	}
 	return nil
