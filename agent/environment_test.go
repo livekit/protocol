@@ -57,7 +57,7 @@ func TestValidateThreadSessionChannel(t *testing.T) {
 	for v := range livekit.ThreadSessionChannel_name {
 		require.NoError(t, ValidateThreadSessionChannel(livekit.ThreadSessionChannel(v)), v)
 	}
-	for _, v := range []int32{-1, int32(livekit.ThreadSessionChannel_TSC_EMAIL) + 1} {
+	for _, v := range []int32{-1, int32(len(livekit.ThreadSessionChannel_name))} {
 		require.Error(t, ValidateThreadSessionChannel(livekit.ThreadSessionChannel(v)), v)
 	}
 }

@@ -148,6 +148,7 @@ enum ThreadSessionChannel {
   TSC_PHONE = 3;
   TSC_SMS = 4;
   TSC_EMAIL = 5;
+  TSC_A2A = 6;
 }
 
 enum JobStateReason {
