@@ -41,9 +41,8 @@ message Job {
   // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
   // call reads and writes. Empty means the call keeps no durable thread.
   string thread_id = 15;
-  // The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
-  // "phone". Free-form; empty means unspecified.
-  string session_channel = 16;
+  // The channel of the thread session the dispatched job's call runs on.
+  ThreadSessionChannel thread_session_channel = 16;
 }
 
 message JobState {
@@ -137,6 +136,16 @@ enum JobStatus {
   JS_FAILED = 3;
   // the job ended before it was assigned to an agent
   JS_CANCELLED = 4;
+}
+
+// The channel a thread session runs on. Unknown values are rejected.
+enum ThreadSessionChannel {
+  TSC_UNSPECIFIED = 0;
+  TSC_VOICE = 1;
+  TSC_CHAT = 2;
+  TSC_PHONE = 3;
+  TSC_SMS = 4;
+  TSC_EMAIL = 5;
 }
 
 enum JobStateReason {
