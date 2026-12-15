@@ -187,7 +187,9 @@ func (JobStatus) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_agent_proto_rawDescGZIP(), []int{2}
 }
 
-// The channel a thread session runs on. Unknown values are rejected.
+// The channel a thread session runs on. Servers reject values they don't know, except that JSON
+// decoding (Twirp, token room configuration) drops an unknown name, which arrives as
+// TSC_UNSPECIFIED.
 type ThreadSessionChannel int32
 
 const (
