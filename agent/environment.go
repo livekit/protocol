@@ -38,7 +38,8 @@ func ValidateThreadID(threadID string) error {
 }
 
 // ValidateThreadSessionChannel accepts a known ThreadSessionChannel, including TSC_UNSPECIFIED. It
-// rejects values this build doesn't know, such as one a newer client sends.
+// rejects values this build doesn't know, such as one a newer client sends. JSON decoding drops an
+// unknown name before this runs, so it arrives as TSC_UNSPECIFIED.
 func ValidateThreadSessionChannel(channel livekit.ThreadSessionChannel) error {
 	if _, ok := livekit.ThreadSessionChannel_name[int32(channel)]; !ok {
 		return fmt.Errorf("unknown thread session channel %d", channel)
