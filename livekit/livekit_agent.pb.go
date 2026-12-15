@@ -199,6 +199,7 @@ const (
 	ThreadSessionChannel_TSC_PHONE       ThreadSessionChannel = 3
 	ThreadSessionChannel_TSC_SMS         ThreadSessionChannel = 4
 	ThreadSessionChannel_TSC_EMAIL       ThreadSessionChannel = 5
+	ThreadSessionChannel_TSC_A2A         ThreadSessionChannel = 6
 )
 
 // Enum value maps for ThreadSessionChannel.
@@ -210,6 +211,7 @@ var (
 		3: "TSC_PHONE",
 		4: "TSC_SMS",
 		5: "TSC_EMAIL",
+		6: "TSC_A2A",
 	}
 	ThreadSessionChannel_value = map[string]int32{
 		"TSC_UNSPECIFIED": 0,
@@ -218,6 +220,7 @@ var (
 		"TSC_PHONE":       3,
 		"TSC_SMS":         4,
 		"TSC_EMAIL":       5,
+		"TSC_A2A":         6,
 	}
 )
 
@@ -2746,14 +2749,15 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
 	"JS_SUCCESS\x10\x02\x12\r\n" +
 	"\tJS_FAILED\x10\x03\x12\x10\n" +
-	"\fJS_CANCELLED\x10\x04*s\n" +
+	"\fJS_CANCELLED\x10\x04*\x80\x01\n" +
 	"\x14ThreadSessionChannel\x12\x13\n" +
 	"\x0fTSC_UNSPECIFIED\x10\x00\x12\r\n" +
 	"\tTSC_VOICE\x10\x01\x12\f\n" +
 	"\bTSC_CHAT\x10\x02\x12\r\n" +
 	"\tTSC_PHONE\x10\x03\x12\v\n" +
 	"\aTSC_SMS\x10\x04\x12\r\n" +
-	"\tTSC_EMAIL\x10\x05*{\n" +
+	"\tTSC_EMAIL\x10\x05\x12\v\n" +
+	"\aTSC_A2A\x10\x06*{\n" +
 	"\x0eJobStateReason\x12\x13\n" +
 	"\x0fJSR_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fJSR_NO_CAPACITY\x10\x01\x12\x13\n" +
