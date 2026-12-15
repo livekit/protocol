@@ -39,3 +39,36 @@ func (p *ListMessagingTrunkRequest) FilterSlice(arr []*MessagingTrunk) []*Messag
 	})
 	return filterSlice(arr, p.Filter)
 }
+
+func (p *MessagingDispatchRule) ID() string {
+	if p == nil {
+		return ""
+	}
+	return p.MessagingDispatchRuleId
+}
+
+func (p *ListMessagingDispatchRuleRequest) Filter(info *MessagingDispatchRule) bool {
+	if info == nil {
+		return true // for FilterSlice to work correctly with missing IDs
+	}
+	if len(p.MessagingDispatchRuleIds) != 0 && !slices.Contains(p.MessagingDispatchRuleIds, info.MessagingDispatchRuleId) {
+		return false
+	}
+	// An empty list on the rule means the rule applies to every value.
+	if len(p.MessagingTrunkIds) != 0 && len(info.MessagingTrunkIds) != 0 &&
+		!slices.ContainsFunc(info.MessagingTrunkIds, func(id string) bool { return slices.Contains(p.MessagingTrunkIds, id) }) {
+		return false
+	}
+	if len(p.Numbers) != 0 && len(info.Numbers) != 0 &&
+		!slices.ContainsFunc(info.Numbers, func(n string) bool { return slices.Contains(p.Numbers, n) }) {
+		return false
+	}
+	return true
+}
+
+func (p *ListMessagingDispatchRuleRequest) FilterSlice(arr []*MessagingDispatchRule) []*MessagingDispatchRule {
+	arr = filterIDs(arr, p.MessagingDispatchRuleIds, func(v *MessagingDispatchRule) string {
+		return v.MessagingDispatchRuleId
+	})
+	return filterSlice(arr, p.Filter)
+}
