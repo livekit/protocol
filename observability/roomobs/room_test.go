@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/livekit/protocol/livekit"
 )
 
 func TestTrackLayer(t *testing.T) {
@@ -26,17 +28,23 @@ func TestTag(t *testing.T) {
 }
 
 func TestToSessionChannel(t *testing.T) {
-	for in, want := range map[string]SessionChannel{
-		"sms":      SessionChannelSMS,
-		"email":    SessionChannelEmail,
-		"phone":    SessionChannelPhone,
-		"chat":     SessionChannelChat,
-		"SMS":      SessionChannelSMS,
-		" Phone ":  SessionChannelPhone,
-		"":         SessionChannelUndefined,
-		"voice":    SessionChannelUndefined,
-		"whatsapp": SessionChannelUndefined,
+	for in, want := range map[livekit.ThreadSessionChannel]SessionChannel{
+		livekit.ThreadSessionChannel_TSC_UNSPECIFIED: SessionChannelUndefined,
+		livekit.ThreadSessionChannel_TSC_VOICE:       SessionChannelVoice,
+		livekit.ThreadSessionChannel_TSC_CHAT:        SessionChannelChat,
+		livekit.ThreadSessionChannel_TSC_PHONE:       SessionChannelPhone,
+		livekit.ThreadSessionChannel_TSC_SMS:         SessionChannelSMS,
+		livekit.ThreadSessionChannel_TSC_EMAIL:       SessionChannelEmail,
+		livekit.ThreadSessionChannel_TSC_A2A:         SessionChannelA2A,
+		-1:                                           SessionChannelUndefined,
+		livekit.ThreadSessionChannel(len(livekit.ThreadSessionChannel_name)): SessionChannelUndefined,
 	} {
 		require.Equal(t, want, ToSessionChannel(in), in)
+	}
+	// every known channel maps to a defined value
+	for v := range livekit.ThreadSessionChannel_name {
+		if c := livekit.ThreadSessionChannel(v); c != livekit.ThreadSessionChannel_TSC_UNSPECIFIED {
+			require.NotEqual(t, SessionChannelUndefined, ToSessionChannel(c), c)
+		}
 	}
 }
