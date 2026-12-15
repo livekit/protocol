@@ -149,11 +149,11 @@ type CreateAgentDispatchRequest struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,7,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-	// "voice". Free-form; empty means unspecified.
-	ThreadChannel string `protobuf:"bytes,8,opt,name=thread_channel,json=threadChannel,proto3" json:"thread_channel,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+	// "phone". Free-form; empty means unspecified.
+	SessionChannel string `protobuf:"bytes,8,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateAgentDispatchRequest) Reset() {
@@ -235,9 +235,9 @@ func (x *CreateAgentDispatchRequest) GetThreadId() string {
 	return ""
 }
 
-func (x *CreateAgentDispatchRequest) GetThreadChannel() string {
+func (x *CreateAgentDispatchRequest) GetSessionChannel() string {
 	if x != nil {
-		return x.ThreadChannel
+		return x.SessionChannel
 	}
 	return ""
 }
@@ -252,11 +252,11 @@ type RoomAgentDispatch struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,6,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-	// "voice". Free-form; empty means unspecified.
-	ThreadChannel string `protobuf:"bytes,7,opt,name=thread_channel,json=threadChannel,proto3" json:"thread_channel,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+	// "phone". Free-form; empty means unspecified.
+	SessionChannel string `protobuf:"bytes,7,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *RoomAgentDispatch) Reset() {
@@ -331,9 +331,9 @@ func (x *RoomAgentDispatch) GetThreadId() string {
 	return ""
 }
 
-func (x *RoomAgentDispatch) GetThreadChannel() string {
+func (x *RoomAgentDispatch) GetSessionChannel() string {
 	if x != nil {
-		return x.ThreadChannel
+		return x.SessionChannel
 	}
 	return ""
 }
@@ -499,11 +499,11 @@ type AgentDispatch struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,9,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-	// "voice". Free-form; empty means unspecified.
-	ThreadChannel string `protobuf:"bytes,10,opt,name=thread_channel,json=threadChannel,proto3" json:"thread_channel,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+	// "phone". Free-form; empty means unspecified.
+	SessionChannel string `protobuf:"bytes,10,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *AgentDispatch) Reset() {
@@ -599,9 +599,9 @@ func (x *AgentDispatch) GetThreadId() string {
 	return ""
 }
 
-func (x *AgentDispatch) GetThreadChannel() string {
+func (x *AgentDispatch) GetSessionChannel() string {
 	if x != nil {
-		return x.ThreadChannel
+		return x.SessionChannel
 	}
 	return ""
 }
@@ -680,7 +680,7 @@ var File_livekit_agent_dispatch_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
-	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xf1\x03\n" +
+	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xf3\x03\n" +
 	"\x1aCreateAgentDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12\x12\n" +
@@ -693,11 +693,11 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\x06 \x03(\v23.livekit.CreateAgentDispatchRequest.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\a \x01(\tR\bthreadId\x12%\n" +
-	"\x0ethread_channel\x18\b \x01(\tR\rthreadChannel\x1a=\n" +
+	"\tthread_id\x18\a \x01(\tR\bthreadId\x12'\n" +
+	"\x0fsession_channel\x18\b \x01(\tR\x0esessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcb\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcd\x03\n" +
 	"\x11RoomAgentDispatch\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12@\n" +
@@ -709,8 +709,8 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\x05 \x03(\v2*.livekit.RoomAgentDispatch.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12%\n" +
-	"\x0ethread_channel\x18\a \x01(\tR\rthreadChannel\x1a=\n" +
+	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12'\n" +
+	"\x0fsession_channel\x18\a \x01(\tR\x0esessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"`\n" +
@@ -725,7 +725,7 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"dispatchId\x12\x12\n" +
 	"\x04room\x18\x02 \x01(\tR\x04room\"^\n" +
 	"\x19ListAgentDispatchResponse\x12A\n" +
-	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\x9a\x04\n" +
+	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\x9c\x04\n" +
 	"\rAgentDispatch\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -740,9 +740,9 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\b \x03(\v2&.livekit.AgentDispatch.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\t \x01(\tR\bthreadId\x12%\n" +
-	"\x0ethread_channel\x18\n" +
-	" \x01(\tR\rthreadChannel\x1a=\n" +
+	"\tthread_id\x18\t \x01(\tR\bthreadId\x12'\n" +
+	"\x0fsession_channel\x18\n" +
+	" \x01(\tR\x0esessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x01\n" +

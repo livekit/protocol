@@ -385,11 +385,11 @@ type Job struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,15,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
-	// "voice". Free-form; empty means unspecified.
-	ThreadChannel string `protobuf:"bytes,16,opt,name=thread_channel,json=threadChannel,proto3" json:"thread_channel,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
+	// "phone". Free-form; empty means unspecified.
+	SessionChannel string `protobuf:"bytes,16,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -528,9 +528,9 @@ func (x *Job) GetThreadId() string {
 	return ""
 }
 
-func (x *Job) GetThreadChannel() string {
+func (x *Job) GetSessionChannel() string {
 	if x != nil {
-		return x.ThreadChannel
+		return x.SessionChannel
 	}
 	return ""
 }
@@ -2464,7 +2464,7 @@ var File_livekit_agent_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x13livekit_agent.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xc5\x05\n" +
+	"\x13livekit_agent.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xc7\x05\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12.\n" +
 	"\vdispatch_id\x18\t \x01(\tB\r\xbaP\n" +
@@ -2489,8 +2489,8 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\x10enable_redaction\x18\r \x01(\bR\x0fenableRedaction\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x0e \x01(\x03R\tcreatedAt\x12\x1b\n" +
-	"\tthread_id\x18\x0f \x01(\tR\bthreadId\x12%\n" +
-	"\x0ethread_channel\x18\x10 \x01(\tR\rthreadChannel\x1a=\n" +
+	"\tthread_id\x18\x0f \x01(\tR\bthreadId\x12'\n" +
+	"\x0fsession_channel\x18\x10 \x01(\tR\x0esessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
