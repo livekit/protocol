@@ -187,6 +187,65 @@ func (JobStatus) EnumDescriptor() ([]byte, []int) {
 	return file_livekit_agent_proto_rawDescGZIP(), []int{2}
 }
 
+// The channel a thread session runs on. Unknown values are rejected.
+type ThreadSessionChannel int32
+
+const (
+	ThreadSessionChannel_TSC_UNSPECIFIED ThreadSessionChannel = 0
+	ThreadSessionChannel_TSC_VOICE       ThreadSessionChannel = 1
+	ThreadSessionChannel_TSC_CHAT        ThreadSessionChannel = 2
+	ThreadSessionChannel_TSC_PHONE       ThreadSessionChannel = 3
+	ThreadSessionChannel_TSC_SMS         ThreadSessionChannel = 4
+	ThreadSessionChannel_TSC_EMAIL       ThreadSessionChannel = 5
+)
+
+// Enum value maps for ThreadSessionChannel.
+var (
+	ThreadSessionChannel_name = map[int32]string{
+		0: "TSC_UNSPECIFIED",
+		1: "TSC_VOICE",
+		2: "TSC_CHAT",
+		3: "TSC_PHONE",
+		4: "TSC_SMS",
+		5: "TSC_EMAIL",
+	}
+	ThreadSessionChannel_value = map[string]int32{
+		"TSC_UNSPECIFIED": 0,
+		"TSC_VOICE":       1,
+		"TSC_CHAT":        2,
+		"TSC_PHONE":       3,
+		"TSC_SMS":         4,
+		"TSC_EMAIL":       5,
+	}
+)
+
+func (x ThreadSessionChannel) Enum() *ThreadSessionChannel {
+	p := new(ThreadSessionChannel)
+	*p = x
+	return p
+}
+
+func (x ThreadSessionChannel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ThreadSessionChannel) Descriptor() protoreflect.EnumDescriptor {
+	return file_livekit_agent_proto_enumTypes[3].Descriptor()
+}
+
+func (ThreadSessionChannel) Type() protoreflect.EnumType {
+	return &file_livekit_agent_proto_enumTypes[3]
+}
+
+func (x ThreadSessionChannel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ThreadSessionChannel.Descriptor instead.
+func (ThreadSessionChannel) EnumDescriptor() ([]byte, []int) {
+	return file_livekit_agent_proto_rawDescGZIP(), []int{3}
+}
+
 type JobStateReason int32
 
 const (
@@ -230,11 +289,11 @@ func (x JobStateReason) String() string {
 }
 
 func (JobStateReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_livekit_agent_proto_enumTypes[3].Descriptor()
+	return file_livekit_agent_proto_enumTypes[4].Descriptor()
 }
 
 func (JobStateReason) Type() protoreflect.EnumType {
-	return &file_livekit_agent_proto_enumTypes[3]
+	return &file_livekit_agent_proto_enumTypes[4]
 }
 
 func (x JobStateReason) Number() protoreflect.EnumNumber {
@@ -243,7 +302,7 @@ func (x JobStateReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use JobStateReason.Descriptor instead.
 func (JobStateReason) EnumDescriptor() ([]byte, []int) {
-	return file_livekit_agent_proto_rawDescGZIP(), []int{3}
+	return file_livekit_agent_proto_rawDescGZIP(), []int{4}
 }
 
 type AgentHttp_AgentEndpointKind int32
@@ -277,11 +336,11 @@ func (x AgentHttp_AgentEndpointKind) String() string {
 }
 
 func (AgentHttp_AgentEndpointKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_livekit_agent_proto_enumTypes[4].Descriptor()
+	return file_livekit_agent_proto_enumTypes[5].Descriptor()
 }
 
 func (AgentHttp_AgentEndpointKind) Type() protoreflect.EnumType {
-	return &file_livekit_agent_proto_enumTypes[4]
+	return &file_livekit_agent_proto_enumTypes[5]
 }
 
 func (x AgentHttp_AgentEndpointKind) Number() protoreflect.EnumNumber {
@@ -348,11 +407,11 @@ func (x AgentHttp_HttpStreamResetCode) String() string {
 }
 
 func (AgentHttp_HttpStreamResetCode) Descriptor() protoreflect.EnumDescriptor {
-	return file_livekit_agent_proto_enumTypes[5].Descriptor()
+	return file_livekit_agent_proto_enumTypes[6].Descriptor()
 }
 
 func (AgentHttp_HttpStreamResetCode) Type() protoreflect.EnumType {
-	return &file_livekit_agent_proto_enumTypes[5]
+	return &file_livekit_agent_proto_enumTypes[6]
 }
 
 func (x AgentHttp_HttpStreamResetCode) Number() protoreflect.EnumNumber {
@@ -385,11 +444,10 @@ type Job struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,15,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
-	// "phone". Free-form; empty means unspecified.
-	SessionChannel string `protobuf:"bytes,16,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The channel of the thread session the dispatched job's call runs on.
+	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,16,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -528,11 +586,11 @@ func (x *Job) GetThreadId() string {
 	return ""
 }
 
-func (x *Job) GetSessionChannel() string {
+func (x *Job) GetThreadSessionChannel() ThreadSessionChannel {
 	if x != nil {
-		return x.SessionChannel
+		return x.ThreadSessionChannel
 	}
-	return ""
+	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
 type JobState struct {
@@ -2464,7 +2522,7 @@ var File_livekit_agent_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x13livekit_agent.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xc7\x05\n" +
+	"\x13livekit_agent.proto\x12\alivekit\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xf3\x05\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12.\n" +
 	"\vdispatch_id\x18\t \x01(\tB\r\xbaP\n" +
@@ -2489,8 +2547,8 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\x10enable_redaction\x18\r \x01(\bR\x0fenableRedaction\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\x0e \x01(\x03R\tcreatedAt\x12\x1b\n" +
-	"\tthread_id\x18\x0f \x01(\tR\bthreadId\x12'\n" +
-	"\x0fsession_channel\x18\x10 \x01(\tR\x0esessionChannel\x1a=\n" +
+	"\tthread_id\x18\x0f \x01(\tR\bthreadId\x12S\n" +
+	"\x16thread_session_channel\x18\x10 \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
@@ -2686,7 +2744,14 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
 	"JS_SUCCESS\x10\x02\x12\r\n" +
 	"\tJS_FAILED\x10\x03\x12\x10\n" +
-	"\fJS_CANCELLED\x10\x04*{\n" +
+	"\fJS_CANCELLED\x10\x04*s\n" +
+	"\x14ThreadSessionChannel\x12\x13\n" +
+	"\x0fTSC_UNSPECIFIED\x10\x00\x12\r\n" +
+	"\tTSC_VOICE\x10\x01\x12\f\n" +
+	"\bTSC_CHAT\x10\x02\x12\r\n" +
+	"\tTSC_PHONE\x10\x03\x12\v\n" +
+	"\aTSC_SMS\x10\x04\x12\r\n" +
+	"\tTSC_EMAIL\x10\x05*{\n" +
 	"\x0eJobStateReason\x12\x13\n" +
 	"\x0fJSR_UNSPECIFIED\x10\x00\x12\x13\n" +
 	"\x0fJSR_NO_CAPACITY\x10\x01\x12\x13\n" +
@@ -2706,91 +2771,93 @@ func file_livekit_agent_proto_rawDescGZIP() []byte {
 	return file_livekit_agent_proto_rawDescData
 }
 
-var file_livekit_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_livekit_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_livekit_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_livekit_agent_proto_goTypes = []any{
 	(JobType)(0),                            // 0: livekit.JobType
 	(WorkerStatus)(0),                       // 1: livekit.WorkerStatus
 	(JobStatus)(0),                          // 2: livekit.JobStatus
-	(JobStateReason)(0),                     // 3: livekit.JobStateReason
-	(AgentHttp_AgentEndpointKind)(0),        // 4: livekit.AgentHttp.AgentEndpointKind
-	(AgentHttp_HttpStreamResetCode)(0),      // 5: livekit.AgentHttp.HttpStreamResetCode
-	(*Job)(nil),                             // 6: livekit.Job
-	(*JobState)(nil),                        // 7: livekit.JobState
-	(*WorkerMessage)(nil),                   // 8: livekit.WorkerMessage
-	(*ServerMessage)(nil),                   // 9: livekit.ServerMessage
-	(*SimulateJobRequest)(nil),              // 10: livekit.SimulateJobRequest
-	(*WorkerPing)(nil),                      // 11: livekit.WorkerPing
-	(*WorkerPong)(nil),                      // 12: livekit.WorkerPong
-	(*RegisterWorkerRequest)(nil),           // 13: livekit.RegisterWorkerRequest
-	(*RegisterWorkerResponse)(nil),          // 14: livekit.RegisterWorkerResponse
-	(*MigrateJobRequest)(nil),               // 15: livekit.MigrateJobRequest
-	(*AvailabilityRequest)(nil),             // 16: livekit.AvailabilityRequest
-	(*AvailabilityResponse)(nil),            // 17: livekit.AvailabilityResponse
-	(*UpdateJobStatus)(nil),                 // 18: livekit.UpdateJobStatus
-	(*JobJoinTiming)(nil),                   // 19: livekit.JobJoinTiming
-	(*UpdateWorkerStatus)(nil),              // 20: livekit.UpdateWorkerStatus
-	(*JobAssignment)(nil),                   // 21: livekit.JobAssignment
-	(*JobTermination)(nil),                  // 22: livekit.JobTermination
-	(*CreateJobTokenRequest)(nil),           // 23: livekit.CreateJobTokenRequest
-	(*CreateJobTokenResponse)(nil),          // 24: livekit.CreateJobTokenResponse
-	(*AgentHttp)(nil),                       // 25: livekit.AgentHttp
-	nil,                                     // 26: livekit.Job.AttributesEntry
-	nil,                                     // 27: livekit.AvailabilityResponse.ParticipantAttributesEntry
-	(*AgentHttp_AgentEndpoint)(nil),         // 28: livekit.AgentHttp.AgentEndpoint
-	(*AgentHttp_AgentEndpointSettings)(nil), // 29: livekit.AgentHttp.AgentEndpointSettings
-	(*AgentHttp_StreamPreamble)(nil),        // 30: livekit.AgentHttp.StreamPreamble
-	(*AgentHttp_GoAway)(nil),                // 31: livekit.AgentHttp.GoAway
-	(*Room)(nil),                            // 32: livekit.Room
-	(*ParticipantInfo)(nil),                 // 33: livekit.ParticipantInfo
-	(*ParticipantPermission)(nil),           // 34: livekit.ParticipantPermission
-	(*ServerInfo)(nil),                      // 35: livekit.ServerInfo
+	(ThreadSessionChannel)(0),               // 3: livekit.ThreadSessionChannel
+	(JobStateReason)(0),                     // 4: livekit.JobStateReason
+	(AgentHttp_AgentEndpointKind)(0),        // 5: livekit.AgentHttp.AgentEndpointKind
+	(AgentHttp_HttpStreamResetCode)(0),      // 6: livekit.AgentHttp.HttpStreamResetCode
+	(*Job)(nil),                             // 7: livekit.Job
+	(*JobState)(nil),                        // 8: livekit.JobState
+	(*WorkerMessage)(nil),                   // 9: livekit.WorkerMessage
+	(*ServerMessage)(nil),                   // 10: livekit.ServerMessage
+	(*SimulateJobRequest)(nil),              // 11: livekit.SimulateJobRequest
+	(*WorkerPing)(nil),                      // 12: livekit.WorkerPing
+	(*WorkerPong)(nil),                      // 13: livekit.WorkerPong
+	(*RegisterWorkerRequest)(nil),           // 14: livekit.RegisterWorkerRequest
+	(*RegisterWorkerResponse)(nil),          // 15: livekit.RegisterWorkerResponse
+	(*MigrateJobRequest)(nil),               // 16: livekit.MigrateJobRequest
+	(*AvailabilityRequest)(nil),             // 17: livekit.AvailabilityRequest
+	(*AvailabilityResponse)(nil),            // 18: livekit.AvailabilityResponse
+	(*UpdateJobStatus)(nil),                 // 19: livekit.UpdateJobStatus
+	(*JobJoinTiming)(nil),                   // 20: livekit.JobJoinTiming
+	(*UpdateWorkerStatus)(nil),              // 21: livekit.UpdateWorkerStatus
+	(*JobAssignment)(nil),                   // 22: livekit.JobAssignment
+	(*JobTermination)(nil),                  // 23: livekit.JobTermination
+	(*CreateJobTokenRequest)(nil),           // 24: livekit.CreateJobTokenRequest
+	(*CreateJobTokenResponse)(nil),          // 25: livekit.CreateJobTokenResponse
+	(*AgentHttp)(nil),                       // 26: livekit.AgentHttp
+	nil,                                     // 27: livekit.Job.AttributesEntry
+	nil,                                     // 28: livekit.AvailabilityResponse.ParticipantAttributesEntry
+	(*AgentHttp_AgentEndpoint)(nil),         // 29: livekit.AgentHttp.AgentEndpoint
+	(*AgentHttp_AgentEndpointSettings)(nil), // 30: livekit.AgentHttp.AgentEndpointSettings
+	(*AgentHttp_StreamPreamble)(nil),        // 31: livekit.AgentHttp.StreamPreamble
+	(*AgentHttp_GoAway)(nil),                // 32: livekit.AgentHttp.GoAway
+	(*Room)(nil),                            // 33: livekit.Room
+	(*ParticipantInfo)(nil),                 // 34: livekit.ParticipantInfo
+	(*ParticipantPermission)(nil),           // 35: livekit.ParticipantPermission
+	(*ServerInfo)(nil),                      // 36: livekit.ServerInfo
 }
 var file_livekit_agent_proto_depIdxs = []int32{
 	0,  // 0: livekit.Job.type:type_name -> livekit.JobType
-	32, // 1: livekit.Job.room:type_name -> livekit.Room
-	33, // 2: livekit.Job.participant:type_name -> livekit.ParticipantInfo
-	7,  // 3: livekit.Job.state:type_name -> livekit.JobState
-	26, // 4: livekit.Job.attributes:type_name -> livekit.Job.AttributesEntry
-	2,  // 5: livekit.JobState.status:type_name -> livekit.JobStatus
-	3,  // 6: livekit.JobState.reason:type_name -> livekit.JobStateReason
-	13, // 7: livekit.WorkerMessage.register:type_name -> livekit.RegisterWorkerRequest
-	17, // 8: livekit.WorkerMessage.availability:type_name -> livekit.AvailabilityResponse
-	20, // 9: livekit.WorkerMessage.update_worker:type_name -> livekit.UpdateWorkerStatus
-	18, // 10: livekit.WorkerMessage.update_job:type_name -> livekit.UpdateJobStatus
-	11, // 11: livekit.WorkerMessage.ping:type_name -> livekit.WorkerPing
-	10, // 12: livekit.WorkerMessage.simulate_job:type_name -> livekit.SimulateJobRequest
-	15, // 13: livekit.WorkerMessage.migrate_job:type_name -> livekit.MigrateJobRequest
-	23, // 14: livekit.WorkerMessage.create_job_token:type_name -> livekit.CreateJobTokenRequest
-	14, // 15: livekit.ServerMessage.register:type_name -> livekit.RegisterWorkerResponse
-	16, // 16: livekit.ServerMessage.availability:type_name -> livekit.AvailabilityRequest
-	21, // 17: livekit.ServerMessage.assignment:type_name -> livekit.JobAssignment
-	22, // 18: livekit.ServerMessage.termination:type_name -> livekit.JobTermination
-	12, // 19: livekit.ServerMessage.pong:type_name -> livekit.WorkerPong
-	31, // 20: livekit.ServerMessage.go_away:type_name -> livekit.AgentHttp.GoAway
-	24, // 21: livekit.ServerMessage.create_job_token:type_name -> livekit.CreateJobTokenResponse
-	0,  // 22: livekit.SimulateJobRequest.type:type_name -> livekit.JobType
-	32, // 23: livekit.SimulateJobRequest.room:type_name -> livekit.Room
-	33, // 24: livekit.SimulateJobRequest.participant:type_name -> livekit.ParticipantInfo
-	0,  // 25: livekit.RegisterWorkerRequest.type:type_name -> livekit.JobType
-	34, // 26: livekit.RegisterWorkerRequest.allowed_permissions:type_name -> livekit.ParticipantPermission
-	28, // 27: livekit.RegisterWorkerRequest.endpoints:type_name -> livekit.AgentHttp.AgentEndpoint
-	35, // 28: livekit.RegisterWorkerResponse.server_info:type_name -> livekit.ServerInfo
-	29, // 29: livekit.RegisterWorkerResponse.endpoint_settings:type_name -> livekit.AgentHttp.AgentEndpointSettings
-	6,  // 30: livekit.MigrateJobRequest.jobs:type_name -> livekit.Job
-	6,  // 31: livekit.AvailabilityRequest.job:type_name -> livekit.Job
-	27, // 32: livekit.AvailabilityResponse.participant_attributes:type_name -> livekit.AvailabilityResponse.ParticipantAttributesEntry
-	2,  // 33: livekit.UpdateJobStatus.status:type_name -> livekit.JobStatus
-	19, // 34: livekit.UpdateJobStatus.join_timing:type_name -> livekit.JobJoinTiming
-	1,  // 35: livekit.UpdateWorkerStatus.status:type_name -> livekit.WorkerStatus
-	6,  // 36: livekit.JobAssignment.job:type_name -> livekit.Job
-	4,  // 37: livekit.AgentHttp.AgentEndpoint.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
-	4,  // 38: livekit.AgentHttp.StreamPreamble.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	33, // 1: livekit.Job.room:type_name -> livekit.Room
+	34, // 2: livekit.Job.participant:type_name -> livekit.ParticipantInfo
+	8,  // 3: livekit.Job.state:type_name -> livekit.JobState
+	27, // 4: livekit.Job.attributes:type_name -> livekit.Job.AttributesEntry
+	3,  // 5: livekit.Job.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	2,  // 6: livekit.JobState.status:type_name -> livekit.JobStatus
+	4,  // 7: livekit.JobState.reason:type_name -> livekit.JobStateReason
+	14, // 8: livekit.WorkerMessage.register:type_name -> livekit.RegisterWorkerRequest
+	18, // 9: livekit.WorkerMessage.availability:type_name -> livekit.AvailabilityResponse
+	21, // 10: livekit.WorkerMessage.update_worker:type_name -> livekit.UpdateWorkerStatus
+	19, // 11: livekit.WorkerMessage.update_job:type_name -> livekit.UpdateJobStatus
+	12, // 12: livekit.WorkerMessage.ping:type_name -> livekit.WorkerPing
+	11, // 13: livekit.WorkerMessage.simulate_job:type_name -> livekit.SimulateJobRequest
+	16, // 14: livekit.WorkerMessage.migrate_job:type_name -> livekit.MigrateJobRequest
+	24, // 15: livekit.WorkerMessage.create_job_token:type_name -> livekit.CreateJobTokenRequest
+	15, // 16: livekit.ServerMessage.register:type_name -> livekit.RegisterWorkerResponse
+	17, // 17: livekit.ServerMessage.availability:type_name -> livekit.AvailabilityRequest
+	22, // 18: livekit.ServerMessage.assignment:type_name -> livekit.JobAssignment
+	23, // 19: livekit.ServerMessage.termination:type_name -> livekit.JobTermination
+	13, // 20: livekit.ServerMessage.pong:type_name -> livekit.WorkerPong
+	32, // 21: livekit.ServerMessage.go_away:type_name -> livekit.AgentHttp.GoAway
+	25, // 22: livekit.ServerMessage.create_job_token:type_name -> livekit.CreateJobTokenResponse
+	0,  // 23: livekit.SimulateJobRequest.type:type_name -> livekit.JobType
+	33, // 24: livekit.SimulateJobRequest.room:type_name -> livekit.Room
+	34, // 25: livekit.SimulateJobRequest.participant:type_name -> livekit.ParticipantInfo
+	0,  // 26: livekit.RegisterWorkerRequest.type:type_name -> livekit.JobType
+	35, // 27: livekit.RegisterWorkerRequest.allowed_permissions:type_name -> livekit.ParticipantPermission
+	29, // 28: livekit.RegisterWorkerRequest.endpoints:type_name -> livekit.AgentHttp.AgentEndpoint
+	36, // 29: livekit.RegisterWorkerResponse.server_info:type_name -> livekit.ServerInfo
+	30, // 30: livekit.RegisterWorkerResponse.endpoint_settings:type_name -> livekit.AgentHttp.AgentEndpointSettings
+	7,  // 31: livekit.MigrateJobRequest.jobs:type_name -> livekit.Job
+	7,  // 32: livekit.AvailabilityRequest.job:type_name -> livekit.Job
+	28, // 33: livekit.AvailabilityResponse.participant_attributes:type_name -> livekit.AvailabilityResponse.ParticipantAttributesEntry
+	2,  // 34: livekit.UpdateJobStatus.status:type_name -> livekit.JobStatus
+	20, // 35: livekit.UpdateJobStatus.join_timing:type_name -> livekit.JobJoinTiming
+	1,  // 36: livekit.UpdateWorkerStatus.status:type_name -> livekit.WorkerStatus
+	7,  // 37: livekit.JobAssignment.job:type_name -> livekit.Job
+	5,  // 38: livekit.AgentHttp.AgentEndpoint.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
+	5,  // 39: livekit.AgentHttp.StreamPreamble.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
+	40, // [40:40] is the sub-list for method output_type
+	40, // [40:40] is the sub-list for method input_type
+	40, // [40:40] is the sub-list for extension type_name
+	40, // [40:40] is the sub-list for extension extendee
+	0,  // [0:40] is the sub-list for field type_name
 }
 
 func init() { file_livekit_agent_proto_init() }
@@ -2827,7 +2894,7 @@ func file_livekit_agent_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_agent_proto_rawDesc), len(file_livekit_agent_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   0,

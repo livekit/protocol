@@ -149,11 +149,10 @@ type CreateAgentDispatchRequest struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,7,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
-	// "phone". Free-form; empty means unspecified.
-	SessionChannel string `protobuf:"bytes,8,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The channel of the thread session the dispatched job's call runs on.
+	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,8,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *CreateAgentDispatchRequest) Reset() {
@@ -235,11 +234,11 @@ func (x *CreateAgentDispatchRequest) GetThreadId() string {
 	return ""
 }
 
-func (x *CreateAgentDispatchRequest) GetSessionChannel() string {
+func (x *CreateAgentDispatchRequest) GetThreadSessionChannel() ThreadSessionChannel {
 	if x != nil {
-		return x.SessionChannel
+		return x.ThreadSessionChannel
 	}
-	return ""
+	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
 type RoomAgentDispatch struct {
@@ -252,11 +251,10 @@ type RoomAgentDispatch struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,6,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
-	// "phone". Free-form; empty means unspecified.
-	SessionChannel string `protobuf:"bytes,7,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The channel of the thread session the dispatched job's call runs on.
+	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,7,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *RoomAgentDispatch) Reset() {
@@ -331,11 +329,11 @@ func (x *RoomAgentDispatch) GetThreadId() string {
 	return ""
 }
 
-func (x *RoomAgentDispatch) GetSessionChannel() string {
+func (x *RoomAgentDispatch) GetThreadSessionChannel() ThreadSessionChannel {
 	if x != nil {
-		return x.SessionChannel
+		return x.ThreadSessionChannel
 	}
-	return ""
+	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
 type DeleteAgentDispatchRequest struct {
@@ -499,11 +497,10 @@ type AgentDispatch struct {
 	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
 	// call reads and writes. Empty means the call keeps no durable thread.
 	ThreadId string `protobuf:"bytes,9,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
-	// The channel of the agent session the dispatched job's call runs on, e.g. "sms", "email" or
-	// "phone". Free-form; empty means unspecified.
-	SessionChannel string `protobuf:"bytes,10,opt,name=session_channel,json=sessionChannel,proto3" json:"session_channel,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The channel of the thread session the dispatched job's call runs on.
+	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,10,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *AgentDispatch) Reset() {
@@ -599,11 +596,11 @@ func (x *AgentDispatch) GetThreadId() string {
 	return ""
 }
 
-func (x *AgentDispatch) GetSessionChannel() string {
+func (x *AgentDispatch) GetThreadSessionChannel() ThreadSessionChannel {
 	if x != nil {
-		return x.SessionChannel
+		return x.ThreadSessionChannel
 	}
-	return ""
+	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
 type AgentDispatchState struct {
@@ -680,7 +677,7 @@ var File_livekit_agent_dispatch_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
-	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xf3\x03\n" +
+	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\x9f\x04\n" +
 	"\x1aCreateAgentDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12\x12\n" +
@@ -693,11 +690,11 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\x06 \x03(\v23.livekit.CreateAgentDispatchRequest.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\a \x01(\tR\bthreadId\x12'\n" +
-	"\x0fsession_channel\x18\b \x01(\tR\x0esessionChannel\x1a=\n" +
+	"\tthread_id\x18\a \x01(\tR\bthreadId\x12S\n" +
+	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcd\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf9\x03\n" +
 	"\x11RoomAgentDispatch\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12@\n" +
@@ -709,8 +706,8 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\x05 \x03(\v2*.livekit.RoomAgentDispatch.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12'\n" +
-	"\x0fsession_channel\x18\a \x01(\tR\x0esessionChannel\x1a=\n" +
+	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12S\n" +
+	"\x16thread_session_channel\x18\a \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"`\n" +
@@ -725,7 +722,7 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"dispatchId\x12\x12\n" +
 	"\x04room\x18\x02 \x01(\tR\x04room\"^\n" +
 	"\x19ListAgentDispatchResponse\x12A\n" +
-	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\x9c\x04\n" +
+	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\xc8\x04\n" +
 	"\rAgentDispatch\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -740,9 +737,9 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
 	"attributes\x18\b \x03(\v2&.livekit.AgentDispatch.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
-	"\tthread_id\x18\t \x01(\tR\bthreadId\x12'\n" +
-	"\x0fsession_channel\x18\n" +
-	" \x01(\tR\x0esessionChannel\x1a=\n" +
+	"\tthread_id\x18\t \x01(\tR\bthreadId\x12S\n" +
+	"\x16thread_session_channel\x18\n" +
+	" \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x01\n" +
@@ -793,30 +790,34 @@ var file_livekit_agent_dispatch_proto_goTypes = []any{
 	nil,                                // 9: livekit.CreateAgentDispatchRequest.AttributesEntry
 	nil,                                // 10: livekit.RoomAgentDispatch.AttributesEntry
 	nil,                                // 11: livekit.AgentDispatch.AttributesEntry
-	(*Job)(nil),                        // 12: livekit.Job
+	(ThreadSessionChannel)(0),          // 12: livekit.ThreadSessionChannel
+	(*Job)(nil),                        // 13: livekit.Job
 }
 var file_livekit_agent_dispatch_proto_depIdxs = []int32{
 	0,  // 0: livekit.CreateAgentDispatchRequest.restart_policy:type_name -> livekit.JobRestartPolicy
 	9,  // 1: livekit.CreateAgentDispatchRequest.attributes:type_name -> livekit.CreateAgentDispatchRequest.AttributesEntry
-	0,  // 2: livekit.RoomAgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
-	10, // 3: livekit.RoomAgentDispatch.attributes:type_name -> livekit.RoomAgentDispatch.AttributesEntry
-	7,  // 4: livekit.ListAgentDispatchResponse.agent_dispatches:type_name -> livekit.AgentDispatch
-	8,  // 5: livekit.AgentDispatch.state:type_name -> livekit.AgentDispatchState
-	0,  // 6: livekit.AgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
-	11, // 7: livekit.AgentDispatch.attributes:type_name -> livekit.AgentDispatch.AttributesEntry
-	12, // 8: livekit.AgentDispatchState.jobs:type_name -> livekit.Job
-	1,  // 9: livekit.AgentDispatchState.trigger:type_name -> livekit.AgentDispatchTrigger
-	2,  // 10: livekit.AgentDispatchService.CreateDispatch:input_type -> livekit.CreateAgentDispatchRequest
-	4,  // 11: livekit.AgentDispatchService.DeleteDispatch:input_type -> livekit.DeleteAgentDispatchRequest
-	5,  // 12: livekit.AgentDispatchService.ListDispatch:input_type -> livekit.ListAgentDispatchRequest
-	7,  // 13: livekit.AgentDispatchService.CreateDispatch:output_type -> livekit.AgentDispatch
-	7,  // 14: livekit.AgentDispatchService.DeleteDispatch:output_type -> livekit.AgentDispatch
-	6,  // 15: livekit.AgentDispatchService.ListDispatch:output_type -> livekit.ListAgentDispatchResponse
-	13, // [13:16] is the sub-list for method output_type
-	10, // [10:13] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	12, // 2: livekit.CreateAgentDispatchRequest.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	0,  // 3: livekit.RoomAgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
+	10, // 4: livekit.RoomAgentDispatch.attributes:type_name -> livekit.RoomAgentDispatch.AttributesEntry
+	12, // 5: livekit.RoomAgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	7,  // 6: livekit.ListAgentDispatchResponse.agent_dispatches:type_name -> livekit.AgentDispatch
+	8,  // 7: livekit.AgentDispatch.state:type_name -> livekit.AgentDispatchState
+	0,  // 8: livekit.AgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
+	11, // 9: livekit.AgentDispatch.attributes:type_name -> livekit.AgentDispatch.AttributesEntry
+	12, // 10: livekit.AgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	13, // 11: livekit.AgentDispatchState.jobs:type_name -> livekit.Job
+	1,  // 12: livekit.AgentDispatchState.trigger:type_name -> livekit.AgentDispatchTrigger
+	2,  // 13: livekit.AgentDispatchService.CreateDispatch:input_type -> livekit.CreateAgentDispatchRequest
+	4,  // 14: livekit.AgentDispatchService.DeleteDispatch:input_type -> livekit.DeleteAgentDispatchRequest
+	5,  // 15: livekit.AgentDispatchService.ListDispatch:input_type -> livekit.ListAgentDispatchRequest
+	7,  // 16: livekit.AgentDispatchService.CreateDispatch:output_type -> livekit.AgentDispatch
+	7,  // 17: livekit.AgentDispatchService.DeleteDispatch:output_type -> livekit.AgentDispatch
+	6,  // 18: livekit.AgentDispatchService.ListDispatch:output_type -> livekit.ListAgentDispatchResponse
+	16, // [16:19] is the sub-list for method output_type
+	13, // [13:16] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_livekit_agent_dispatch_proto_init() }
