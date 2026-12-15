@@ -3,6 +3,7 @@ package agent
 import (
 	"fmt"
 
+	"github.com/livekit/protocol/livekit"
 	"github.com/livekit/protocol/utils/guid"
 )
 
@@ -32,6 +33,16 @@ func ValidateDeployment(deployment string) error {
 func ValidateThreadID(threadID string) error {
 	if threadID != "" && !guid.IsValidWithPrefix(guid.AgentThreadPrefix, threadID) {
 		return fmt.Errorf("thread id must be an %s agent thread id", guid.AgentThreadPrefix)
+	}
+	return nil
+}
+
+// ValidateThreadSessionChannel accepts a known ThreadSessionChannel, including TSC_UNSPECIFIED. It
+// rejects values this build doesn't know, such as one a newer client sends. JSON decoding drops an
+// unknown name before this runs, so it arrives as TSC_UNSPECIFIED.
+func ValidateThreadSessionChannel(channel livekit.ThreadSessionChannel) error {
+	if _, ok := livekit.ThreadSessionChannel_name[int32(channel)]; !ok {
+		return fmt.Errorf("unknown thread session channel %d", channel)
 	}
 	return nil
 }
