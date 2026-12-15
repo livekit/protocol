@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_J70FM7G = true
+const Version_52JCFGO = true
 
 type KeyResolver interface {
 	Resolve(string)
@@ -79,6 +79,10 @@ type workerReporter interface {
 	ReportCPULimit(v int64)
 	ReportMem(v int64)
 	ReportMemLimit(v int64)
+	ReportDisk(v int64)
+	ReportDiskLimit(v int64)
+	ReportCPUPeriods(v uint32)
+	ReportCPUThrottledPeriods(v uint32)
 	ReportRegion(v string)
 	ReportVersion(v string)
 	ReportSdkVersion(v string)
