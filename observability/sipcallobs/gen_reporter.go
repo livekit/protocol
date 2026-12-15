@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_D84GORG = true
+const Version_JHGP898 = true
 
 type KeyResolver interface {
 	Resolve(string)
@@ -74,6 +74,7 @@ type callReporter interface {
 	ReportFeatures(v uint16)
 	ReportMediaEncryptionSettings(v CallMediaEncryptionSettings)
 	ReportMediaEncryption(v string)
+	ReportThreadID(v string)
 }
 
 type CallTx interface {

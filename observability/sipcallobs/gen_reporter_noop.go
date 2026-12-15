@@ -99,6 +99,7 @@ func (r *noopCallReporter) ReportAttributes(v string)                           
 func (r *noopCallReporter) ReportFeatures(v uint16)                                     {}
 func (r *noopCallReporter) ReportMediaEncryptionSettings(v CallMediaEncryptionSettings) {}
 func (r *noopCallReporter) ReportMediaEncryption(v string)                              {}
+func (r *noopCallReporter) ReportThreadID(v string)                                     {}
 
 type noopCallTx struct{}
 
@@ -145,3 +146,4 @@ func (t *noopCallTx) ReportAttributes(v string)                                 
 func (t *noopCallTx) ReportFeatures(v uint16)                                     {}
 func (t *noopCallTx) ReportMediaEncryptionSettings(v CallMediaEncryptionSettings) {}
 func (t *noopCallTx) ReportMediaEncryption(v string)                              {}
+func (t *noopCallTx) ReportThreadID(v string)                                     {}

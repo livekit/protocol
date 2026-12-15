@@ -74,6 +74,7 @@ func (r *noopCallReporter) ReportRoomID(v string)                             {}
 func (r *noopCallReporter) ReportRoomName(v string)                           {}
 func (r *noopCallReporter) ReportError(v string)                              {}
 func (r *noopCallReporter) ReportStatus(v CallStatus)                         {}
+func (r *noopCallReporter) ReportThreadID(v string)                           {}
 
 type noopCallTx struct{}
 
@@ -95,3 +96,4 @@ func (t *noopCallTx) ReportRoomID(v string)           {}
 func (t *noopCallTx) ReportRoomName(v string)         {}
 func (t *noopCallTx) ReportError(v string)            {}
 func (t *noopCallTx) ReportStatus(v CallStatus)       {}
+func (t *noopCallTx) ReportThreadID(v string)         {}

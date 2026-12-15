@@ -162,6 +162,8 @@ func (r *noopJobReporter) RegisterFunc(f func(ts time.Time, tx JobTx) bool) {}
 func (r *noopJobReporter) Tx(f func(JobTx))                                 {}
 func (r *noopJobReporter) TxAt(ts time.Time, f func(JobTx))                 {}
 func (r *noopJobReporter) ReportRoomSessionID(v string)                     {}
+func (r *noopJobReporter) ReportThreadID(v string)                          {}
+func (r *noopJobReporter) ReportSessionChannel(v string)                    {}
 func (r *noopJobReporter) ReportKind(v JobKind)                             {}
 func (r *noopJobReporter) ReportWorkerKind(v WorkerKind)                    {}
 func (r *noopJobReporter) ReportStatus(v JobStatus)                         {}
@@ -188,6 +190,8 @@ func (t *noopJobTx) Worker() WorkerTx {
 }
 
 func (t *noopJobTx) ReportRoomSessionID(v string)            {}
+func (t *noopJobTx) ReportThreadID(v string)                 {}
+func (t *noopJobTx) ReportSessionChannel(v string)           {}
 func (t *noopJobTx) ReportKind(v JobKind)                    {}
 func (t *noopJobTx) ReportWorkerKind(v WorkerKind)           {}
 func (t *noopJobTx) ReportStatus(v JobStatus)                {}

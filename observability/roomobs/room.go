@@ -79,6 +79,41 @@ func ToClientOS(os string) ClientOS {
 	}
 }
 
+// SessionChannel is the channel of a thread session as reported on room sessions and agent
+// jobs. The column is free-form; ToSessionChannel limits what is reported to these values.
+type SessionChannel string
+
+const (
+	SessionChannelUndefined SessionChannel = ""
+	SessionChannelVoice     SessionChannel = "voice"
+	SessionChannelChat      SessionChannel = "chat"
+	SessionChannelPhone     SessionChannel = "phone"
+	SessionChannelSMS       SessionChannel = "sms"
+	SessionChannelEmail     SessionChannel = "email"
+	SessionChannelA2A       SessionChannel = "a2a"
+)
+
+// ToSessionChannel maps a dispatch's thread session channel to the value reported for it.
+// TSC_UNSPECIFIED and values this build doesn't know are undefined.
+func ToSessionChannel(channel livekit.ThreadSessionChannel) SessionChannel {
+	switch channel {
+	case livekit.ThreadSessionChannel_TSC_VOICE:
+		return SessionChannelVoice
+	case livekit.ThreadSessionChannel_TSC_CHAT:
+		return SessionChannelChat
+	case livekit.ThreadSessionChannel_TSC_PHONE:
+		return SessionChannelPhone
+	case livekit.ThreadSessionChannel_TSC_SMS:
+		return SessionChannelSMS
+	case livekit.ThreadSessionChannel_TSC_EMAIL:
+		return SessionChannelEmail
+	case livekit.ThreadSessionChannel_TSC_A2A:
+		return SessionChannelA2A
+	default:
+		return SessionChannelUndefined
+	}
+}
+
 func FormatBrowser(clientInfo *livekit.ClientInfo) string {
 	return strings.TrimSpace(fmt.Sprintf("%s %s", clientInfo.GetBrowser(), clientInfo.GetBrowserVersion()))
 }

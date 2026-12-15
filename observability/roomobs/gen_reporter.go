@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_RMCG030 = true
+const Version_SO8UU78 = true
 
 type KeyResolver interface {
 	Resolve(string)
@@ -60,6 +60,8 @@ type roomSessionReporter interface {
 	ReportRoomDuration(v uint32)
 	ReportTags(v []string)
 	ReportClosed(v bool)
+	ReportThreadID(v string)
+	ReportSessionChannel(v string)
 }
 
 type RoomSessionTx interface {
