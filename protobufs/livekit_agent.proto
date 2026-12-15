@@ -41,6 +41,9 @@ message Job {
   // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) the dispatched job's
   // call reads and writes. Empty means the call keeps no durable thread.
   string thread_id = 15;
+  // The channel of the agent thread the dispatched job's call runs on, e.g. "sms", "email" or
+  // "voice". Free-form; empty means unspecified.
+  string thread_channel = 16;
 }
 
 message JobState {
