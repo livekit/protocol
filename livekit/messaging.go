@@ -54,13 +54,8 @@ func (p *ListMessagingDispatchRuleRequest) Filter(info *MessagingDispatchRule) b
 	if len(p.MessagingDispatchRuleIds) != 0 && !slices.Contains(p.MessagingDispatchRuleIds, info.MessagingDispatchRuleId) {
 		return false
 	}
-	// An empty list on the rule means the rule applies to every value.
-	if len(p.MessagingTrunkIds) != 0 && len(info.MessagingTrunkIds) != 0 &&
+	if len(p.MessagingTrunkIds) != 0 &&
 		!slices.ContainsFunc(info.MessagingTrunkIds, func(id string) bool { return slices.Contains(p.MessagingTrunkIds, id) }) {
-		return false
-	}
-	if len(p.Numbers) != 0 && len(info.Numbers) != 0 &&
-		!slices.ContainsFunc(info.Numbers, func(n string) bool { return slices.Contains(p.Numbers, n) }) {
 		return false
 	}
 	return true

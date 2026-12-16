@@ -957,17 +957,14 @@ type MessagingDispatchRule struct {
 	Name                    string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	// Trunks this rule applies to. At least one is required, and a trunk can be on one rule only.
 	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
-	// Receiving numbers this rule applies to, in E.164. Empty means every number.
-	// Only supported for LiveKit phone numbers.
-	Numbers   []string `protobuf:"bytes,4,rep,name=numbers,proto3" json:"numbers,omitempty"`
-	AgentName string   `protobuf:"bytes,5,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
+	AgentName         string   `protobuf:"bytes,4,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
 	// Empty means the default deployment.
-	AgentDeployment string `protobuf:"bytes,6,opt,name=agent_deployment,json=agentDeployment,proto3" json:"agent_deployment,omitempty"`
+	AgentDeployment string `protobuf:"bytes,5,opt,name=agent_deployment,json=agentDeployment,proto3" json:"agent_deployment,omitempty"`
 	// Name of the endpoint on the agent that receives the message.
-	Endpoint      string                 `protobuf:"bytes,7,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
-	Disabled      bool                   `protobuf:"varint,8,opt,name=disabled,proto3" json:"disabled,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Endpoint      string                 `protobuf:"bytes,6,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
+	Disabled      bool                   `protobuf:"varint,7,opt,name=disabled,proto3" json:"disabled,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1019,13 +1016,6 @@ func (x *MessagingDispatchRule) GetName() string {
 func (x *MessagingDispatchRule) GetMessagingTrunkIds() []string {
 	if x != nil {
 		return x.MessagingTrunkIds
-	}
-	return nil
-}
-
-func (x *MessagingDispatchRule) GetNumbers() []string {
-	if x != nil {
-		return x.Numbers
 	}
 	return nil
 }
@@ -1354,10 +1344,8 @@ type ListMessagingDispatchRuleRequest struct {
 	MessagingDispatchRuleIds []string `protobuf:"bytes,2,rep,name=messaging_dispatch_rule_ids,json=messagingDispatchRuleIds,proto3" json:"messaging_dispatch_rule_ids,omitempty"`
 	// Only list rules that apply to one of the trunk IDs.
 	MessagingTrunkIds []string `protobuf:"bytes,3,rep,name=messaging_trunk_ids,json=messagingTrunkIds,proto3" json:"messaging_trunk_ids,omitempty"`
-	// Only list rules that apply to one of the numbers, including rules for every number.
-	Numbers       []string `protobuf:"bytes,4,rep,name=numbers,proto3" json:"numbers,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ListMessagingDispatchRuleRequest) Reset() {
@@ -1407,13 +1395,6 @@ func (x *ListMessagingDispatchRuleRequest) GetMessagingDispatchRuleIds() []strin
 func (x *ListMessagingDispatchRuleRequest) GetMessagingTrunkIds() []string {
 	if x != nil {
 		return x.MessagingTrunkIds
-	}
-	return nil
-}
-
-func (x *ListMessagingDispatchRuleRequest) GetNumbers() []string {
-	if x != nil {
-		return x.Numbers
 	}
 	return nil
 }
@@ -1737,22 +1718,20 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x1bDeleteMessagingTrunkRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\"M\n" +
 	"\x1cDeleteMessagingTrunkResponse\x12-\n" +
-	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\xdc\x03\n" +
+	"\x05trunk\x18\x01 \x01(\v2\x17.livekit.MessagingTrunkR\x05trunk\"\xc2\x03\n" +
 	"\x15MessagingDispatchRule\x12W\n" +
 	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12D\n" +
-	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x18\n" +
-	"\anumbers\x18\x04 \x03(\tR\anumbers\x12\x1d\n" +
+	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x1d\n" +
 	"\n" +
-	"agent_name\x18\x05 \x01(\tR\tagentName\x12)\n" +
-	"\x10agent_deployment\x18\x06 \x01(\tR\x0fagentDeployment\x12\x1a\n" +
-	"\bendpoint\x18\a \x01(\tR\bendpoint\x12\x1a\n" +
-	"\bdisabled\x18\b \x01(\bR\bdisabled\x129\n" +
+	"agent_name\x18\x04 \x01(\tR\tagentName\x12)\n" +
+	"\x10agent_deployment\x18\x05 \x01(\tR\x0fagentDeployment\x12\x1a\n" +
+	"\bendpoint\x18\x06 \x01(\tR\bendpoint\x12\x1a\n" +
+	"\bdisabled\x18\a \x01(\bR\bdisabled\x129\n" +
 	"\n" +
-	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
+	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\n" +
-	" \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"X\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"X\n" +
 	"\"CreateMessagingDispatchRuleRequest\x122\n" +
 	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"Y\n" +
 	"#CreateMessagingDispatchRuleResponse\x122\n" +
@@ -1765,12 +1744,11 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\x1fGetMessagingDispatchRuleRequest\x12W\n" +
 	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\"V\n" +
 	" GetMessagingDispatchRuleResponse\x122\n" +
-	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\x87\x02\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\xed\x01\n" +
 	" ListMessagingDispatchRuleRequest\x12'\n" +
 	"\x04page\x18\x01 \x01(\v2\x13.livekit.PaginationR\x04page\x12Z\n" +
 	"\x1bmessaging_dispatch_rule_ids\x18\x02 \x03(\tB\x1b\xbaP\x18messagingDispatchRuleIDsR\x18messagingDispatchRuleIds\x12D\n" +
-	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\x12\x18\n" +
-	"\anumbers\x18\x04 \x03(\tR\anumbers\"Y\n" +
+	"\x13messaging_trunk_ids\x18\x03 \x03(\tB\x14\xbaP\x11messagingTrunkIDsR\x11messagingTrunkIds\"Y\n" +
 	"!ListMessagingDispatchRuleResponse\x124\n" +
 	"\x05items\x18\x01 \x03(\v2\x1e.livekit.MessagingDispatchRuleR\x05items\"}\n" +
 	"\"DeleteMessagingDispatchRuleRequest\x12W\n" +
