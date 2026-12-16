@@ -144,6 +144,10 @@ func (r *noopWorkerReporter) ReportCPU(v int64)                                 
 func (r *noopWorkerReporter) ReportCPULimit(v int64)                              {}
 func (r *noopWorkerReporter) ReportMem(v int64)                                   {}
 func (r *noopWorkerReporter) ReportMemLimit(v int64)                              {}
+func (r *noopWorkerReporter) ReportDisk(v int64)                                  {}
+func (r *noopWorkerReporter) ReportDiskLimit(v int64)                             {}
+func (r *noopWorkerReporter) ReportCPUPeriods(v uint32)                           {}
+func (r *noopWorkerReporter) ReportCPUThrottledPeriods(v uint32)                  {}
 func (r *noopWorkerReporter) ReportRegion(v string)                               {}
 func (r *noopWorkerReporter) ReportVersion(v string)                              {}
 func (r *noopWorkerReporter) ReportSdkVersion(v string)                           {}
@@ -161,20 +165,24 @@ func (t *noopWorkerTx) Deployment() DeploymentTx {
 	return &noopDeploymentTx{}
 }
 
-func (t *noopWorkerTx) ReportLoad(v float32)        {}
-func (t *noopWorkerTx) ReportStatus(v WorkerStatus) {}
-func (t *noopWorkerTx) ReportStartTime(v time.Time) {}
-func (t *noopWorkerTx) ReportEndTime(v time.Time)   {}
-func (t *noopWorkerTx) ReportJobsCurrent(v uint32)  {}
-func (t *noopWorkerTx) ReportLive(v uint8)          {}
-func (t *noopWorkerTx) ReportCPU(v int64)           {}
-func (t *noopWorkerTx) ReportCPULimit(v int64)      {}
-func (t *noopWorkerTx) ReportMem(v int64)           {}
-func (t *noopWorkerTx) ReportMemLimit(v int64)      {}
-func (t *noopWorkerTx) ReportRegion(v string)       {}
-func (t *noopWorkerTx) ReportVersion(v string)      {}
-func (t *noopWorkerTx) ReportSdkVersion(v string)   {}
-func (t *noopWorkerTx) ReportState(v WorkerState)   {}
+func (t *noopWorkerTx) ReportLoad(v float32)               {}
+func (t *noopWorkerTx) ReportStatus(v WorkerStatus)        {}
+func (t *noopWorkerTx) ReportStartTime(v time.Time)        {}
+func (t *noopWorkerTx) ReportEndTime(v time.Time)          {}
+func (t *noopWorkerTx) ReportJobsCurrent(v uint32)         {}
+func (t *noopWorkerTx) ReportLive(v uint8)                 {}
+func (t *noopWorkerTx) ReportCPU(v int64)                  {}
+func (t *noopWorkerTx) ReportCPULimit(v int64)             {}
+func (t *noopWorkerTx) ReportMem(v int64)                  {}
+func (t *noopWorkerTx) ReportMemLimit(v int64)             {}
+func (t *noopWorkerTx) ReportDisk(v int64)                 {}
+func (t *noopWorkerTx) ReportDiskLimit(v int64)            {}
+func (t *noopWorkerTx) ReportCPUPeriods(v uint32)          {}
+func (t *noopWorkerTx) ReportCPUThrottledPeriods(v uint32) {}
+func (t *noopWorkerTx) ReportRegion(v string)              {}
+func (t *noopWorkerTx) ReportVersion(v string)             {}
+func (t *noopWorkerTx) ReportSdkVersion(v string)          {}
+func (t *noopWorkerTx) ReportState(v WorkerState)          {}
 
 type noopJobReporter struct{}
 
