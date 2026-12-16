@@ -85,6 +85,13 @@ message AgentDB {
   // by a client-chosen request_id. Result batches are paced by Credit, so the
   // server never sends more un-consumed batches than granted. A frame is at
   // most 16 MiB, both ways.
+  //
+  // Compression: an exec, query or batch, or a column batch, whose
+  // serialization is 1 KiB or more may be sent as `zstd` (CompressedRequest,
+  // CompressedAnswer), beside its request_id. Decompressed, it is at most
+  // 16 MiB too. Nothing else is ever compressed. The Hello never is: it
+  // carries the token, and a compressed secret beside data an attacker
+  // influences leaks through the frame's length (CRIME).
   message Wire {
     message ClientMessage {
       uint32 request_id = 1;
@@ -99,6 +106,10 @@ message AgentDB {
         Cancel cancel = 9;
         Credit credit = 10;
         Ping ping = 11;
+        // A CompressedRequest: a zstd frame whose header records the
+        // decompressed size. A reader checks that size against its limit
+        // before allocating, decompresses, then parses the CompressedRequest.
+        bytes zstd = 12;
       }
     }
 
@@ -112,7 +123,25 @@ message AgentDB {
         Done done = 6;
         Error error = 7;
         Pong pong = 8;
+        // A CompressedAnswer: a zstd frame whose header records the
+        // decompressed size. A reader checks that size against its limit
+        // before allocating, decompresses, then parses the CompressedAnswer.
+        bytes zstd = 10;
       }
+    }
+
+    // What ClientMessage.zstd decompresses to.
+    message CompressedRequest {
+      oneof message {
+        Statement exec = 1;
+        Statement query = 2;
+        Batch batch = 3;
+      }
+    }
+
+    // What ServerMessage.zstd decompresses to.
+    message CompressedAnswer {
+      ColumnBatch column_batch = 1;
     }
 
     enum QueryLang {

@@ -689,6 +689,13 @@ func (x *AgentDB_ExportResponse) GetTip() int64 {
 // by a client-chosen request_id. Result batches are paced by Credit, so the
 // server never sends more un-consumed batches than granted. A frame is at
 // most 16 MiB, both ways.
+//
+// Compression: an exec, query or batch, or a column batch, whose
+// serialization is 1 KiB or more may be sent as `zstd` (CompressedRequest,
+// CompressedAnswer), beside its request_id. Decompressed, it is at most
+// 16 MiB too. Nothing else is ever compressed. The Hello never is: it
+// carries the token, and a compressed secret beside data an attacker
+// influences leaks through the frame's length (CRIME).
 type AgentDB_Wire struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -740,6 +747,7 @@ type AgentDB_Wire_ClientMessage struct {
 	//	*AgentDB_Wire_ClientMessage_Cancel
 	//	*AgentDB_Wire_ClientMessage_Credit
 	//	*AgentDB_Wire_ClientMessage_Ping
+	//	*AgentDB_Wire_ClientMessage_Zstd
 	Message       isAgentDB_Wire_ClientMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -879,6 +887,15 @@ func (x *AgentDB_Wire_ClientMessage) GetPing() *AgentDB_Wire_Ping {
 	return nil
 }
 
+func (x *AgentDB_Wire_ClientMessage) GetZstd() []byte {
+	if x != nil {
+		if x, ok := x.Message.(*AgentDB_Wire_ClientMessage_Zstd); ok {
+			return x.Zstd
+		}
+	}
+	return nil
+}
+
 type isAgentDB_Wire_ClientMessage_Message interface {
 	isAgentDB_Wire_ClientMessage_Message()
 }
@@ -923,6 +940,13 @@ type AgentDB_Wire_ClientMessage_Ping struct {
 	Ping *AgentDB_Wire_Ping `protobuf:"bytes,11,opt,name=ping,proto3,oneof"`
 }
 
+type AgentDB_Wire_ClientMessage_Zstd struct {
+	// A CompressedRequest: a zstd frame whose header records the
+	// decompressed size. A reader checks that size against its limit
+	// before allocating, decompresses, then parses the CompressedRequest.
+	Zstd []byte `protobuf:"bytes,12,opt,name=zstd,proto3,oneof"`
+}
+
 func (*AgentDB_Wire_ClientMessage_Hello) isAgentDB_Wire_ClientMessage_Message() {}
 
 func (*AgentDB_Wire_ClientMessage_Exec) isAgentDB_Wire_ClientMessage_Message() {}
@@ -943,6 +967,8 @@ func (*AgentDB_Wire_ClientMessage_Credit) isAgentDB_Wire_ClientMessage_Message()
 
 func (*AgentDB_Wire_ClientMessage_Ping) isAgentDB_Wire_ClientMessage_Message() {}
 
+func (*AgentDB_Wire_ClientMessage_Zstd) isAgentDB_Wire_ClientMessage_Message() {}
+
 type AgentDB_Wire_ServerMessage struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	RequestId uint32                 `protobuf:"varint,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -955,6 +981,7 @@ type AgentDB_Wire_ServerMessage struct {
 	//	*AgentDB_Wire_ServerMessage_Done
 	//	*AgentDB_Wire_ServerMessage_Error
 	//	*AgentDB_Wire_ServerMessage_Pong
+	//	*AgentDB_Wire_ServerMessage_Zstd
 	Message       isAgentDB_Wire_ServerMessage_Message `protobuf_oneof:"message"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1067,6 +1094,15 @@ func (x *AgentDB_Wire_ServerMessage) GetPong() *AgentDB_Wire_Pong {
 	return nil
 }
 
+func (x *AgentDB_Wire_ServerMessage) GetZstd() []byte {
+	if x != nil {
+		if x, ok := x.Message.(*AgentDB_Wire_ServerMessage_Zstd); ok {
+			return x.Zstd
+		}
+	}
+	return nil
+}
+
 type isAgentDB_Wire_ServerMessage_Message interface {
 	isAgentDB_Wire_ServerMessage_Message()
 }
@@ -1099,6 +1135,13 @@ type AgentDB_Wire_ServerMessage_Pong struct {
 	Pong *AgentDB_Wire_Pong `protobuf:"bytes,8,opt,name=pong,proto3,oneof"`
 }
 
+type AgentDB_Wire_ServerMessage_Zstd struct {
+	// A CompressedAnswer: a zstd frame whose header records the
+	// decompressed size. A reader checks that size against its limit
+	// before allocating, decompresses, then parses the CompressedAnswer.
+	Zstd []byte `protobuf:"bytes,10,opt,name=zstd,proto3,oneof"`
+}
+
 func (*AgentDB_Wire_ServerMessage_HelloOk) isAgentDB_Wire_ServerMessage_Message() {}
 
 func (*AgentDB_Wire_ServerMessage_Columns) isAgentDB_Wire_ServerMessage_Message() {}
@@ -1112,6 +1155,152 @@ func (*AgentDB_Wire_ServerMessage_Done) isAgentDB_Wire_ServerMessage_Message() {
 func (*AgentDB_Wire_ServerMessage_Error) isAgentDB_Wire_ServerMessage_Message() {}
 
 func (*AgentDB_Wire_ServerMessage_Pong) isAgentDB_Wire_ServerMessage_Message() {}
+
+func (*AgentDB_Wire_ServerMessage_Zstd) isAgentDB_Wire_ServerMessage_Message() {}
+
+// What ClientMessage.zstd decompresses to.
+type AgentDB_Wire_CompressedRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Message:
+	//
+	//	*AgentDB_Wire_CompressedRequest_Exec
+	//	*AgentDB_Wire_CompressedRequest_Query
+	//	*AgentDB_Wire_CompressedRequest_Batch
+	Message       isAgentDB_Wire_CompressedRequest_Message `protobuf_oneof:"message"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentDB_Wire_CompressedRequest) Reset() {
+	*x = AgentDB_Wire_CompressedRequest{}
+	mi := &file_livekit_agentdb_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentDB_Wire_CompressedRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentDB_Wire_CompressedRequest) ProtoMessage() {}
+
+func (x *AgentDB_Wire_CompressedRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_agentdb_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentDB_Wire_CompressedRequest.ProtoReflect.Descriptor instead.
+func (*AgentDB_Wire_CompressedRequest) Descriptor() ([]byte, []int) {
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 2}
+}
+
+func (x *AgentDB_Wire_CompressedRequest) GetMessage() isAgentDB_Wire_CompressedRequest_Message {
+	if x != nil {
+		return x.Message
+	}
+	return nil
+}
+
+func (x *AgentDB_Wire_CompressedRequest) GetExec() *AgentDB_Wire_Statement {
+	if x != nil {
+		if x, ok := x.Message.(*AgentDB_Wire_CompressedRequest_Exec); ok {
+			return x.Exec
+		}
+	}
+	return nil
+}
+
+func (x *AgentDB_Wire_CompressedRequest) GetQuery() *AgentDB_Wire_Statement {
+	if x != nil {
+		if x, ok := x.Message.(*AgentDB_Wire_CompressedRequest_Query); ok {
+			return x.Query
+		}
+	}
+	return nil
+}
+
+func (x *AgentDB_Wire_CompressedRequest) GetBatch() *AgentDB_Wire_Batch {
+	if x != nil {
+		if x, ok := x.Message.(*AgentDB_Wire_CompressedRequest_Batch); ok {
+			return x.Batch
+		}
+	}
+	return nil
+}
+
+type isAgentDB_Wire_CompressedRequest_Message interface {
+	isAgentDB_Wire_CompressedRequest_Message()
+}
+
+type AgentDB_Wire_CompressedRequest_Exec struct {
+	Exec *AgentDB_Wire_Statement `protobuf:"bytes,1,opt,name=exec,proto3,oneof"`
+}
+
+type AgentDB_Wire_CompressedRequest_Query struct {
+	Query *AgentDB_Wire_Statement `protobuf:"bytes,2,opt,name=query,proto3,oneof"`
+}
+
+type AgentDB_Wire_CompressedRequest_Batch struct {
+	Batch *AgentDB_Wire_Batch `protobuf:"bytes,3,opt,name=batch,proto3,oneof"`
+}
+
+func (*AgentDB_Wire_CompressedRequest_Exec) isAgentDB_Wire_CompressedRequest_Message() {}
+
+func (*AgentDB_Wire_CompressedRequest_Query) isAgentDB_Wire_CompressedRequest_Message() {}
+
+func (*AgentDB_Wire_CompressedRequest_Batch) isAgentDB_Wire_CompressedRequest_Message() {}
+
+// What ServerMessage.zstd decompresses to.
+type AgentDB_Wire_CompressedAnswer struct {
+	state         protoimpl.MessageState    `protogen:"open.v1"`
+	ColumnBatch   *AgentDB_Wire_ColumnBatch `protobuf:"bytes,1,opt,name=column_batch,json=columnBatch,proto3" json:"column_batch,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentDB_Wire_CompressedAnswer) Reset() {
+	*x = AgentDB_Wire_CompressedAnswer{}
+	mi := &file_livekit_agentdb_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentDB_Wire_CompressedAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentDB_Wire_CompressedAnswer) ProtoMessage() {}
+
+func (x *AgentDB_Wire_CompressedAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_livekit_agentdb_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentDB_Wire_CompressedAnswer.ProtoReflect.Descriptor instead.
+func (*AgentDB_Wire_CompressedAnswer) Descriptor() ([]byte, []int) {
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 3}
+}
+
+func (x *AgentDB_Wire_CompressedAnswer) GetColumnBatch() *AgentDB_Wire_ColumnBatch {
+	if x != nil {
+		return x.ColumnBatch
+	}
+	return nil
+}
 
 // SQLite's five storage classes.
 type AgentDB_Wire_Value struct {
@@ -1130,7 +1319,7 @@ type AgentDB_Wire_Value struct {
 
 func (x *AgentDB_Wire_Value) Reset() {
 	*x = AgentDB_Wire_Value{}
-	mi := &file_livekit_agentdb_proto_msgTypes[14]
+	mi := &file_livekit_agentdb_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1142,7 +1331,7 @@ func (x *AgentDB_Wire_Value) String() string {
 func (*AgentDB_Wire_Value) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Value) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[14]
+	mi := &file_livekit_agentdb_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1155,7 +1344,7 @@ func (x *AgentDB_Wire_Value) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Value.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Value) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 2}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 4}
 }
 
 func (x *AgentDB_Wire_Value) GetValue() isAgentDB_Wire_Value_Value {
@@ -1255,7 +1444,7 @@ type AgentDB_Wire_Statement struct {
 
 func (x *AgentDB_Wire_Statement) Reset() {
 	*x = AgentDB_Wire_Statement{}
-	mi := &file_livekit_agentdb_proto_msgTypes[15]
+	mi := &file_livekit_agentdb_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1267,7 +1456,7 @@ func (x *AgentDB_Wire_Statement) String() string {
 func (*AgentDB_Wire_Statement) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Statement) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[15]
+	mi := &file_livekit_agentdb_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1280,7 +1469,7 @@ func (x *AgentDB_Wire_Statement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Statement.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Statement) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 3}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 5}
 }
 
 func (x *AgentDB_Wire_Statement) GetSql() string {
@@ -1319,7 +1508,7 @@ type AgentDB_Wire_Batch struct {
 
 func (x *AgentDB_Wire_Batch) Reset() {
 	*x = AgentDB_Wire_Batch{}
-	mi := &file_livekit_agentdb_proto_msgTypes[16]
+	mi := &file_livekit_agentdb_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1331,7 +1520,7 @@ func (x *AgentDB_Wire_Batch) String() string {
 func (*AgentDB_Wire_Batch) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Batch) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[16]
+	mi := &file_livekit_agentdb_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1344,7 +1533,7 @@ func (x *AgentDB_Wire_Batch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Batch.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Batch) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 4}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 6}
 }
 
 func (x *AgentDB_Wire_Batch) GetStatements() []*AgentDB_Wire_Statement {
@@ -1364,7 +1553,7 @@ type AgentDB_Wire_Begin struct {
 
 func (x *AgentDB_Wire_Begin) Reset() {
 	*x = AgentDB_Wire_Begin{}
-	mi := &file_livekit_agentdb_proto_msgTypes[17]
+	mi := &file_livekit_agentdb_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1376,7 +1565,7 @@ func (x *AgentDB_Wire_Begin) String() string {
 func (*AgentDB_Wire_Begin) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Begin) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[17]
+	mi := &file_livekit_agentdb_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1389,7 +1578,7 @@ func (x *AgentDB_Wire_Begin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Begin.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Begin) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 5}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 7}
 }
 
 type AgentDB_Wire_Commit struct {
@@ -1400,7 +1589,7 @@ type AgentDB_Wire_Commit struct {
 
 func (x *AgentDB_Wire_Commit) Reset() {
 	*x = AgentDB_Wire_Commit{}
-	mi := &file_livekit_agentdb_proto_msgTypes[18]
+	mi := &file_livekit_agentdb_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1412,7 +1601,7 @@ func (x *AgentDB_Wire_Commit) String() string {
 func (*AgentDB_Wire_Commit) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Commit) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[18]
+	mi := &file_livekit_agentdb_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1425,7 +1614,7 @@ func (x *AgentDB_Wire_Commit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Commit.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Commit) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 6}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 8}
 }
 
 type AgentDB_Wire_Rollback struct {
@@ -1436,7 +1625,7 @@ type AgentDB_Wire_Rollback struct {
 
 func (x *AgentDB_Wire_Rollback) Reset() {
 	*x = AgentDB_Wire_Rollback{}
-	mi := &file_livekit_agentdb_proto_msgTypes[19]
+	mi := &file_livekit_agentdb_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1448,7 +1637,7 @@ func (x *AgentDB_Wire_Rollback) String() string {
 func (*AgentDB_Wire_Rollback) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Rollback) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[19]
+	mi := &file_livekit_agentdb_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1461,7 +1650,7 @@ func (x *AgentDB_Wire_Rollback) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Rollback.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Rollback) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 7}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 9}
 }
 
 type AgentDB_Wire_Cancel struct {
@@ -1472,7 +1661,7 @@ type AgentDB_Wire_Cancel struct {
 
 func (x *AgentDB_Wire_Cancel) Reset() {
 	*x = AgentDB_Wire_Cancel{}
-	mi := &file_livekit_agentdb_proto_msgTypes[20]
+	mi := &file_livekit_agentdb_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1484,7 +1673,7 @@ func (x *AgentDB_Wire_Cancel) String() string {
 func (*AgentDB_Wire_Cancel) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Cancel) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[20]
+	mi := &file_livekit_agentdb_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1497,7 +1686,7 @@ func (x *AgentDB_Wire_Cancel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Cancel.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Cancel) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 8}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 10}
 }
 
 type AgentDB_Wire_Credit struct {
@@ -1509,7 +1698,7 @@ type AgentDB_Wire_Credit struct {
 
 func (x *AgentDB_Wire_Credit) Reset() {
 	*x = AgentDB_Wire_Credit{}
-	mi := &file_livekit_agentdb_proto_msgTypes[21]
+	mi := &file_livekit_agentdb_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1521,7 +1710,7 @@ func (x *AgentDB_Wire_Credit) String() string {
 func (*AgentDB_Wire_Credit) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Credit) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[21]
+	mi := &file_livekit_agentdb_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1534,7 +1723,7 @@ func (x *AgentDB_Wire_Credit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Credit.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Credit) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 9}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 11}
 }
 
 func (x *AgentDB_Wire_Credit) GetBatches() uint32 {
@@ -1553,7 +1742,7 @@ type AgentDB_Wire_Ping struct {
 
 func (x *AgentDB_Wire_Ping) Reset() {
 	*x = AgentDB_Wire_Ping{}
-	mi := &file_livekit_agentdb_proto_msgTypes[22]
+	mi := &file_livekit_agentdb_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1565,7 +1754,7 @@ func (x *AgentDB_Wire_Ping) String() string {
 func (*AgentDB_Wire_Ping) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Ping) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[22]
+	mi := &file_livekit_agentdb_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1578,7 +1767,7 @@ func (x *AgentDB_Wire_Ping) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Ping.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Ping) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 10}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 12}
 }
 
 func (x *AgentDB_Wire_Ping) GetTimestampMs() int64 {
@@ -1598,7 +1787,7 @@ type AgentDB_Wire_Pong struct {
 
 func (x *AgentDB_Wire_Pong) Reset() {
 	*x = AgentDB_Wire_Pong{}
-	mi := &file_livekit_agentdb_proto_msgTypes[23]
+	mi := &file_livekit_agentdb_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1610,7 +1799,7 @@ func (x *AgentDB_Wire_Pong) String() string {
 func (*AgentDB_Wire_Pong) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Pong) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[23]
+	mi := &file_livekit_agentdb_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1623,7 +1812,7 @@ func (x *AgentDB_Wire_Pong) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Pong.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Pong) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 11}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 13}
 }
 
 func (x *AgentDB_Wire_Pong) GetLastPingTimestampMs() int64 {
@@ -1651,7 +1840,7 @@ type AgentDB_Wire_Hello struct {
 
 func (x *AgentDB_Wire_Hello) Reset() {
 	*x = AgentDB_Wire_Hello{}
-	mi := &file_livekit_agentdb_proto_msgTypes[24]
+	mi := &file_livekit_agentdb_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1663,7 +1852,7 @@ func (x *AgentDB_Wire_Hello) String() string {
 func (*AgentDB_Wire_Hello) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Hello) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[24]
+	mi := &file_livekit_agentdb_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1676,7 +1865,7 @@ func (x *AgentDB_Wire_Hello) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Hello.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Hello) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 12}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 14}
 }
 
 func (x *AgentDB_Wire_Hello) GetToken() string {
@@ -1711,7 +1900,7 @@ type AgentDB_Wire_HelloOk struct {
 
 func (x *AgentDB_Wire_HelloOk) Reset() {
 	*x = AgentDB_Wire_HelloOk{}
-	mi := &file_livekit_agentdb_proto_msgTypes[25]
+	mi := &file_livekit_agentdb_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1723,7 +1912,7 @@ func (x *AgentDB_Wire_HelloOk) String() string {
 func (*AgentDB_Wire_HelloOk) ProtoMessage() {}
 
 func (x *AgentDB_Wire_HelloOk) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[25]
+	mi := &file_livekit_agentdb_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1736,7 +1925,7 @@ func (x *AgentDB_Wire_HelloOk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_HelloOk.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_HelloOk) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 13}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 15}
 }
 
 func (x *AgentDB_Wire_HelloOk) GetTip() int64 {
@@ -1770,7 +1959,7 @@ type AgentDB_Wire_Columns struct {
 
 func (x *AgentDB_Wire_Columns) Reset() {
 	*x = AgentDB_Wire_Columns{}
-	mi := &file_livekit_agentdb_proto_msgTypes[26]
+	mi := &file_livekit_agentdb_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1782,7 +1971,7 @@ func (x *AgentDB_Wire_Columns) String() string {
 func (*AgentDB_Wire_Columns) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Columns) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[26]
+	mi := &file_livekit_agentdb_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1795,7 +1984,7 @@ func (x *AgentDB_Wire_Columns) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Columns.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Columns) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 14}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 16}
 }
 
 func (x *AgentDB_Wire_Columns) GetNames() []string {
@@ -1832,7 +2021,7 @@ type AgentDB_Wire_Column struct {
 
 func (x *AgentDB_Wire_Column) Reset() {
 	*x = AgentDB_Wire_Column{}
-	mi := &file_livekit_agentdb_proto_msgTypes[27]
+	mi := &file_livekit_agentdb_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1844,7 +2033,7 @@ func (x *AgentDB_Wire_Column) String() string {
 func (*AgentDB_Wire_Column) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Column) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[27]
+	mi := &file_livekit_agentdb_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1857,7 +2046,7 @@ func (x *AgentDB_Wire_Column) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Column.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Column) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 15}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 17}
 }
 
 func (x *AgentDB_Wire_Column) GetTypes() []byte {
@@ -1920,7 +2109,7 @@ type AgentDB_Wire_ColumnBatch struct {
 
 func (x *AgentDB_Wire_ColumnBatch) Reset() {
 	*x = AgentDB_Wire_ColumnBatch{}
-	mi := &file_livekit_agentdb_proto_msgTypes[28]
+	mi := &file_livekit_agentdb_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1932,7 +2121,7 @@ func (x *AgentDB_Wire_ColumnBatch) String() string {
 func (*AgentDB_Wire_ColumnBatch) ProtoMessage() {}
 
 func (x *AgentDB_Wire_ColumnBatch) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[28]
+	mi := &file_livekit_agentdb_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1945,7 +2134,7 @@ func (x *AgentDB_Wire_ColumnBatch) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_ColumnBatch.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_ColumnBatch) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 16}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 18}
 }
 
 func (x *AgentDB_Wire_ColumnBatch) GetColumns() []*AgentDB_Wire_Column {
@@ -1981,7 +2170,7 @@ type AgentDB_Wire_ExecResult struct {
 
 func (x *AgentDB_Wire_ExecResult) Reset() {
 	*x = AgentDB_Wire_ExecResult{}
-	mi := &file_livekit_agentdb_proto_msgTypes[29]
+	mi := &file_livekit_agentdb_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1993,7 +2182,7 @@ func (x *AgentDB_Wire_ExecResult) String() string {
 func (*AgentDB_Wire_ExecResult) ProtoMessage() {}
 
 func (x *AgentDB_Wire_ExecResult) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[29]
+	mi := &file_livekit_agentdb_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2006,7 +2195,7 @@ func (x *AgentDB_Wire_ExecResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_ExecResult.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_ExecResult) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 17}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 19}
 }
 
 func (x *AgentDB_Wire_ExecResult) GetRowsAffected() int64 {
@@ -2047,7 +2236,7 @@ type AgentDB_Wire_Done struct {
 
 func (x *AgentDB_Wire_Done) Reset() {
 	*x = AgentDB_Wire_Done{}
-	mi := &file_livekit_agentdb_proto_msgTypes[30]
+	mi := &file_livekit_agentdb_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2059,7 +2248,7 @@ func (x *AgentDB_Wire_Done) String() string {
 func (*AgentDB_Wire_Done) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Done) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[30]
+	mi := &file_livekit_agentdb_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2072,7 +2261,7 @@ func (x *AgentDB_Wire_Done) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Done.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Done) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 18}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 20}
 }
 
 func (x *AgentDB_Wire_Done) GetTip() int64 {
@@ -2103,7 +2292,7 @@ type AgentDB_Wire_Error struct {
 
 func (x *AgentDB_Wire_Error) Reset() {
 	*x = AgentDB_Wire_Error{}
-	mi := &file_livekit_agentdb_proto_msgTypes[31]
+	mi := &file_livekit_agentdb_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2115,7 +2304,7 @@ func (x *AgentDB_Wire_Error) String() string {
 func (*AgentDB_Wire_Error) ProtoMessage() {}
 
 func (x *AgentDB_Wire_Error) ProtoReflect() protoreflect.Message {
-	mi := &file_livekit_agentdb_proto_msgTypes[31]
+	mi := &file_livekit_agentdb_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2128,7 +2317,7 @@ func (x *AgentDB_Wire_Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentDB_Wire_Error.ProtoReflect.Descriptor instead.
 func (*AgentDB_Wire_Error) Descriptor() ([]byte, []int) {
-	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 19}
+	return file_livekit_agentdb_proto_rawDescGZIP(), []int{0, 10, 21}
 }
 
 func (x *AgentDB_Wire_Error) GetCode() uint32 {
@@ -2156,7 +2345,7 @@ var File_livekit_agentdb_proto protoreflect.FileDescriptor
 
 const file_livekit_agentdb_proto_rawDesc = "" +
 	"\n" +
-	"\x15livekit_agentdb.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14logger/options.proto\"\xe4\x1b\n" +
+	"\x15livekit_agentdb.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14logger/options.proto\"\xb0\x1e\n" +
 	"\aAgentDB\x1a<\n" +
 	"\rCreateRequest\x12+\n" +
 	"\x03ttl\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x03ttl\x1al\n" +
@@ -2196,8 +2385,8 @@ const file_livekit_agentdb_proto_rawDesc = "" +
 	"\fdownload_url\x18\x01 \x01(\tR\vdownloadUrl\x129\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12\x10\n" +
-	"\x03tip\x18\x03 \x01(\x03R\x03tip\x1a\xf0\x14\n" +
-	"\x04Wire\x1a\xe0\x04\n" +
+	"\x03tip\x18\x03 \x01(\x03R\x03tip\x1a\xbc\x17\n" +
+	"\x04Wire\x1a\xf6\x04\n" +
 	"\rClientMessage\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\rR\trequestId\x123\n" +
@@ -2211,8 +2400,9 @@ const file_livekit_agentdb_proto_rawDesc = "" +
 	"\x06cancel\x18\t \x01(\v2\x1c.livekit.AgentDB.Wire.CancelH\x00R\x06cancel\x126\n" +
 	"\x06credit\x18\n" +
 	" \x01(\v2\x1c.livekit.AgentDB.Wire.CreditH\x00R\x06credit\x120\n" +
-	"\x04ping\x18\v \x01(\v2\x1a.livekit.AgentDB.Wire.PingH\x00R\x04pingB\t\n" +
-	"\amessage\x1a\xd6\x03\n" +
+	"\x04ping\x18\v \x01(\v2\x1a.livekit.AgentDB.Wire.PingH\x00R\x04ping\x12\x14\n" +
+	"\x04zstd\x18\f \x01(\fH\x00R\x04zstdB\t\n" +
+	"\amessage\x1a\xec\x03\n" +
 	"\rServerMessage\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\rR\trequestId\x12:\n" +
@@ -2223,8 +2413,17 @@ const file_livekit_agentdb_proto_rawDesc = "" +
 	"execResult\x120\n" +
 	"\x04done\x18\x06 \x01(\v2\x1a.livekit.AgentDB.Wire.DoneH\x00R\x04done\x123\n" +
 	"\x05error\x18\a \x01(\v2\x1b.livekit.AgentDB.Wire.ErrorH\x00R\x05error\x120\n" +
-	"\x04pong\x18\b \x01(\v2\x1a.livekit.AgentDB.Wire.PongH\x00R\x04pongB\t\n" +
-	"\amessage\x1a\xb7\x01\n" +
+	"\x04pong\x18\b \x01(\v2\x1a.livekit.AgentDB.Wire.PongH\x00R\x04pong\x12\x14\n" +
+	"\x04zstd\x18\n" +
+	" \x01(\fH\x00R\x04zstdB\t\n" +
+	"\amessage\x1a\xc3\x01\n" +
+	"\x11CompressedRequest\x125\n" +
+	"\x04exec\x18\x01 \x01(\v2\x1f.livekit.AgentDB.Wire.StatementH\x00R\x04exec\x127\n" +
+	"\x05query\x18\x02 \x01(\v2\x1f.livekit.AgentDB.Wire.StatementH\x00R\x05query\x123\n" +
+	"\x05batch\x18\x03 \x01(\v2\x1b.livekit.AgentDB.Wire.BatchH\x00R\x05batchB\t\n" +
+	"\amessage\x1aX\n" +
+	"\x10CompressedAnswer\x12D\n" +
+	"\fcolumn_batch\x18\x01 \x01(\v2!.livekit.AgentDB.Wire.ColumnBatchR\vcolumnBatch\x1a\xb7\x01\n" +
 	"\x05Value\x12\x1f\n" +
 	"\n" +
 	"null_value\x18\x01 \x01(\bH\x00R\tnullValue\x12\x1d\n" +
@@ -2316,78 +2515,84 @@ func file_livekit_agentdb_proto_rawDescGZIP() []byte {
 }
 
 var file_livekit_agentdb_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_livekit_agentdb_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_livekit_agentdb_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_livekit_agentdb_proto_goTypes = []any{
-	(AgentDB_Wire_QueryLang)(0),        // 0: livekit.AgentDB.Wire.QueryLang
-	(AgentDB_Wire_ValueType)(0),        // 1: livekit.AgentDB.Wire.ValueType
-	(*AgentDB)(nil),                    // 2: livekit.AgentDB
-	(*AgentDB_CreateRequest)(nil),      // 3: livekit.AgentDB.CreateRequest
-	(*AgentDB_CreateResponse)(nil),     // 4: livekit.AgentDB.CreateResponse
-	(*AgentDB_GetRequest)(nil),         // 5: livekit.AgentDB.GetRequest
-	(*AgentDB_ListRequest)(nil),        // 6: livekit.AgentDB.ListRequest
-	(*AgentDB_ListResponse)(nil),       // 7: livekit.AgentDB.ListResponse
-	(*AgentDB_AgentDatabase)(nil),      // 8: livekit.AgentDB.AgentDatabase
-	(*AgentDB_DeleteRequest)(nil),      // 9: livekit.AgentDB.DeleteRequest
-	(*AgentDB_DeleteResponse)(nil),     // 10: livekit.AgentDB.DeleteResponse
-	(*AgentDB_ExportRequest)(nil),      // 11: livekit.AgentDB.ExportRequest
-	(*AgentDB_ExportResponse)(nil),     // 12: livekit.AgentDB.ExportResponse
-	(*AgentDB_Wire)(nil),               // 13: livekit.AgentDB.Wire
-	(*AgentDB_Wire_ClientMessage)(nil), // 14: livekit.AgentDB.Wire.ClientMessage
-	(*AgentDB_Wire_ServerMessage)(nil), // 15: livekit.AgentDB.Wire.ServerMessage
-	(*AgentDB_Wire_Value)(nil),         // 16: livekit.AgentDB.Wire.Value
-	(*AgentDB_Wire_Statement)(nil),     // 17: livekit.AgentDB.Wire.Statement
-	(*AgentDB_Wire_Batch)(nil),         // 18: livekit.AgentDB.Wire.Batch
-	(*AgentDB_Wire_Begin)(nil),         // 19: livekit.AgentDB.Wire.Begin
-	(*AgentDB_Wire_Commit)(nil),        // 20: livekit.AgentDB.Wire.Commit
-	(*AgentDB_Wire_Rollback)(nil),      // 21: livekit.AgentDB.Wire.Rollback
-	(*AgentDB_Wire_Cancel)(nil),        // 22: livekit.AgentDB.Wire.Cancel
-	(*AgentDB_Wire_Credit)(nil),        // 23: livekit.AgentDB.Wire.Credit
-	(*AgentDB_Wire_Ping)(nil),          // 24: livekit.AgentDB.Wire.Ping
-	(*AgentDB_Wire_Pong)(nil),          // 25: livekit.AgentDB.Wire.Pong
-	(*AgentDB_Wire_Hello)(nil),         // 26: livekit.AgentDB.Wire.Hello
-	(*AgentDB_Wire_HelloOk)(nil),       // 27: livekit.AgentDB.Wire.HelloOk
-	(*AgentDB_Wire_Columns)(nil),       // 28: livekit.AgentDB.Wire.Columns
-	(*AgentDB_Wire_Column)(nil),        // 29: livekit.AgentDB.Wire.Column
-	(*AgentDB_Wire_ColumnBatch)(nil),   // 30: livekit.AgentDB.Wire.ColumnBatch
-	(*AgentDB_Wire_ExecResult)(nil),    // 31: livekit.AgentDB.Wire.ExecResult
-	(*AgentDB_Wire_Done)(nil),          // 32: livekit.AgentDB.Wire.Done
-	(*AgentDB_Wire_Error)(nil),         // 33: livekit.AgentDB.Wire.Error
-	(*durationpb.Duration)(nil),        // 34: google.protobuf.Duration
-	(*timestamppb.Timestamp)(nil),      // 35: google.protobuf.Timestamp
+	(AgentDB_Wire_QueryLang)(0),            // 0: livekit.AgentDB.Wire.QueryLang
+	(AgentDB_Wire_ValueType)(0),            // 1: livekit.AgentDB.Wire.ValueType
+	(*AgentDB)(nil),                        // 2: livekit.AgentDB
+	(*AgentDB_CreateRequest)(nil),          // 3: livekit.AgentDB.CreateRequest
+	(*AgentDB_CreateResponse)(nil),         // 4: livekit.AgentDB.CreateResponse
+	(*AgentDB_GetRequest)(nil),             // 5: livekit.AgentDB.GetRequest
+	(*AgentDB_ListRequest)(nil),            // 6: livekit.AgentDB.ListRequest
+	(*AgentDB_ListResponse)(nil),           // 7: livekit.AgentDB.ListResponse
+	(*AgentDB_AgentDatabase)(nil),          // 8: livekit.AgentDB.AgentDatabase
+	(*AgentDB_DeleteRequest)(nil),          // 9: livekit.AgentDB.DeleteRequest
+	(*AgentDB_DeleteResponse)(nil),         // 10: livekit.AgentDB.DeleteResponse
+	(*AgentDB_ExportRequest)(nil),          // 11: livekit.AgentDB.ExportRequest
+	(*AgentDB_ExportResponse)(nil),         // 12: livekit.AgentDB.ExportResponse
+	(*AgentDB_Wire)(nil),                   // 13: livekit.AgentDB.Wire
+	(*AgentDB_Wire_ClientMessage)(nil),     // 14: livekit.AgentDB.Wire.ClientMessage
+	(*AgentDB_Wire_ServerMessage)(nil),     // 15: livekit.AgentDB.Wire.ServerMessage
+	(*AgentDB_Wire_CompressedRequest)(nil), // 16: livekit.AgentDB.Wire.CompressedRequest
+	(*AgentDB_Wire_CompressedAnswer)(nil),  // 17: livekit.AgentDB.Wire.CompressedAnswer
+	(*AgentDB_Wire_Value)(nil),             // 18: livekit.AgentDB.Wire.Value
+	(*AgentDB_Wire_Statement)(nil),         // 19: livekit.AgentDB.Wire.Statement
+	(*AgentDB_Wire_Batch)(nil),             // 20: livekit.AgentDB.Wire.Batch
+	(*AgentDB_Wire_Begin)(nil),             // 21: livekit.AgentDB.Wire.Begin
+	(*AgentDB_Wire_Commit)(nil),            // 22: livekit.AgentDB.Wire.Commit
+	(*AgentDB_Wire_Rollback)(nil),          // 23: livekit.AgentDB.Wire.Rollback
+	(*AgentDB_Wire_Cancel)(nil),            // 24: livekit.AgentDB.Wire.Cancel
+	(*AgentDB_Wire_Credit)(nil),            // 25: livekit.AgentDB.Wire.Credit
+	(*AgentDB_Wire_Ping)(nil),              // 26: livekit.AgentDB.Wire.Ping
+	(*AgentDB_Wire_Pong)(nil),              // 27: livekit.AgentDB.Wire.Pong
+	(*AgentDB_Wire_Hello)(nil),             // 28: livekit.AgentDB.Wire.Hello
+	(*AgentDB_Wire_HelloOk)(nil),           // 29: livekit.AgentDB.Wire.HelloOk
+	(*AgentDB_Wire_Columns)(nil),           // 30: livekit.AgentDB.Wire.Columns
+	(*AgentDB_Wire_Column)(nil),            // 31: livekit.AgentDB.Wire.Column
+	(*AgentDB_Wire_ColumnBatch)(nil),       // 32: livekit.AgentDB.Wire.ColumnBatch
+	(*AgentDB_Wire_ExecResult)(nil),        // 33: livekit.AgentDB.Wire.ExecResult
+	(*AgentDB_Wire_Done)(nil),              // 34: livekit.AgentDB.Wire.Done
+	(*AgentDB_Wire_Error)(nil),             // 35: livekit.AgentDB.Wire.Error
+	(*durationpb.Duration)(nil),            // 36: google.protobuf.Duration
+	(*timestamppb.Timestamp)(nil),          // 37: google.protobuf.Timestamp
 }
 var file_livekit_agentdb_proto_depIdxs = []int32{
-	34, // 0: livekit.AgentDB.CreateRequest.ttl:type_name -> google.protobuf.Duration
-	35, // 1: livekit.AgentDB.CreateResponse.expires_at:type_name -> google.protobuf.Timestamp
+	36, // 0: livekit.AgentDB.CreateRequest.ttl:type_name -> google.protobuf.Duration
+	37, // 1: livekit.AgentDB.CreateResponse.expires_at:type_name -> google.protobuf.Timestamp
 	8,  // 2: livekit.AgentDB.ListResponse.databases:type_name -> livekit.AgentDB.AgentDatabase
-	35, // 3: livekit.AgentDB.AgentDatabase.created_at:type_name -> google.protobuf.Timestamp
-	35, // 4: livekit.AgentDB.AgentDatabase.expires_at:type_name -> google.protobuf.Timestamp
-	35, // 5: livekit.AgentDB.ExportResponse.expires_at:type_name -> google.protobuf.Timestamp
-	26, // 6: livekit.AgentDB.Wire.ClientMessage.hello:type_name -> livekit.AgentDB.Wire.Hello
-	17, // 7: livekit.AgentDB.Wire.ClientMessage.exec:type_name -> livekit.AgentDB.Wire.Statement
-	17, // 8: livekit.AgentDB.Wire.ClientMessage.query:type_name -> livekit.AgentDB.Wire.Statement
-	18, // 9: livekit.AgentDB.Wire.ClientMessage.batch:type_name -> livekit.AgentDB.Wire.Batch
-	19, // 10: livekit.AgentDB.Wire.ClientMessage.begin:type_name -> livekit.AgentDB.Wire.Begin
-	20, // 11: livekit.AgentDB.Wire.ClientMessage.commit:type_name -> livekit.AgentDB.Wire.Commit
-	21, // 12: livekit.AgentDB.Wire.ClientMessage.rollback:type_name -> livekit.AgentDB.Wire.Rollback
-	22, // 13: livekit.AgentDB.Wire.ClientMessage.cancel:type_name -> livekit.AgentDB.Wire.Cancel
-	23, // 14: livekit.AgentDB.Wire.ClientMessage.credit:type_name -> livekit.AgentDB.Wire.Credit
-	24, // 15: livekit.AgentDB.Wire.ClientMessage.ping:type_name -> livekit.AgentDB.Wire.Ping
-	27, // 16: livekit.AgentDB.Wire.ServerMessage.hello_ok:type_name -> livekit.AgentDB.Wire.HelloOk
-	28, // 17: livekit.AgentDB.Wire.ServerMessage.columns:type_name -> livekit.AgentDB.Wire.Columns
-	30, // 18: livekit.AgentDB.Wire.ServerMessage.column_batch:type_name -> livekit.AgentDB.Wire.ColumnBatch
-	31, // 19: livekit.AgentDB.Wire.ServerMessage.exec_result:type_name -> livekit.AgentDB.Wire.ExecResult
-	32, // 20: livekit.AgentDB.Wire.ServerMessage.done:type_name -> livekit.AgentDB.Wire.Done
-	33, // 21: livekit.AgentDB.Wire.ServerMessage.error:type_name -> livekit.AgentDB.Wire.Error
-	25, // 22: livekit.AgentDB.Wire.ServerMessage.pong:type_name -> livekit.AgentDB.Wire.Pong
-	16, // 23: livekit.AgentDB.Wire.Statement.params:type_name -> livekit.AgentDB.Wire.Value
-	0,  // 24: livekit.AgentDB.Wire.Statement.lang:type_name -> livekit.AgentDB.Wire.QueryLang
-	17, // 25: livekit.AgentDB.Wire.Batch.statements:type_name -> livekit.AgentDB.Wire.Statement
-	29, // 26: livekit.AgentDB.Wire.ColumnBatch.columns:type_name -> livekit.AgentDB.Wire.Column
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	37, // 3: livekit.AgentDB.AgentDatabase.created_at:type_name -> google.protobuf.Timestamp
+	37, // 4: livekit.AgentDB.AgentDatabase.expires_at:type_name -> google.protobuf.Timestamp
+	37, // 5: livekit.AgentDB.ExportResponse.expires_at:type_name -> google.protobuf.Timestamp
+	28, // 6: livekit.AgentDB.Wire.ClientMessage.hello:type_name -> livekit.AgentDB.Wire.Hello
+	19, // 7: livekit.AgentDB.Wire.ClientMessage.exec:type_name -> livekit.AgentDB.Wire.Statement
+	19, // 8: livekit.AgentDB.Wire.ClientMessage.query:type_name -> livekit.AgentDB.Wire.Statement
+	20, // 9: livekit.AgentDB.Wire.ClientMessage.batch:type_name -> livekit.AgentDB.Wire.Batch
+	21, // 10: livekit.AgentDB.Wire.ClientMessage.begin:type_name -> livekit.AgentDB.Wire.Begin
+	22, // 11: livekit.AgentDB.Wire.ClientMessage.commit:type_name -> livekit.AgentDB.Wire.Commit
+	23, // 12: livekit.AgentDB.Wire.ClientMessage.rollback:type_name -> livekit.AgentDB.Wire.Rollback
+	24, // 13: livekit.AgentDB.Wire.ClientMessage.cancel:type_name -> livekit.AgentDB.Wire.Cancel
+	25, // 14: livekit.AgentDB.Wire.ClientMessage.credit:type_name -> livekit.AgentDB.Wire.Credit
+	26, // 15: livekit.AgentDB.Wire.ClientMessage.ping:type_name -> livekit.AgentDB.Wire.Ping
+	29, // 16: livekit.AgentDB.Wire.ServerMessage.hello_ok:type_name -> livekit.AgentDB.Wire.HelloOk
+	30, // 17: livekit.AgentDB.Wire.ServerMessage.columns:type_name -> livekit.AgentDB.Wire.Columns
+	32, // 18: livekit.AgentDB.Wire.ServerMessage.column_batch:type_name -> livekit.AgentDB.Wire.ColumnBatch
+	33, // 19: livekit.AgentDB.Wire.ServerMessage.exec_result:type_name -> livekit.AgentDB.Wire.ExecResult
+	34, // 20: livekit.AgentDB.Wire.ServerMessage.done:type_name -> livekit.AgentDB.Wire.Done
+	35, // 21: livekit.AgentDB.Wire.ServerMessage.error:type_name -> livekit.AgentDB.Wire.Error
+	27, // 22: livekit.AgentDB.Wire.ServerMessage.pong:type_name -> livekit.AgentDB.Wire.Pong
+	19, // 23: livekit.AgentDB.Wire.CompressedRequest.exec:type_name -> livekit.AgentDB.Wire.Statement
+	19, // 24: livekit.AgentDB.Wire.CompressedRequest.query:type_name -> livekit.AgentDB.Wire.Statement
+	20, // 25: livekit.AgentDB.Wire.CompressedRequest.batch:type_name -> livekit.AgentDB.Wire.Batch
+	32, // 26: livekit.AgentDB.Wire.CompressedAnswer.column_batch:type_name -> livekit.AgentDB.Wire.ColumnBatch
+	18, // 27: livekit.AgentDB.Wire.Statement.params:type_name -> livekit.AgentDB.Wire.Value
+	0,  // 28: livekit.AgentDB.Wire.Statement.lang:type_name -> livekit.AgentDB.Wire.QueryLang
+	19, // 29: livekit.AgentDB.Wire.Batch.statements:type_name -> livekit.AgentDB.Wire.Statement
+	31, // 30: livekit.AgentDB.Wire.ColumnBatch.columns:type_name -> livekit.AgentDB.Wire.Column
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_livekit_agentdb_proto_init() }
@@ -2406,6 +2611,7 @@ func file_livekit_agentdb_proto_init() {
 		(*AgentDB_Wire_ClientMessage_Cancel)(nil),
 		(*AgentDB_Wire_ClientMessage_Credit)(nil),
 		(*AgentDB_Wire_ClientMessage_Ping)(nil),
+		(*AgentDB_Wire_ClientMessage_Zstd)(nil),
 	}
 	file_livekit_agentdb_proto_msgTypes[13].OneofWrappers = []any{
 		(*AgentDB_Wire_ServerMessage_HelloOk)(nil),
@@ -2415,8 +2621,14 @@ func file_livekit_agentdb_proto_init() {
 		(*AgentDB_Wire_ServerMessage_Done)(nil),
 		(*AgentDB_Wire_ServerMessage_Error)(nil),
 		(*AgentDB_Wire_ServerMessage_Pong)(nil),
+		(*AgentDB_Wire_ServerMessage_Zstd)(nil),
 	}
 	file_livekit_agentdb_proto_msgTypes[14].OneofWrappers = []any{
+		(*AgentDB_Wire_CompressedRequest_Exec)(nil),
+		(*AgentDB_Wire_CompressedRequest_Query)(nil),
+		(*AgentDB_Wire_CompressedRequest_Batch)(nil),
+	}
+	file_livekit_agentdb_proto_msgTypes[16].OneofWrappers = []any{
 		(*AgentDB_Wire_Value_NullValue)(nil),
 		(*AgentDB_Wire_Value_IntValue)(nil),
 		(*AgentDB_Wire_Value_DoubleValue)(nil),
@@ -2429,7 +2641,7 @@ func file_livekit_agentdb_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_livekit_agentdb_proto_rawDesc), len(file_livekit_agentdb_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   32,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
