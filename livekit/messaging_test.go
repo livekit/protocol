@@ -21,16 +21,10 @@ import (
 )
 
 func TestListMessagingDispatchRuleFilter(t *testing.T) {
-	all := &MessagingDispatchRule{MessagingDispatchRuleId: "MDR_all"}
 	trunkA := &MessagingDispatchRule{MessagingDispatchRuleId: "MDR_trunkA", MessagingTrunkIds: []string{"MT_a"}}
 	trunkB := &MessagingDispatchRule{MessagingDispatchRuleId: "MDR_trunkB", MessagingTrunkIds: []string{"MT_b"}}
-	num1 := &MessagingDispatchRule{MessagingDispatchRuleId: "MDR_num1", Numbers: []string{"+15550000001"}}
-	trunkANum2 := &MessagingDispatchRule{
-		MessagingDispatchRuleId: "MDR_trunkANum2",
-		MessagingTrunkIds:       []string{"MT_a"},
-		Numbers:                 []string{"+15550000002"},
-	}
-	rules := []*MessagingDispatchRule{all, trunkA, trunkB, num1, trunkANum2}
+	trunkCD := &MessagingDispatchRule{MessagingDispatchRuleId: "MDR_trunkCD", MessagingTrunkIds: []string{"MT_c", "MT_d"}}
+	rules := []*MessagingDispatchRule{trunkA, trunkB, trunkCD}
 
 	cases := []struct {
 		name string
@@ -45,27 +39,27 @@ func TestListMessagingDispatchRuleFilter(t *testing.T) {
 		{
 			name: "ids keep the request order and leave nil for a missing rule",
 			req: &ListMessagingDispatchRuleRequest{
-				MessagingDispatchRuleIds: []string{"MDR_num1", "MDR_missing", "MDR_all"},
+				MessagingDispatchRuleIds: []string{"MDR_trunkB", "MDR_missing", "MDR_trunkA"},
 			},
-			exp: []*MessagingDispatchRule{num1, nil, all},
+			exp: []*MessagingDispatchRule{trunkB, nil, trunkA},
 		},
 		{
 			name: "trunk",
-			req:  &ListMessagingDispatchRuleRequest{MessagingTrunkIds: []string{"MT_a"}},
-			exp:  []*MessagingDispatchRule{all, trunkA, num1, trunkANum2},
+			req:  &ListMessagingDispatchRuleRequest{MessagingTrunkIds: []string{"MT_d"}},
+			exp:  []*MessagingDispatchRule{trunkCD},
 		},
 		{
-			name: "number",
-			req:  &ListMessagingDispatchRuleRequest{Numbers: []string{"+15550000001"}},
-			exp:  []*MessagingDispatchRule{all, trunkA, trunkB, num1},
+			name: "several trunks",
+			req:  &ListMessagingDispatchRuleRequest{MessagingTrunkIds: []string{"MT_a", "MT_c"}},
+			exp:  []*MessagingDispatchRule{trunkA, trunkCD},
 		},
 		{
-			name: "trunk and number",
+			name: "id and trunk",
 			req: &ListMessagingDispatchRuleRequest{
-				MessagingTrunkIds: []string{"MT_a"},
-				Numbers:           []string{"+15550000002"},
+				MessagingDispatchRuleIds: []string{"MDR_trunkA", "MDR_trunkB"},
+				MessagingTrunkIds:        []string{"MT_b"},
 			},
-			exp: []*MessagingDispatchRule{all, trunkA, trunkANum2},
+			exp: []*MessagingDispatchRule{trunkB},
 		},
 	}
 	for _, c := range cases {

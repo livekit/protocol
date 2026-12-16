@@ -183,19 +183,16 @@ message MessagingDispatchRule {
 
   // Trunks this rule applies to. At least one is required, and a trunk can be on one rule only.
   repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
-  // Receiving numbers this rule applies to, in E.164. Empty means every number.
-  // Only supported for LiveKit phone numbers.
-  repeated string numbers = 4;
 
-  string agent_name = 5;
+  string agent_name = 4;
   // Empty means the default deployment.
-  string agent_deployment = 6;
+  string agent_deployment = 5;
   // Name of the endpoint on the agent that receives the message.
-  string endpoint = 7;
+  string endpoint = 6;
 
-  bool disabled = 8;
-  google.protobuf.Timestamp created_at = 9;
-  google.protobuf.Timestamp updated_at = 10;
+  bool disabled = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
 }
 
 message CreateMessagingDispatchRuleRequest {
@@ -232,8 +229,6 @@ message ListMessagingDispatchRuleRequest {
   repeated string messaging_dispatch_rule_ids = 2 [(logger.name) = "messagingDispatchRuleIDs"];
   // Only list rules that apply to one of the trunk IDs.
   repeated string messaging_trunk_ids = 3 [(logger.name) = "messagingTrunkIDs"];
-  // Only list rules that apply to one of the numbers, including rules for every number.
-  repeated string numbers = 4;
 }
 
 message ListMessagingDispatchRuleResponse {
