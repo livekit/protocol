@@ -246,6 +246,12 @@ message UpdateJobStatus {
 
   // set once the agent has connected to the room
   JobJoinTiming join_timing = 4;
+
+  // The agent thread (an AT_ id) and its channel, once the agent has resolved them; empty when
+  // the job runs without a thread. Send them on an update that carries the job's actual status
+  // (for example the JS_RUNNING update): every update sets the job's status.
+  string thread_id = 5;
+  ThreadSessionChannel thread_session_channel = 6;
 }
 
 // Instants of one agent join on the worker host's monotonic clock, in microseconds. The
