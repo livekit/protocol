@@ -160,7 +160,7 @@ func (t *CostTable) media(m *livekit.MediaSource, preset livekit.EncodingOptions
 		return Cost{CPU: t.TrackCpuCost, Memory: t.TrackMemoryCost}
 	case m.GetVideos() != nil:
 		return Cost{CPU: t.videos(m.GetVideos()), Memory: t.MemoryCost}
-	case m.GetVideo() == nil && m.GetAudio() == nil && m.GetData() != nil:
+	case m.GetVideo() == nil && !capturesAudio(m.GetAudio()) && m.GetData() != nil:
 		return Cost{CPU: t.TrackCpuCost, Memory: t.TrackMemoryCost}
 	case m.GetVideo() == nil:
 		return Cost{CPU: t.SDKAudioRoomCompositeCpuCost, Memory: t.SDKAudioRoomCompositeMemoryCost}
@@ -168,6 +168,12 @@ func (t *CostTable) media(m *livekit.MediaSource, preset livekit.EncodingOptions
 		return Cost{CPU: t.ParticipantCpuCost, Memory: t.MemoryCost}
 	}
 	return Cost{CPU: t.TrackCompositeCpuCost, Memory: t.MemoryCost}
+}
+
+// capturesAudio reports whether an audio config selects any audio. A config with
+// no routes and capture_all unset selects none.
+func capturesAudio(a *livekit.AudioConfig) bool {
+	return a.GetCaptureAll() || len(a.GetRoutes()) > 0
 }
 
 // videos prices one track composite per including selector, capped at the room composite cost.

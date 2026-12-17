@@ -235,6 +235,22 @@ func TestCostTableResolve(t *testing.T) {
 			cost: Cost{CPU: 0.2, Memory: 0.75},
 		},
 		{
+			name: "media data only with empty audio",
+			req: media(&livekit.MediaSource{
+				Audio: &livekit.AudioConfig{},
+				Data:  &livekit.DataConfig{CaptureAll: true},
+			}, 0),
+			cost: Cost{CPU: 0.2, Memory: 0.75},
+		},
+		{
+			name: "media data with audio",
+			req: media(&livekit.MediaSource{
+				Audio: &livekit.AudioConfig{CaptureAll: true},
+				Data:  &livekit.DataConfig{CaptureAll: true},
+			}, 0),
+			cost: Cost{CPU: 0.5, Memory: 1},
+		},
+		{
 			name: "media videos counts including selectors",
 			req: videos(&livekit.VideoConfig{Selectors: []*livekit.VideoSelector{
 				{TrackName: "camera"},
