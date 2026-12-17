@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-const Version_52JCFGO = true
+const Version_C64JE8G = true
 
 type KeyResolver interface {
 	Resolve(string)
