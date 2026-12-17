@@ -629,6 +629,46 @@ func TestAgentDatabaseGrantChecks(t *testing.T) {
 	require.Equal(t, "DB_1", grants.AgentDatabase.DatabaseIDs[0])
 }
 
+func TestAgentStreamGrantChecks(t *testing.T) {
+	t.Parallel()
+
+	g := &AgentStreamGrant{Streams: []string{"demo", "booking/42/"}, Read: true}
+	require.True(t, g.CanRead("demo"))
+	require.True(t, g.CanRead("booking/42/flight"))
+	require.True(t, g.CanRead("booking/42/hotel/rooms"))
+	require.False(t, g.CanRead("booking/42"), "a prefix covers the streams under it, not its own name")
+	require.False(t, g.CanRead("booking/420/flight"))
+	require.False(t, g.CanRead("demo2"), "a name without a trailing slash covers itself only")
+	require.False(t, g.CanRead(""))
+	require.False(t, g.CanWrite("demo"))
+	require.False(t, g.CanCreate("demo"))
+	require.False(t, g.CanDelete("demo"))
+	require.False(t, g.CanList())
+
+	// Create and Delete are scoped like Read and Write; List names no stream.
+	manage := &AgentStreamGrant{Streams: []string{"demo"}, Write: true, Create: true, Delete: true, List: true}
+	require.True(t, manage.CanWrite("demo"))
+	require.True(t, manage.CanCreate("demo"))
+	require.False(t, manage.CanCreate("other"))
+	require.True(t, manage.CanDelete("demo"))
+	require.True(t, manage.CanList())
+	require.False(t, manage.CanRead("demo"))
+
+	var none *AgentStreamGrant
+	require.False(t, none.CanRead("demo"))
+	require.False(t, none.CanWrite("demo"))
+	require.False(t, none.CanCreate("demo"))
+	require.False(t, none.CanDelete("demo"))
+	require.False(t, none.CanList())
+
+	grants := &ClaimGrants{AgentStream: &AgentStreamGrant{Streams: []string{"demo"}, Write: true}}
+	clone := grants.Clone()
+	require.NotSame(t, grants.AgentStream, clone.AgentStream)
+	require.True(t, reflect.DeepEqual(grants.AgentStream, clone.AgentStream))
+	clone.AgentStream.Streams[0] = "other"
+	require.Equal(t, "demo", grants.AgentStream.Streams[0])
+}
+
 func TestAgentThreadGrantCloneIndependent(t *testing.T) {
 	t.Parallel()
 

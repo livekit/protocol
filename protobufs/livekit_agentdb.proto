@@ -106,6 +106,7 @@ message AgentDB {
         Cancel cancel = 9;
         Credit credit = 10;
         Ping ping = 11;
+        Watch watch = 13;          // answers Done
         // A CompressedRequest: a zstd frame whose header records the
         // decompressed size. A reader checks that size against its limit
         // before allocating, decompresses, then parses the CompressedRequest.
@@ -182,6 +183,17 @@ message AgentDB {
     message Commit {}
     message Rollback {}
     message Cancel {}
+
+    // Waits until the database's tip passes `after`, or until timeout_ms
+    // passes (the server clamps it), then answers Done with the tip then: a
+    // tip still at `after` means the wait timed out. Only a signal that
+    // something changed: read to learn what. A wait ended early by a move
+    // of the database answers its Error, and the client watches again on
+    // its next socket from the last tip it saw, so nothing is missed.
+    message Watch {
+      int64 after = 1;
+      uint32 timeout_ms = 2;
+    }
 
     message Credit {
       uint32 batches = 1;          // additional batches the client can absorb

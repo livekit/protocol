@@ -172,6 +172,7 @@ type ClaimGrants struct {
 	AgentEndpoint *AgentEndpointGrant `json:"agentEndpoint,omitempty"`
 	AgentThread   *AgentThreadGrant   `json:"agentThread,omitempty"`
 	AgentDatabase *AgentDatabaseGrant `json:"agentDatabase,omitempty"`
+	AgentStream   *AgentStreamGrant   `json:"agentStream,omitempty"`
 	// Room configuration to use if this participant initiates the room
 	RoomConfig *RoomConfiguration `json:"roomConfig,omitempty"`
 	// Cloud-only, config preset to use
@@ -222,6 +223,7 @@ func (c *ClaimGrants) Clone() *ClaimGrants {
 	clone.AgentEndpoint = c.AgentEndpoint.Clone()
 	clone.AgentThread = c.AgentThread.Clone()
 	clone.AgentDatabase = c.AgentDatabase.Clone()
+	clone.AgentStream = c.AgentStream.Clone()
 	clone.Attributes = maps.Clone(c.Attributes)
 	clone.RoomConfig = c.RoomConfig.Clone()
 	if len(c.KindDetails) > 0 {
@@ -248,6 +250,7 @@ func (c *ClaimGrants) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	e.AddObject("AgentEndpoint", c.AgentEndpoint)
 	e.AddObject("AgentThread", c.AgentThread)
 	e.AddObject("AgentDatabase", c.AgentDatabase)
+	e.AddObject("AgentStream", c.AgentStream)
 	e.AddObject("RoomConfig", logger.Proto((*livekit.RoomConfiguration)(c.RoomConfig)))
 	e.AddString("RoomPreset", c.RoomPreset)
 	return nil
@@ -949,6 +952,86 @@ func (s *AgentDatabaseGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	e.AddBool("Write", s.Write)
 	e.AddBool("Delete", s.Delete)
 	e.AddBool("Create", s.Create)
+	e.AddBool("List", s.List)
+	return nil
+}
+
+// ------------------------------------------------------------------
+
+// AgentStreamGrant gives a token access to durable streams by name. A name in
+// Streams covers that stream; one ending in "/" covers every stream whose name
+// starts with it, so one token can follow a whole session ("booking/42/").
+// Read, Write, Create and Delete apply to the streams covered, List to the
+// project.
+type AgentStreamGrant struct {
+	Streams []string `json:"streams,omitempty"`
+	Read    bool     `json:"read,omitempty"`
+	Write   bool     `json:"write,omitempty"`
+	Create  bool     `json:"create,omitempty"`
+	Delete  bool     `json:"delete,omitempty"`
+	List    bool     `json:"list,omitempty"`
+}
+
+// CanRead reports whether the holder may read stream name.
+func (s *AgentStreamGrant) CanRead(name string) bool {
+	return s != nil && s.Read && s.includes(name)
+}
+
+// CanWrite reports whether the holder may append to and close stream name.
+func (s *AgentStreamGrant) CanWrite(name string) bool {
+	return s != nil && s.Write && s.includes(name)
+}
+
+// CanCreate reports whether the holder may create stream name.
+func (s *AgentStreamGrant) CanCreate(name string) bool {
+	return s != nil && s.Create && s.includes(name)
+}
+
+// CanDelete reports whether the holder may delete stream name.
+func (s *AgentStreamGrant) CanDelete(name string) bool {
+	return s != nil && s.Delete && s.includes(name)
+}
+
+// CanList reports whether the holder may list the project's streams.
+func (s *AgentStreamGrant) CanList() bool {
+	return s != nil && s.List
+}
+
+func (s *AgentStreamGrant) includes(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, g := range s.Streams {
+		if g == name || strings.HasSuffix(g, "/") && len(name) > len(g) && strings.HasPrefix(name, g) {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *AgentStreamGrant) Clone() *AgentStreamGrant {
+	if s == nil {
+		return nil
+	}
+
+	clone := *s
+	if len(s.Streams) > 0 {
+		clone.Streams = append([]string{}, s.Streams...)
+	}
+
+	return &clone
+}
+
+func (s *AgentStreamGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
+	if s == nil {
+		return nil
+	}
+
+	zap.Strings("Streams", s.Streams).AddTo(e)
+	e.AddBool("Read", s.Read)
+	e.AddBool("Write", s.Write)
+	e.AddBool("Create", s.Create)
+	e.AddBool("Delete", s.Delete)
 	e.AddBool("List", s.List)
 	return nil
 }
