@@ -1690,9 +1690,14 @@ type UpdateJobStatus struct {
 	// metadata shown on the dashboard, useful for debugging
 	Error string `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
 	// set once the agent has connected to the room
-	JoinTiming    *JobJoinTiming `protobuf:"bytes,4,opt,name=join_timing,json=joinTiming,proto3" json:"join_timing,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	JoinTiming *JobJoinTiming `protobuf:"bytes,4,opt,name=join_timing,json=joinTiming,proto3" json:"join_timing,omitempty"`
+	// The agent thread (an AT_ id) and its channel, once the agent has resolved them; empty when
+	// the job runs without a thread. Send them on an update that carries the job's actual status
+	// (for example the JS_RUNNING update): every update sets the job's status.
+	ThreadId             string               `protobuf:"bytes,5,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,6,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *UpdateJobStatus) Reset() {
@@ -1751,6 +1756,20 @@ func (x *UpdateJobStatus) GetJoinTiming() *JobJoinTiming {
 		return x.JoinTiming
 	}
 	return nil
+}
+
+func (x *UpdateJobStatus) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *UpdateJobStatus) GetThreadSessionChannel() ThreadSessionChannel {
+	if x != nil {
+		return x.ThreadSessionChannel
+	}
+	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
 // Instants of one agent join on the worker host's monotonic clock, in microseconds. The
@@ -2657,13 +2676,15 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\x16participant_attributes\x18\a \x03(\v28.livekit.AvailabilityResponse.ParticipantAttributesEntryR\x15participantAttributes\x1aH\n" +
 	"\x1aParticipantAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9f\x02\n" +
 	"\x0fUpdateJobStatus\x12\x1f\n" +
 	"\x06job_id\x18\x01 \x01(\tB\b\xbaP\x05jobIDR\x05jobId\x12*\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x12.livekit.JobStatusR\x06status\x12\x14\n" +
 	"\x05error\x18\x03 \x01(\tR\x05error\x127\n" +
 	"\vjoin_timing\x18\x04 \x01(\v2\x16.livekit.JobJoinTimingR\n" +
-	"joinTiming\"\xd7\x02\n" +
+	"joinTiming\x12\x1b\n" +
+	"\tthread_id\x18\x05 \x01(\tR\bthreadId\x12S\n" +
+	"\x16thread_session_channel\x18\x06 \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\"\xd7\x02\n" +
 	"\rJobJoinTiming\x12*\n" +
 	"\x11offer_received_us\x18\x01 \x01(\x03R\x0fofferReceivedUs\x12\x1f\n" +
 	"\vaccepted_us\x18\x02 \x01(\x03R\n" +
@@ -2855,15 +2876,16 @@ var file_livekit_agent_proto_depIdxs = []int32{
 	28, // 33: livekit.AvailabilityResponse.participant_attributes:type_name -> livekit.AvailabilityResponse.ParticipantAttributesEntry
 	2,  // 34: livekit.UpdateJobStatus.status:type_name -> livekit.JobStatus
 	20, // 35: livekit.UpdateJobStatus.join_timing:type_name -> livekit.JobJoinTiming
-	1,  // 36: livekit.UpdateWorkerStatus.status:type_name -> livekit.WorkerStatus
-	7,  // 37: livekit.JobAssignment.job:type_name -> livekit.Job
-	5,  // 38: livekit.AgentHttp.AgentEndpoint.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
-	5,  // 39: livekit.AgentHttp.StreamPreamble.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
-	40, // [40:40] is the sub-list for method output_type
-	40, // [40:40] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	3,  // 36: livekit.UpdateJobStatus.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	1,  // 37: livekit.UpdateWorkerStatus.status:type_name -> livekit.WorkerStatus
+	7,  // 38: livekit.JobAssignment.job:type_name -> livekit.Job
+	5,  // 39: livekit.AgentHttp.AgentEndpoint.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
+	5,  // 40: livekit.AgentHttp.StreamPreamble.kind:type_name -> livekit.AgentHttp.AgentEndpointKind
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_livekit_agent_proto_init() }
