@@ -343,6 +343,8 @@ message AzureBlobUpload {
   string account_name = 1 [(logger.sensitivity) = SENSITIVITY_PII];
   string account_key = 2 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
   string container_name = 3;
+  // Shared access signature (SAS) token, used instead of account_key. Scope it to the container, with write and create permissions.
+  string sas_token = 4 [(logger.sensitivity) = SENSITIVITY_SECRET, (exposure.hide) = HIDE_AGENT_TOOLS];
 }
 
 message AliOSSUpload {

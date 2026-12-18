@@ -59,6 +59,7 @@ var (
 			Azure: &livekit.AzureBlobUpload{
 				AccountName: "ACCOUNT_NAME",
 				AccountKey:  "ACCOUNT_KEY",
+				SasToken:    "SAS_TOKEN",
 			},
 		},
 	}
@@ -105,6 +106,7 @@ func TestRedactUpload(t *testing.T) {
 
 	require.Equal(t, "{account_name}", cl.(*livekit.DirectFileOutput).Output.(*livekit.DirectFileOutput_Azure).Azure.AccountName)
 	require.Equal(t, "{account_key}", cl.(*livekit.DirectFileOutput).Output.(*livekit.DirectFileOutput_Azure).Azure.AccountKey)
+	require.Equal(t, "{sas_token}", cl.(*livekit.DirectFileOutput).Output.(*livekit.DirectFileOutput_Azure).Azure.SasToken)
 }
 
 func TestRedactStreamOutput(t *testing.T) {
