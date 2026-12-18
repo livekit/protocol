@@ -1,0 +1,27 @@
+.changeset/sip-call-thread-id.md
+  s_bcc348a70aa2a3::t_9a442b907103db 1-5
+livekit/attrs.go
+  s_bcc348a70aa2a3::t_3725ed27bf4297 31-33
+livekit/livekit_sip.pb.go
+  s_bcc348a70aa2a3::t_c9e6945eb9c9d1 4884-4888,5120-5126,5963,5998-5999
+livekit/livekit_sip.twirp.go
+  s_bcc348a70aa2a3::t_88e6bedb59a22a 5547-5618,5620-5947
+protobufs/livekit_sip.proto
+  s_bcc348a70aa2a3::t_16d4433aad922d 1012-1014,1016
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "994d347f2d86f5b2dcde0bacae95984b22919d43",
+  "prompts": {},
+  "sessions": {
+    "s_bcc348a70aa2a3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2e84fca6-df9f-4058-bb7e-250608e10ee7",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
