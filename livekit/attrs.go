@@ -28,6 +28,9 @@ const (
 	//
 	// SIP participant is ready when it reaches "active" status.
 	AttrSIPCallStatus = AttrSIPPrefix + "callStatus"
+	// AttrSIPThreadID attribute contains the ID of the agent thread that the call belongs to.
+	// The room server sets it on each SIP participant and updates it when the room's thread changes.
+	AttrSIPThreadID = AttrSIPPrefix + "threadID"
 	// AttrSIPHeaderPrefix is a prefix for automatically mapped SIP header attributes.
 	AttrSIPHeaderPrefix = AttrSIPPrefix + "h."
 	// AttrSIPInviteTime attribute contains the time the inbound INVITE was received, in Unix milliseconds.
