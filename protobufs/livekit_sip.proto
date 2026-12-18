@@ -1009,8 +1009,11 @@ message SIPCallInfo {
   repeated google.protobuf.Any call_context = 26;
   ProviderInfo provider_info = 27;
   string sip_call_id = 28 [(logger.name) = "sipCallID"];
+  // ID of the agent thread that the call belongs to. The room server reports it
+  // while the call is active, so it can be empty or change during the call.
+  string thread_id = 29 [(logger.name) = "threadID"];
 
-  // NEXT ID: 29
+  // NEXT ID: 30
 }
 
 message SIPTransferInfo {

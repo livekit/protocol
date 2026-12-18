@@ -4881,8 +4881,11 @@ type SIPCallInfo struct {
 	CallContext      []*anypb.Any     `protobuf:"bytes,26,rep,name=call_context,json=callContext,proto3" json:"call_context,omitempty"`
 	ProviderInfo     *ProviderInfo    `protobuf:"bytes,27,opt,name=provider_info,json=providerInfo,proto3" json:"provider_info,omitempty"`
 	SipCallId        string           `protobuf:"bytes,28,opt,name=sip_call_id,json=sipCallId,proto3" json:"sip_call_id,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// ID of the agent thread that the call belongs to. The room server reports it
+	// while the call is active, so it can be empty or change during the call.
+	ThreadId      string `protobuf:"bytes,29,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SIPCallInfo) Reset() {
@@ -5110,6 +5113,13 @@ func (x *SIPCallInfo) GetProviderInfo() *ProviderInfo {
 func (x *SIPCallInfo) GetSipCallId() string {
 	if x != nil {
 		return x.SipCallId
+	}
+	return ""
+}
+
+func (x *SIPCallInfo) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
 	}
 	return ""
 }
@@ -5950,7 +5960,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"transferId\x122\n" +
 	"\x06reason\x18\x02 \x01(\x0e2\x1a.livekit.SIPTransferReasonR\x06reason\x121\n" +
 	"\n" +
-	"sip_status\x18\x03 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus\"\x87\v\n" +
+	"sip_status\x18\x03 \x01(\v2\x12.livekit.SIPStatusR\tsipStatus\"\xb1\v\n" +
 	"\vSIPCallInfo\x12\"\n" +
 	"\acall_id\x18\x01 \x01(\tB\t\xbaP\x06callIDR\x06callId\x12%\n" +
 	"\btrunk_id\x18\x02 \x01(\tB\n" +
@@ -5985,7 +5995,8 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x0epcap_file_link\x18\x19 \x01(\tR\fpcapFileLink\x127\n" +
 	"\fcall_context\x18\x1a \x03(\v2\x14.google.protobuf.AnyR\vcallContext\x12:\n" +
 	"\rprovider_info\x18\x1b \x01(\v2\x15.livekit.ProviderInfoR\fproviderInfo\x12,\n" +
-	"\vsip_call_id\x18\x1c \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\x1aH\n" +
+	"\vsip_call_id\x18\x1c \x01(\tB\f\xbaP\tsipCallIDR\tsipCallId\x12(\n" +
+	"\tthread_id\x18\x1d \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x1aH\n" +
 	"\x1aParticipantAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcd\x03\n" +
