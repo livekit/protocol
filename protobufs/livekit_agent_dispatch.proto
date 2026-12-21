@@ -52,9 +52,10 @@ message CreateAgentDispatchRequest {
   string thread_id = 7;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 8;
-  // How long the call's thread is kept after its last activity. It also applies to a thread
-  // that exists: the last job to set it wins. Unset leaves the thread as it is.
-  google.protobuf.Duration thread_idle_ttl = 9;
+  // The thread expires after this long with no activity; activity pushes the expiry out. It
+  // also applies to a thread that exists: the last job to set it wins. Unset leaves the
+  // thread as it is. This is the idle_ttl of AgentThread.
+  google.protobuf.Duration thread_ttl = 9;
 }
 
 message RoomAgentDispatch {
@@ -78,9 +79,10 @@ message RoomAgentDispatch {
   // thread_id can get the thread of the caller's phone number. An explicit thread_id still
   // applies. Only inbound SIP calls use this field today.
   bool disable_thread_resolution = 8;
-  // How long the call's thread is kept after its last activity. It also applies to a thread
-  // that exists: the last job to set it wins. Unset leaves the thread as it is.
-  google.protobuf.Duration thread_idle_ttl = 9;
+  // The thread expires after this long with no activity; activity pushes the expiry out. It
+  // also applies to a thread that exists: the last job to set it wins. Unset leaves the
+  // thread as it is. This is the idle_ttl of AgentThread.
+  google.protobuf.Duration thread_ttl = 9;
 }
 
 message DeleteAgentDispatchRequest {
@@ -117,9 +119,10 @@ message AgentDispatch {
   string thread_id = 9;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 10;
-  // How long the call's thread is kept after its last activity. It also applies to a thread
-  // that exists: the last job to set it wins. Unset leaves the thread as it is.
-  google.protobuf.Duration thread_idle_ttl = 11;
+  // The thread expires after this long with no activity; activity pushes the expiry out. It
+  // also applies to a thread that exists: the last job to set it wins. Unset leaves the
+  // thread as it is. This is the idle_ttl of AgentThread.
+  google.protobuf.Duration thread_ttl = 11;
 }
 
 message AgentDispatchState {

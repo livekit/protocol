@@ -152,9 +152,10 @@ type CreateAgentDispatchRequest struct {
 	ThreadId string `protobuf:"bytes,7,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	// The channel of the thread session the dispatched job's call runs on.
 	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,8,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
-	// How long the call's thread is kept after its last activity. It also applies to a thread
-	// that exists: the last job to set it wins. Unset leaves the thread as it is.
-	ThreadIdleTtl *durationpb.Duration `protobuf:"bytes,9,opt,name=thread_idle_ttl,json=threadIdleTtl,proto3" json:"thread_idle_ttl,omitempty"`
+	// The thread expires after this long with no activity; activity pushes the expiry out. It
+	// also applies to a thread that exists: the last job to set it wins. Unset leaves the
+	// thread as it is. This is the idle_ttl of AgentThread.
+	ThreadTtl     *durationpb.Duration `protobuf:"bytes,9,opt,name=thread_ttl,json=threadTtl,proto3" json:"thread_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -245,9 +246,9 @@ func (x *CreateAgentDispatchRequest) GetThreadSessionChannel() ThreadSessionChan
 	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
-func (x *CreateAgentDispatchRequest) GetThreadIdleTtl() *durationpb.Duration {
+func (x *CreateAgentDispatchRequest) GetThreadTtl() *durationpb.Duration {
 	if x != nil {
-		return x.ThreadIdleTtl
+		return x.ThreadTtl
 	}
 	return nil
 }
@@ -268,9 +269,10 @@ type RoomAgentDispatch struct {
 	// thread_id can get the thread of the caller's phone number. An explicit thread_id still
 	// applies. Only inbound SIP calls use this field today.
 	DisableThreadResolution bool `protobuf:"varint,8,opt,name=disable_thread_resolution,json=disableThreadResolution,proto3" json:"disable_thread_resolution,omitempty"`
-	// How long the call's thread is kept after its last activity. It also applies to a thread
-	// that exists: the last job to set it wins. Unset leaves the thread as it is.
-	ThreadIdleTtl *durationpb.Duration `protobuf:"bytes,9,opt,name=thread_idle_ttl,json=threadIdleTtl,proto3" json:"thread_idle_ttl,omitempty"`
+	// The thread expires after this long with no activity; activity pushes the expiry out. It
+	// also applies to a thread that exists: the last job to set it wins. Unset leaves the
+	// thread as it is. This is the idle_ttl of AgentThread.
+	ThreadTtl     *durationpb.Duration `protobuf:"bytes,9,opt,name=thread_ttl,json=threadTtl,proto3" json:"thread_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -361,9 +363,9 @@ func (x *RoomAgentDispatch) GetDisableThreadResolution() bool {
 	return false
 }
 
-func (x *RoomAgentDispatch) GetThreadIdleTtl() *durationpb.Duration {
+func (x *RoomAgentDispatch) GetThreadTtl() *durationpb.Duration {
 	if x != nil {
-		return x.ThreadIdleTtl
+		return x.ThreadTtl
 	}
 	return nil
 }
@@ -531,9 +533,10 @@ type AgentDispatch struct {
 	ThreadId string `protobuf:"bytes,9,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	// The channel of the thread session the dispatched job's call runs on.
 	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,10,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
-	// How long the call's thread is kept after its last activity. It also applies to a thread
-	// that exists: the last job to set it wins. Unset leaves the thread as it is.
-	ThreadIdleTtl *durationpb.Duration `protobuf:"bytes,11,opt,name=thread_idle_ttl,json=threadIdleTtl,proto3" json:"thread_idle_ttl,omitempty"`
+	// The thread expires after this long with no activity; activity pushes the expiry out. It
+	// also applies to a thread that exists: the last job to set it wins. Unset leaves the
+	// thread as it is. This is the idle_ttl of AgentThread.
+	ThreadTtl     *durationpb.Duration `protobuf:"bytes,11,opt,name=thread_ttl,json=threadTtl,proto3" json:"thread_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -638,9 +641,9 @@ func (x *AgentDispatch) GetThreadSessionChannel() ThreadSessionChannel {
 	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
-func (x *AgentDispatch) GetThreadIdleTtl() *durationpb.Duration {
+func (x *AgentDispatch) GetThreadTtl() *durationpb.Duration {
 	if x != nil {
-		return x.ThreadIdleTtl
+		return x.ThreadTtl
 	}
 	return nil
 }
@@ -719,7 +722,7 @@ var File_livekit_agent_dispatch_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
-	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xe2\x04\n" +
+	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xd9\x04\n" +
 	"\x1aCreateAgentDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12\x12\n" +
@@ -733,11 +736,12 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"attributes\x18\x06 \x03(\v23.livekit.CreateAgentDispatchRequest.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
 	"\tthread_id\x18\a \x01(\tR\bthreadId\x12S\n" +
-	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12A\n" +
-	"\x0fthread_idle_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\rthreadIdleTtl\x1a=\n" +
+	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x128\n" +
+	"\n" +
+	"thread_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\tthreadTtl\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf8\x04\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xef\x04\n" +
 	"\x11RoomAgentDispatch\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12@\n" +
@@ -751,8 +755,9 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"attributes\x12\x1b\n" +
 	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12S\n" +
 	"\x16thread_session_channel\x18\a \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12:\n" +
-	"\x19disable_thread_resolution\x18\b \x01(\bR\x17disableThreadResolution\x12A\n" +
-	"\x0fthread_idle_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\rthreadIdleTtl\x1a=\n" +
+	"\x19disable_thread_resolution\x18\b \x01(\bR\x17disableThreadResolution\x128\n" +
+	"\n" +
+	"thread_ttl\x18\t \x01(\v2\x19.google.protobuf.DurationR\tthreadTtl\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"`\n" +
@@ -767,7 +772,7 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"dispatchId\x12\x12\n" +
 	"\x04room\x18\x02 \x01(\tR\x04room\"^\n" +
 	"\x19ListAgentDispatchResponse\x12A\n" +
-	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\x8b\x05\n" +
+	"\x10agent_dispatches\x18\x01 \x03(\v2\x16.livekit.AgentDispatchR\x0fagentDispatches\"\x82\x05\n" +
 	"\rAgentDispatch\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -784,8 +789,9 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"attributes\x12\x1b\n" +
 	"\tthread_id\x18\t \x01(\tR\bthreadId\x12S\n" +
 	"\x16thread_session_channel\x18\n" +
-	" \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12A\n" +
-	"\x0fthread_idle_ttl\x18\v \x01(\v2\x19.google.protobuf.DurationR\rthreadIdleTtl\x1a=\n" +
+	" \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x128\n" +
+	"\n" +
+	"thread_ttl\x18\v \x01(\v2\x19.google.protobuf.DurationR\tthreadTtl\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x01\n" +
@@ -844,17 +850,17 @@ var file_livekit_agent_dispatch_proto_depIdxs = []int32{
 	0,  // 0: livekit.CreateAgentDispatchRequest.restart_policy:type_name -> livekit.JobRestartPolicy
 	9,  // 1: livekit.CreateAgentDispatchRequest.attributes:type_name -> livekit.CreateAgentDispatchRequest.AttributesEntry
 	12, // 2: livekit.CreateAgentDispatchRequest.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	13, // 3: livekit.CreateAgentDispatchRequest.thread_idle_ttl:type_name -> google.protobuf.Duration
+	13, // 3: livekit.CreateAgentDispatchRequest.thread_ttl:type_name -> google.protobuf.Duration
 	0,  // 4: livekit.RoomAgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
 	10, // 5: livekit.RoomAgentDispatch.attributes:type_name -> livekit.RoomAgentDispatch.AttributesEntry
 	12, // 6: livekit.RoomAgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	13, // 7: livekit.RoomAgentDispatch.thread_idle_ttl:type_name -> google.protobuf.Duration
+	13, // 7: livekit.RoomAgentDispatch.thread_ttl:type_name -> google.protobuf.Duration
 	7,  // 8: livekit.ListAgentDispatchResponse.agent_dispatches:type_name -> livekit.AgentDispatch
 	8,  // 9: livekit.AgentDispatch.state:type_name -> livekit.AgentDispatchState
 	0,  // 10: livekit.AgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
 	11, // 11: livekit.AgentDispatch.attributes:type_name -> livekit.AgentDispatch.AttributesEntry
 	12, // 12: livekit.AgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	13, // 13: livekit.AgentDispatch.thread_idle_ttl:type_name -> google.protobuf.Duration
+	13, // 13: livekit.AgentDispatch.thread_ttl:type_name -> google.protobuf.Duration
 	14, // 14: livekit.AgentDispatchState.jobs:type_name -> livekit.Job
 	1,  // 15: livekit.AgentDispatchState.trigger:type_name -> livekit.AgentDispatchTrigger
 	2,  // 16: livekit.AgentDispatchService.CreateDispatch:input_type -> livekit.CreateAgentDispatchRequest

@@ -44,9 +44,10 @@ message Job {
   string thread_id = 15;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 16;
-  // How long the call's thread is kept after its last activity. It also applies to a thread
-  // that exists: the last job to set it wins. Unset leaves the thread as it is.
-  google.protobuf.Duration thread_idle_ttl = 17;
+  // The thread expires after this long with no activity; activity pushes the expiry out. It
+  // also applies to a thread that exists: the last job to set it wins. Unset leaves the
+  // thread as it is. This is the idle_ttl of AgentThread.
+  google.protobuf.Duration thread_ttl = 17;
 }
 
 message JobState {

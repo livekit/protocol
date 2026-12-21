@@ -452,9 +452,10 @@ type Job struct {
 	ThreadId string `protobuf:"bytes,15,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	// The channel of the thread session the dispatched job's call runs on.
 	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,16,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
-	// How long the call's thread is kept after its last activity. It also applies to a thread
-	// that exists: the last job to set it wins. Unset leaves the thread as it is.
-	ThreadIdleTtl *durationpb.Duration `protobuf:"bytes,17,opt,name=thread_idle_ttl,json=threadIdleTtl,proto3" json:"thread_idle_ttl,omitempty"`
+	// The thread expires after this long with no activity; activity pushes the expiry out. It
+	// also applies to a thread that exists: the last job to set it wins. Unset leaves the
+	// thread as it is. This is the idle_ttl of AgentThread.
+	ThreadTtl     *durationpb.Duration `protobuf:"bytes,17,opt,name=thread_ttl,json=threadTtl,proto3" json:"thread_ttl,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -602,9 +603,9 @@ func (x *Job) GetThreadSessionChannel() ThreadSessionChannel {
 	return ThreadSessionChannel_TSC_UNSPECIFIED
 }
 
-func (x *Job) GetThreadIdleTtl() *durationpb.Duration {
+func (x *Job) GetThreadTtl() *durationpb.Duration {
 	if x != nil {
-		return x.ThreadIdleTtl
+		return x.ThreadTtl
 	}
 	return nil
 }
@@ -2557,7 +2558,7 @@ var File_livekit_agent_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x13livekit_agent.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xb6\x06\n" +
+	"\x13livekit_agent.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x14livekit_models.proto\x1a\x14logger/options.proto\"\xad\x06\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12.\n" +
 	"\vdispatch_id\x18\t \x01(\tB\r\xbaP\n" +
@@ -2583,8 +2584,9 @@ const file_livekit_agent_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0e \x01(\x03R\tcreatedAt\x12\x1b\n" +
 	"\tthread_id\x18\x0f \x01(\tR\bthreadId\x12S\n" +
-	"\x16thread_session_channel\x18\x10 \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12A\n" +
-	"\x0fthread_idle_ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationR\rthreadIdleTtl\x1a=\n" +
+	"\x16thread_session_channel\x18\x10 \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x128\n" +
+	"\n" +
+	"thread_ttl\x18\x11 \x01(\v2\x19.google.protobuf.DurationR\tthreadTtl\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0e\n" +
@@ -2859,7 +2861,7 @@ var file_livekit_agent_proto_depIdxs = []int32{
 	8,  // 3: livekit.Job.state:type_name -> livekit.JobState
 	27, // 4: livekit.Job.attributes:type_name -> livekit.Job.AttributesEntry
 	3,  // 5: livekit.Job.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	35, // 6: livekit.Job.thread_idle_ttl:type_name -> google.protobuf.Duration
+	35, // 6: livekit.Job.thread_ttl:type_name -> google.protobuf.Duration
 	2,  // 7: livekit.JobState.status:type_name -> livekit.JobStatus
 	4,  // 8: livekit.JobState.reason:type_name -> livekit.JobStateReason
 	14, // 9: livekit.WorkerMessage.register:type_name -> livekit.RegisterWorkerRequest
