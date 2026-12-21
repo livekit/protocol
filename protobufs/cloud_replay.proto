@@ -29,6 +29,12 @@ service Replay {
   // List replays
   rpc ListReplays(ListReplaysRequest) returns (ListReplaysResponse);
 
+  // Stores a recording room up to an offset, so that it can be read and played back
+  rpc PrepareReplay(PrepareReplayRequest) returns (PrepareReplayResponse);
+
+  // Room segments of a time range, as they are stored
+  rpc GetReplayHistory(GetReplayHistoryRequest) returns (GetReplayHistoryResponse);
+
   // Playback controls
   rpc Playback(PlaybackRequest) returns (PlaybackResponse);
   rpc Seek(SeekRequest) returns (google.protobuf.Empty);
@@ -56,6 +62,42 @@ message ReplayInfo {
   string room_name = 2;
   int64 start_time = 3;
   int64 duration_ms = 4;
+}
+
+message PrepareReplayRequest {
+  string replay_id = 1 [(logger.name) = "replayID"];
+  int64 until_ms = 2; // offset (ms) to store up to, past the present meaning up to now
+}
+
+message PrepareReplayResponse {
+  // every node still recording has stored its recording before this offset (ms), but for packets
+  // in flight; it can be earlier than until_ms
+  int64 recorded_until_ms = 1;
+  bool ended = 2; // the recording is complete, recorded_until_ms is its end
+}
+
+message GetReplayHistoryRequest {
+  string replay_id = 1 [(logger.name) = "replayID"];
+  int64 from_ms = 2; // optional, start offset (ms)
+  int64 to_ms = 3; // optional, end offset (ms), exclusive
+  livekit.TokenPagination page_token = 4;
+}
+
+message GetReplayHistoryResponse {
+  int64 start_time = 1; // unix nanoseconds
+  bool ended = 2; // the recording is complete: no chunk will follow
+  // oldest first; each node's first chunk holds its participants at from_ms, and can start before it
+  repeated ReplayHistoryChunk chunks = 3;
+  livekit.TokenPagination next_page_token = 4;
+}
+
+// A room segment of one node: the participants when it starts, then their joins, updates and leaves
+message ReplayHistoryChunk {
+  string node_id = 1 [(logger.name) = "nodeID"];
+  string chunk_id = 2; // the same for the same segment in every response
+  int64 start_ms = 3;
+  int64 end_ms = 4;
+  string segment = 5; // JSON, as stored; empty when the segment is lost
 }
 
 message PlaybackRequest {
