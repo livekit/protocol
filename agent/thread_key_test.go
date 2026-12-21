@@ -42,7 +42,11 @@ func TestPhoneMessagingThreadKey(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "phonemessaging:"+trunk+":+14155552671", key)
 
-	for _, in := range invalidThreadKeyNumbers {
+	key, err = PhoneMessagingThreadKey(trunk, "12345")
+	require.NoError(t, err)
+	require.Equal(t, "phonemessaging:"+trunk+":12345", key)
+
+	for _, in := range []string{"", "anonymous", "12", "6465551234", "+14155552671x123", "+1800FLOWERS", "+1234"} {
 		_, err := PhoneMessagingThreadKey(trunk, in)
 		require.Error(t, err, in)
 	}

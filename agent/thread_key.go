@@ -26,11 +26,14 @@ func PhoneThreadKey(number string) (string, error) {
 	return ThreadKeyPhonePrefix + e164, nil
 }
 
-// PhoneMessagingThreadKey is the key of the messages between a messaging trunk and a far-end number,
-// in both directions: "phonemessaging:MT_xxx:+14155552671".
+// PhoneMessagingThreadKey is the key of the messages between a messaging trunk and a far-end number
+// or short code, in both directions: "phonemessaging:MT_xxx:+14155552671", "phonemessaging:MT_xxx:12345".
 func PhoneMessagingThreadKey(trunkID, farEnd string) (string, error) {
 	if !guid.IsValidWithPrefix(guid.MessagingTrunkPrefix, trunkID) {
 		return "", errors.New("invalid messaging trunk id")
+	}
+	if reShortCode.MatchString(farEnd) {
+		return ThreadKeyPhoneMessagingPrefix + trunkID + ":" + farEnd, nil
 	}
 	e164, err := threadKeyE164(farEnd)
 	if err != nil {
@@ -38,6 +41,9 @@ func PhoneMessagingThreadKey(trunkID, farEnd string) (string, error) {
 	}
 	return ThreadKeyPhoneMessagingPrefix + trunkID + ":" + e164, nil
 }
+
+// Short codes have no "+" and are only unique within a country, which the trunk scopes.
+var reShortCode = regexp.MustCompile(`^\d{3,8}$`)
 
 var reE164 = regexp.MustCompile(`^\+\d+$`)
 
