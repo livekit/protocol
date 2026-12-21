@@ -4,7 +4,19 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/livekit/protocol/utils/guid"
 )
+
+var invalidThreadKeyNumbers = []string{
+	"",
+	"anonymous",
+	"restricted",
+	"6465551234", // national: "+6465551234" is another person
+	"+14155552671x123",
+	"+1800FLOWERS",
+	"+1234", // too short to be valid
+}
 
 func TestPhoneThreadKey(t *testing.T) {
 	for in, want := range map[string]string{
@@ -17,34 +29,25 @@ func TestPhoneThreadKey(t *testing.T) {
 		require.Equal(t, want, key, in)
 	}
 
-	for _, in := range []string{
-		"",
-		"anonymous",
-		"restricted",
-		"6465551234", // national: "+6465551234" is another person
-		"+14155552671x123",
-		"+1800FLOWERS",
-		"+1234", // too short to be valid
-	} {
+	for _, in := range invalidThreadKeyNumbers {
 		_, err := PhoneThreadKey(in)
 		require.Error(t, err, in)
 	}
 }
 
-func TestEmailThreadKey(t *testing.T) {
-	for in, want := range map[string]string{
-		"ana@example.com":       "email:ana@example.com",
-		"Ana@Example.COM":       "email:ana@example.com",
-		"Ana <Ana@Example.com>": "email:ana@example.com",
-		" ana@example.com ":     "email:ana@example.com",
-	} {
-		key, err := EmailThreadKey(in)
-		require.NoError(t, err, in)
-		require.Equal(t, want, key, in)
-	}
+func TestPhoneMessagingThreadKey(t *testing.T) {
+	trunk := guid.New(guid.MessagingTrunkPrefix)
 
-	for _, in := range []string{"", "ana", "ana@", "<>"} {
-		_, err := EmailThreadKey(in)
+	key, err := PhoneMessagingThreadKey(trunk, "+1 (415) 555-2671")
+	require.NoError(t, err)
+	require.Equal(t, "phonemessaging:"+trunk+":+14155552671", key)
+
+	for _, in := range invalidThreadKeyNumbers {
+		_, err := PhoneMessagingThreadKey(trunk, in)
 		require.Error(t, err, in)
+	}
+	for _, id := range []string{"", guid.New(guid.SIPTrunkPrefix), "MT_"} {
+		_, err := PhoneMessagingThreadKey(id, "+14155552671")
+		require.Error(t, err, id)
 	}
 }
