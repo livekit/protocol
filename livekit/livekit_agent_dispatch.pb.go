@@ -253,8 +253,12 @@ type RoomAgentDispatch struct {
 	ThreadId string `protobuf:"bytes,6,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	// The channel of the thread session the dispatched job's call runs on.
 	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,7,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Turns off automatic thread resolution for this agent. By default, an agent with no
+	// thread_id can get the thread of the caller's phone number. An explicit thread_id still
+	// applies. Only inbound SIP calls use this field today.
+	DisableThreadResolution bool `protobuf:"varint,8,opt,name=disable_thread_resolution,json=disableThreadResolution,proto3" json:"disable_thread_resolution,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *RoomAgentDispatch) Reset() {
@@ -334,6 +338,13 @@ func (x *RoomAgentDispatch) GetThreadSessionChannel() ThreadSessionChannel {
 		return x.ThreadSessionChannel
 	}
 	return ThreadSessionChannel_TSC_UNSPECIFIED
+}
+
+func (x *RoomAgentDispatch) GetDisableThreadResolution() bool {
+	if x != nil {
+		return x.DisableThreadResolution
+	}
+	return false
 }
 
 type DeleteAgentDispatchRequest struct {
@@ -694,7 +705,7 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xf9\x03\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb5\x04\n" +
 	"\x11RoomAgentDispatch\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12@\n" +
@@ -707,7 +718,8 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"attributes\x18\x05 \x03(\v2*.livekit.RoomAgentDispatch.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
 	"\tthread_id\x18\x06 \x01(\tR\bthreadId\x12S\n" +
-	"\x16thread_session_channel\x18\a \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
+	"\x16thread_session_channel\x18\a \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12:\n" +
+	"\x19disable_thread_resolution\x18\b \x01(\bR\x17disableThreadResolution\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"`\n" +
