@@ -1,0 +1,25 @@
+.changeset/disable-thread-resolution.md
+  s_b1fb15c1b34eaa::t_aa70ced2f914a6 1-6
+livekit/livekit_agent_dispatch.pb.go
+  s_b1fb15c1b34eaa::t_6f2f5a4e16912d 256-261,343-349,708,721-722
+livekit/livekit_agent_dispatch.twirp.go
+  s_b1fb15c1b34eaa::t_943a0e996a6164 1078-1135
+protobufs/livekit_agent_dispatch.proto
+  s_b1fb15c1b34eaa::t_dbcb66df61677b 73-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54e6394d6c3802ffafc31941627b6c38dedade74",
+  "prompts": {},
+  "sessions": {
+    "s_b1fb15c1b34eaa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2e3269fa-52a3-4e26-a96f-83e8f6db5e24",
+        "model": "unknown"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
