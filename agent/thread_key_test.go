@@ -12,10 +12,10 @@ var invalidThreadKeyNumbers = []string{
 	"",
 	"anonymous",
 	"restricted",
-	"6465551234", // national: "+6465551234" is another person
+	"6465551234",
 	"+14155552671x123",
 	"+1800FLOWERS",
-	"+1234", // too short to be valid
+	"+1234",
 }
 
 func TestPhoneThreadKey(t *testing.T) {
