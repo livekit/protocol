@@ -62,6 +62,8 @@ message PlaybackRequest {
   string replay_id = 1 [(logger.name) = "replayID"];
   string playback_room = 2; // name of room to play into
   int64 seek_offset_ms = 3; // initial timestamp (ms)
+  // play with recorded identities instead of "<playback_id>:<identity>"; one such playback per room
+  bool original_identities = 4;
 }
 
 message PlaybackResponse {

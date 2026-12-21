@@ -210,12 +210,14 @@ func (x *ReplayInfo) GetDurationMs() int64 {
 }
 
 type PlaybackRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ReplayId      string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
-	PlaybackRoom  string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
-	SeekOffsetMs  int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ReplayId     string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
+	PlaybackRoom string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
+	SeekOffsetMs int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
+	// play with recorded identities instead of "<playback_id>:<identity>"; one such playback per room
+	OriginalIdentities bool `protobuf:"varint,4,opt,name=original_identities,json=originalIdentities,proto3" json:"original_identities,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PlaybackRequest) Reset() {
@@ -267,6 +269,13 @@ func (x *PlaybackRequest) GetSeekOffsetMs() int64 {
 		return x.SeekOffsetMs
 	}
 	return 0
+}
+
+func (x *PlaybackRequest) GetOriginalIdentities() bool {
+	if x != nil {
+		return x.OriginalIdentities
+	}
+	return false
 }
 
 type PlaybackResponse struct {
@@ -472,11 +481,12 @@ const file_cloud_replay_proto_rawDesc = "" +
 	"\n" +
 	"start_time\x18\x03 \x01(\x03R\tstartTime\x12\x1f\n" +
 	"\vduration_ms\x18\x04 \x01(\x03R\n" +
-	"durationMs\"\x86\x01\n" +
+	"durationMs\"\xb7\x01\n" +
 	"\x0fPlaybackRequest\x12(\n" +
 	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12#\n" +
 	"\rplayback_room\x18\x02 \x01(\tR\fplaybackRoom\x12$\n" +
-	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\"B\n" +
+	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\x12/\n" +
+	"\x13original_identities\x18\x04 \x01(\bR\x12originalIdentities\"B\n" +
 	"\x10PlaybackResponse\x12.\n" +
 	"\vplayback_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"playbackIDR\n" +
