@@ -19,6 +19,7 @@ option go_package = "github.com/livekit/protocol/livekit";
 option csharp_namespace = "LiveKit.Proto";
 option ruby_package = "LiveKit::Proto";
 
+import "google/protobuf/duration.proto";
 import "livekit_models.proto";
 import "logger/options.proto";
 
@@ -43,6 +44,9 @@ message Job {
   string thread_id = 15;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 16;
+  // How long the call's thread is kept after its last activity. It also applies to a thread
+  // that exists: the last job to set it wins. Unset leaves the thread as it is.
+  google.protobuf.Duration thread_idle_ttl = 17;
 }
 
 message JobState {
