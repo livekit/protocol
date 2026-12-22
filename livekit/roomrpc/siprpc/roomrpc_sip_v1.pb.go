@@ -21,6 +21,7 @@
 package siprpc
 
 import (
+	livekit "github.com/livekit/protocol/livekit"
 	_ "github.com/livekit/protocol/livekit/logger"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -133,8 +134,19 @@ func (x *GetRemoteHeadersV1Response) GetHeaders() map[string]string {
 }
 
 type EndCallV1Request struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Headers       map[string]string      `protobuf:"bytes,1,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Headers map[string]string      `protobuf:"bytes,1,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// The final SIP status to send when the call has not been answered yet, for
+	// example SIP_STATUS_FORBIDDEN (403) for a blocked caller or
+	// SIP_STATUS_TEMPORARILY_UNAVAILABLE (480) outside business hours. Must be a
+	// final 4xx, 5xx or 6xx status; when unset, the service keeps its current
+	// default (486 Busy Here). Ignored for calls that are already answered, which
+	// are ended with BYE, and for outbound calls, which have no final response to
+	// choose. See livekit/sip#1056.
+	StatusCode livekit.SIPStatusCode `protobuf:"varint,2,opt,name=status_code,json=statusCode,proto3,enum=livekit.SIPStatusCode" json:"status_code,omitempty"`
+	// Optional custom reason phrase for status_code, for example "Outside business
+	// hours". When empty, the standard reason phrase for the status is used.
+	StatusReason  string `protobuf:"bytes,3,opt,name=status_reason,json=statusReason,proto3" json:"status_reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -174,6 +186,20 @@ func (x *EndCallV1Request) GetHeaders() map[string]string {
 		return x.Headers
 	}
 	return nil
+}
+
+func (x *EndCallV1Request) GetStatusCode() livekit.SIPStatusCode {
+	if x != nil {
+		return x.StatusCode
+	}
+	return livekit.SIPStatusCode(0)
+}
+
+func (x *EndCallV1Request) GetStatusReason() string {
+	if x != nil {
+		return x.StatusReason
+	}
+	return ""
 }
 
 type EndCallV1Response struct {
@@ -216,7 +242,7 @@ var File_roomrpc_siprpc_roomrpc_sip_v1_proto protoreflect.FileDescriptor
 
 const file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc = "" +
 	"\n" +
-	"#roomrpc/siprpc/roomrpc_sip_v1.proto\x12\alivekit\x1a\x14logger/options.proto\"O\n" +
+	"#roomrpc/siprpc/roomrpc_sip_v1.proto\x12\alivekit\x1a\x14logger/options.proto\x1a\x11livekit_sip.proto\"O\n" +
 	"\x19GetRemoteHeadersV1Request\x12\x18\n" +
 	"\ainclude\x18\x01 \x03(\tR\ainclude\x12\x18\n" +
 	"\aexclude\x18\x02 \x03(\tR\aexclude\"\xca\x01\n" +
@@ -224,9 +250,12 @@ const file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc = "" +
 	"\aheaders\x18\x01 \x03(\v20.livekit.GetRemoteHeadersV1Response.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb6\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x94\x02\n" +
 	"\x10EndCallV1Request\x12f\n" +
-	"\aheaders\x18\x01 \x03(\v2&.livekit.EndCallV1Request.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x1a:\n" +
+	"\aheaders\x18\x01 \x03(\v2&.livekit.EndCallV1Request.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x127\n" +
+	"\vstatus_code\x18\x02 \x01(\x0e2\x16.livekit.SIPStatusCodeR\n" +
+	"statusCode\x12#\n" +
+	"\rstatus_reason\x18\x03 \x01(\tR\fstatusReason\x1a:\n" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x13\n" +
@@ -255,19 +284,21 @@ var file_roomrpc_siprpc_roomrpc_sip_v1_proto_goTypes = []any{
 	(*EndCallV1Response)(nil),          // 3: livekit.EndCallV1Response
 	nil,                                // 4: livekit.GetRemoteHeadersV1Response.HeadersEntry
 	nil,                                // 5: livekit.EndCallV1Request.HeadersEntry
+	(livekit.SIPStatusCode)(0),         // 6: livekit.SIPStatusCode
 }
 var file_roomrpc_siprpc_roomrpc_sip_v1_proto_depIdxs = []int32{
 	4, // 0: livekit.GetRemoteHeadersV1Response.headers:type_name -> livekit.GetRemoteHeadersV1Response.HeadersEntry
 	5, // 1: livekit.EndCallV1Request.headers:type_name -> livekit.EndCallV1Request.HeadersEntry
-	0, // 2: livekit.SIPParticipantV1.GetRemoteHeaders:input_type -> livekit.GetRemoteHeadersV1Request
-	2, // 3: livekit.SIPParticipantV1.EndCall:input_type -> livekit.EndCallV1Request
-	1, // 4: livekit.SIPParticipantV1.GetRemoteHeaders:output_type -> livekit.GetRemoteHeadersV1Response
-	3, // 5: livekit.SIPParticipantV1.EndCall:output_type -> livekit.EndCallV1Response
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	6, // 2: livekit.EndCallV1Request.status_code:type_name -> livekit.SIPStatusCode
+	0, // 3: livekit.SIPParticipantV1.GetRemoteHeaders:input_type -> livekit.GetRemoteHeadersV1Request
+	2, // 4: livekit.SIPParticipantV1.EndCall:input_type -> livekit.EndCallV1Request
+	1, // 5: livekit.SIPParticipantV1.GetRemoteHeaders:output_type -> livekit.GetRemoteHeadersV1Response
+	3, // 6: livekit.SIPParticipantV1.EndCall:output_type -> livekit.EndCallV1Response
+	5, // [5:7] is the sub-list for method output_type
+	3, // [3:5] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_roomrpc_siprpc_roomrpc_sip_v1_proto_init() }
