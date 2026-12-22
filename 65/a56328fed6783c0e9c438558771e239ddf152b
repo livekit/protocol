@@ -1,0 +1,21 @@
+agent/environment.go
+  s_edeb60659a1013::t_5cdd59e5cd2cca 5-7,13-16,55-70
+agent/environment_test.go
+  s_edeb60659a1013::t_b3ab38a87c4198 4,7,10,67-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "65a56328fed6783c0e9c438558771e239ddf152b",
+  "prompts": {},
+  "sessions": {
+    "s_edeb60659a1013": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fedf2692-0331-46a4-859c-c3bb7474730d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
