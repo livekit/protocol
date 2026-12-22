@@ -1,0 +1,29 @@
+.changeset/thread-ttl.md
+  s_edeb60659a1013::t_9cf19ef1360160 6
+agent/environment.go
+  s_edeb60659a1013::t_e8f65a74ea47aa 52-53
+livekit/livekit_agent.pb.go
+  s_edeb60659a1013::t_6abcdf6a47b9d2 454-455,2549,2575,2839-2840,2849-2888
+livekit/livekit_agent_dispatch.pb.go
+  s_edeb60659a1013::t_0a91fdddeeca25 155-156,261-263,525-526,703,717,751,768,827-848
+livekit/livekit_agent_dispatch.twirp.go
+  s_edeb60659a1013::t_c1ceff194ab38d 1078-1137
+protobufs/livekit_agent_dispatch.proto
+  s_edeb60659a1013::t_e1772a6533b998 78-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "279a57f70d45038e491f52af7be21bada205b90a",
+  "prompts": {},
+  "sessions": {
+    "s_edeb60659a1013": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "fedf2692-0331-46a4-859c-c3bb7474730d",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
