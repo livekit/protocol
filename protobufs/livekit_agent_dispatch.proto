@@ -75,10 +75,10 @@ message RoomAgentDispatch {
   string thread_id = 6;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 7;
-  // Turns off automatic thread resolution for this agent. By default, an agent with no
-  // thread_id can get the thread of the caller's phone number. An explicit thread_id still
-  // applies. Only inbound SIP calls use this field today.
-  bool disable_thread_resolution = 8;
+  // Turns on automatic thread resolution for this agent: with no thread_id, it gets the thread
+  // of the caller's phone number. An explicit thread_id still applies. Only inbound SIP calls
+  // use this field today.
+  bool enable_thread_resolution = 8;
   // The thread expires after this long with no activity; activity pushes the expiry out. It
   // also applies to a thread that exists: the last job to set it wins. Unset leaves the
   // thread as it is. This is the idle_ttl of AgentThread.
