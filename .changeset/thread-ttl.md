@@ -3,4 +3,4 @@
 "github.com/livekit/protocol": patch
 ---
 
-Add `thread_ttl` to agent dispatches and jobs: the thread of the call expires after this long with no activity
+Add `thread_ttl` to `RoomAgentDispatch`: the thread that `enable_thread_resolution` creates expires after this long with no activity

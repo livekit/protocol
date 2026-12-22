@@ -49,8 +49,8 @@ func ValidateThreadSessionChannel(channel livekit.ThreadSessionChannel) error {
 	return nil
 }
 
-// ValidateThreadTTL accepts an unset TTL (the thread keeps the TTL it has) or a positive whole number
-// of seconds. A TTL set to zero is an error.
+// ValidateThreadTTL accepts an unset TTL (the thread gets the server default) or a positive whole
+// number of seconds. A TTL set to zero is an error.
 func ValidateThreadTTL(ttl *durationpb.Duration) error {
 	if ttl == nil {
 		return nil
