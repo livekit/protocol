@@ -19,6 +19,7 @@ option go_package = "github.com/livekit/protocol/livekit";
 option csharp_namespace = "LiveKit.Proto";
 option ruby_package = "LiveKit::Proto";
 
+import "google/protobuf/duration.proto";
 import "livekit_agent.proto";
 import "logger/options.proto";
 
@@ -70,6 +71,14 @@ message RoomAgentDispatch {
   string thread_id = 6;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 7;
+  // Turns on automatic thread resolution for this agent: with no thread_id, it gets the thread
+  // of the caller's phone number. An explicit thread_id still applies. Only inbound SIP calls
+  // use this field today.
+  bool enable_thread_resolution = 8;
+  // The idle_ttl of the thread that enable_thread_resolution creates: the thread expires after
+  // this long with no activity. A thread that exists keeps its own. Unset takes the server
+  // default.
+  google.protobuf.Duration thread_ttl = 9;
 }
 
 message DeleteAgentDispatchRequest {
