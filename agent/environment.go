@@ -3,6 +3,8 @@ package agent
 import (
 	"fmt"
 
+	"google.golang.org/protobuf/types/known/durationpb"
+
 	"github.com/livekit/protocol/livekit"
 	"github.com/livekit/protocol/utils/guid"
 )
@@ -43,6 +45,21 @@ func ValidateThreadID(threadID string) error {
 func ValidateThreadSessionChannel(channel livekit.ThreadSessionChannel) error {
 	if _, ok := livekit.ThreadSessionChannel_name[int32(channel)]; !ok {
 		return fmt.Errorf("unknown thread session channel %d", channel)
+	}
+	return nil
+}
+
+// ValidateThreadTTL accepts an unset TTL (the thread keeps the TTL it has) or a positive whole number
+// of seconds. A TTL set to zero is an error.
+func ValidateThreadTTL(ttl *durationpb.Duration) error {
+	if ttl == nil {
+		return nil
+	}
+	if err := ttl.CheckValid(); err != nil {
+		return fmt.Errorf("invalid thread ttl: %w", err)
+	}
+	if ttl.Seconds <= 0 || ttl.Nanos != 0 {
+		return fmt.Errorf("thread ttl must be a positive whole number of seconds")
 	}
 	return nil
 }
