@@ -16,6 +16,7 @@ package webhook
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 	"syscall"
@@ -139,11 +140,14 @@ func (n *DefaultNotifier) Stop(force bool) {
 	wg.Wait()
 }
 
+// QueueNotify queues the event for every configured and extra webhook URL. A URL that
+// cannot take the event does not keep it from the others, all errors are returned joined.
 func (n *DefaultNotifier) QueueNotify(ctx context.Context, event *livekit.WebhookEvent, opts ...NotifyOption) error {
+	var errs []error
 	for _, u := range n.notifiers {
 		// No override for static notifiers
 		if err := u.QueueNotify(ctx, event); err != nil {
-			return err
+			errs = append(errs, err)
 		}
 	}
 
@@ -161,18 +165,19 @@ func (n *DefaultNotifier) QueueNotify(ctx context.Context, event *livekit.Webhoo
 			// empty signing key means default
 			k := n.kp.GetSecret(wh.SigningKey)
 			if k == "" {
-				return fmt.Errorf("no secret for provided signing key")
+				errs = append(errs, fmt.Errorf("no secret for provided signing key"))
+				continue
 			}
 
 			lopts = append(lopts, WithSecret(k))
 		}
 
 		if err := n.extraWebhookNotifier.QueueNotify(ctx, event, lopts...); err != nil {
-			return err
+			errs = append(errs, err)
 		}
 	}
 
-	return nil
+	return errors.Join(errs...)
 }
 
 func (n *DefaultNotifier) RegisterProcessedHook(hook func(ctx context.Context, whi *livekit.WebhookInfo)) {
