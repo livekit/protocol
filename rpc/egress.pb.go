@@ -41,7 +41,8 @@ const (
 type StartEgressRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// request metadata
-	EgressId string `protobuf:"bytes,1,opt,name=egress_id,json=egressId,proto3" json:"egress_id,omitempty"`
+	EgressId    string `protobuf:"bytes,1,opt,name=egress_id,json=egressId,proto3" json:"egress_id,omitempty"`
+	RequestedAt int64  `protobuf:"varint,19,opt,name=requested_at,json=requestedAt,proto3" json:"requested_at,omitempty"` // when the start was requested (unix nanoseconds); a set value is passed on unchanged
 	// request
 	//
 	// Types that are valid to be assigned to Request:
@@ -102,6 +103,13 @@ func (x *StartEgressRequest) GetEgressId() string {
 		return x.EgressId
 	}
 	return ""
+}
+
+func (x *StartEgressRequest) GetRequestedAt() int64 {
+	if x != nil {
+		return x.RequestedAt
+	}
+	return 0
 }
 
 func (x *StartEgressRequest) GetRequest() isStartEgressRequest_Request {
@@ -459,9 +467,10 @@ var File_rpc_egress_proto protoreflect.FileDescriptor
 
 const file_rpc_egress_proto_rawDesc = "" +
 	"\n" +
-	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\xed\x05\n" +
+	"\x10rpc/egress.proto\x12\x03rpc\x1a\roptions.proto\x1a\x14logger/options.proto\x1a\x14livekit_egress.proto\"\x90\x06\n" +
 	"\x12StartEgressRequest\x12(\n" +
-	"\tegress_id\x18\x01 \x01(\tB\v\xbaP\begressIDR\begressId\x125\n" +
+	"\tegress_id\x18\x01 \x01(\tB\v\xbaP\begressIDR\begressId\x12!\n" +
+	"\frequested_at\x18\x13 \x01(\x03R\vrequestedAt\x125\n" +
 	"\x06egress\x18\x10 \x01(\v2\x1b.livekit.StartEgressRequestH\x00R\x06egress\x126\n" +
 	"\x06replay\x18\x11 \x01(\v2\x1c.livekit.ExportReplayRequestH\x00R\x06replay\x12L\n" +
 	"\x0eroom_composite\x18\x05 \x01(\v2#.livekit.RoomCompositeEgressRequestH\x00R\rroomComposite\x12-\n" +
