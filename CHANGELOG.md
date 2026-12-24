@@ -1,5 +1,40 @@
 # github.com/livekit/protocol
 
+## 1.57.0
+
+### Minor Changes
+
+- Add `livekit_messaging.proto` with the `Messaging` service, `MessagingTrunk`, and `SendMessage`, and add `MessagingGrant` to the access token claims. - [#2036](https://github.com/livekit/protocol/pull/2036) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+
+### Patch Changes
+
+- Add AgentStreamGrant, access to durable streams by name or by a name prefix ending in "/", and AgentDB.Wire's Watch, a wait for a database's next durable commit, answered with Done. - [#2061](https://github.com/livekit/protocol/pull/2061) ([@madison-xu-410](https://github.com/madison-xu-410))
+- Add `agent.PhoneThreadKey` and `agent.PhoneMessagingThreadKey`, the shared format of the keys that services pass to `ResolveThread` for calls and phone messaging. - [#2065](https://github.com/livekit/protocol/pull/2065) ([@theomonnom](https://github.com/theomonnom))
+- AgentDB.Wire: an exec, query or batch, or a column batch, of 1 KiB or more may travel as `zstd`, a zstd-compressed CompressedRequest or CompressedAnswer beside its request_id; the Hello and every other message never do. - [#2043](https://github.com/livekit/protocol/pull/2043) ([@theomonnom](https://github.com/theomonnom))
+- Add `data_stream_on_behalf_of_identity` and `data_stream_actual_sender_identity` to `DataPacket`, which the SFU sets (from server protocol 20) when an agent sends a packet on behalf of another participant - [#1965](https://github.com/livekit/protocol/pull/1965) ([@1egoman](https://github.com/1egoman))
+- Add the `ThreadSessionChannel` enum and `thread_session_channel` to `CreateAgentDispatchRequest`, `RoomAgentDispatch`, `AgentDispatch` and `Job`: the channel (voice, chat, phone, SMS, email or A2A) of the thread session a dispatched job's call runs on - [#2054](https://github.com/livekit/protocol/pull/2054) ([@barrust](https://github.com/barrust))
+  
+  Add `agent.ValidateThreadSessionChannel`, rejecting values the build doesn't know
+- Add `egress.CostTable`, the static CPU and memory cost of each kind of egress request, with `ApplyDefaults` and `Resolve`, so egress and the services that route to it price a request the same way. Room composites at 1080p or larger above 30 fps have their own cost, `room_composite_1080p60_cpu_cost`, which defaults to the room composite cost. - [#2060](https://github.com/livekit/protocol/pull/2060) ([@milos-lk](https://github.com/milos-lk))
+- Add `requested_at` to `rpc.StartEgressRequest`, the time in unix nanoseconds at which the egress start was requested, so the time an egress takes to start can be measured from the request. - [#2072](https://github.com/livekit/protocol/pull/2072) ([@milos-lk](https://github.com/milos-lk))
+- Add `enable_thread_resolution` to `RoomAgentDispatch`: an inbound SIP call gives the agent the thread of the caller's phone number. An explicit thread ID still applies - [#2066](https://github.com/livekit/protocol/pull/2066) ([@chenghao-mou](https://github.com/chenghao-mou))
+- Add `IngressObservability` to `StartIngressRequest` and `GetIngressInfoResponse` so ingress nodes can route observability data by project. - [#2040](https://github.com/livekit/protocol/pull/2040) ([@barrust](https://github.com/barrust))
+- Add `thread_id` and `thread_session_channel` to `UpdateJobStatus`, so a worker can report the agent thread and channel it resolved for a job - [#2059](https://github.com/livekit/protocol/pull/2059) ([@barrust](https://github.com/barrust))
+- Add `MessagingDispatchRule` and its Create, Update, Get, List and Delete RPCs to the `Messaging` service. - [#2051](https://github.com/livekit/protocol/pull/2051) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Remove `numbers` from `MessagingDispatchRule` and `ListMessagingDispatchRuleRequest`. A rule selects messages by messaging trunk only. - [#2057](https://github.com/livekit/protocol/pull/2057) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Add the `MDR_` and `MSG_` ID prefixes for messaging dispatch rules and messages. - [#2044](https://github.com/livekit/protocol/pull/2044) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Remove message parts and thread fields from `SendMessageRequest` and `SendMessageResponse`, and add `provider_message_id` to `SendMessageResponse`. - [#2049](https://github.com/livekit/protocol/pull/2049) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Replace `auth_token` with `webhook_signing_secrets` in `TwilioMessagingConfig`. - [#2039](https://github.com/livekit/protocol/pull/2039) ([@genseric-ghiro](https://github.com/genseric-ghiro))
+- Add `netguard.ResolveHost` and `netguard.PinSRTURL`, which resolve a destination host, refuse internal addresses, and rebuild an SRT caller URL around the checked address. A lookup that times out, is canceled or fails temporarily returns `netguard.ErrResolverUnavailable`. Host names with non-ASCII characters are converted to their IDNA ASCII form before they are checked and looked up - [#2045](https://github.com/livekit/protocol/pull/2045) ([@pksgit](https://github.com/pksgit))
+- Add `ReportDisk`, `ReportDiskLimit`, `ReportCPUPeriods` and `ReportCPUThrottledPeriods` to the agent worker observability reporters. - [#2056](https://github.com/livekit/protocol/pull/2056) ([@andrewnitu](https://github.com/andrewnitu))
+- Regenerate the agent observability reporters for the worker `sdk_version` rollup column. - [#2062](https://github.com/livekit/protocol/pull/2062) ([@barrust](https://github.com/barrust))
+- Add `ReportThreadID` to the room session, agent job, SIP call and core call observability reporters, and `ReportSessionChannel` to the room session and agent job reporters, plus `roomobs.ToSessionChannel` to map a dispatch's `ThreadSessionChannel` to the reported value (voice, chat, phone, sms, email, a2a). - [#2053](https://github.com/livekit/protocol/pull/2053) ([@barrust](https://github.com/barrust))
+- Record the Agents 1.7.0 renames of `lk.user_transcript` to `lk.pii.user_transcript` and `lk.response.text` to `lk.pii.response.text` in the semconv registry, so `RenamedKeys` / `RENAMED_KEYS`, `NormalizeKey` / `normalizeKey` and `AliasesFor` / `aliasesFor` cover them. - [#2041](https://github.com/livekit/protocol/pull/2041) ([@ocupe](https://github.com/ocupe))
+- Add `thread_id` to `SIPCallInfo` and the `sip.threadID` participant attribute name (`livekit.AttrSIPThreadID`), so a SIP call can report the agent thread that it belongs to. - [#2063](https://github.com/livekit/protocol/pull/2063) ([@chenghao-mou](https://github.com/chenghao-mou))
+- SIP dispatch rule `numbers` and `inbound_numbers` now match the called and calling numbers after normalization, so a rule with `+12165004656` matches a call to `12165004656`. - [#2055](https://github.com/livekit/protocol/pull/2055) ([@alexfish8](https://github.com/alexfish8))
+- Keep the room name of a SIP dispatch rule within the room name limit when the phone number is long. Add WithMaxRoomNameLength to set the limit. - [#2037](https://github.com/livekit/protocol/pull/2037) ([@hechen-eng](https://github.com/hechen-eng))
+- Add `thread_ttl` to `RoomAgentDispatch`: the thread that `enable_thread_resolution` creates expires after this long with no activity - [#2066](https://github.com/livekit/protocol/pull/2066) ([@chenghao-mou](https://github.com/chenghao-mou))
+
 ## 1.56.0
 
 ### Minor Changes
