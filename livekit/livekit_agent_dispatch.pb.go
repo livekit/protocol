@@ -152,8 +152,17 @@ type CreateAgentDispatchRequest struct {
 	ThreadId string `protobuf:"bytes,7,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
 	// The channel of the thread session the dispatched job's call runs on.
 	ThreadSessionChannel ThreadSessionChannel `protobuf:"varint,8,opt,name=thread_session_channel,json=threadSessionChannel,proto3,enum=livekit.ThreadSessionChannel" json:"thread_session_channel,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Names the thread instead of thread_id: "phone:" and a phone number with its "+", such as
+	// "phone:+14155552671". The server finds the thread of the key, creates it if there is none,
+	// and returns its id in AgentDispatch.thread_id. If it can't, the request fails and no agent is
+	// dispatched. Can't be set together with thread_id.
+	ThreadKey string `protobuf:"bytes,9,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"` // cloud only
+	// The idle_ttl of the thread that thread_key creates: the thread expires after this long with
+	// no activity. A thread that exists keeps its own. Unset takes the server default. Needs
+	// thread_key.
+	ThreadTtl     *durationpb.Duration `protobuf:"bytes,10,opt,name=thread_ttl,json=threadTtl,proto3" json:"thread_ttl,omitempty"` // cloud only
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateAgentDispatchRequest) Reset() {
@@ -240,6 +249,20 @@ func (x *CreateAgentDispatchRequest) GetThreadSessionChannel() ThreadSessionChan
 		return x.ThreadSessionChannel
 	}
 	return ThreadSessionChannel_TSC_UNSPECIFIED
+}
+
+func (x *CreateAgentDispatchRequest) GetThreadKey() string {
+	if x != nil {
+		return x.ThreadKey
+	}
+	return ""
+}
+
+func (x *CreateAgentDispatchRequest) GetThreadTtl() *durationpb.Duration {
+	if x != nil {
+		return x.ThreadTtl
+	}
+	return nil
 }
 
 type RoomAgentDispatch struct {
@@ -700,7 +723,7 @@ var File_livekit_agent_dispatch_proto protoreflect.FileDescriptor
 
 const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"\n" +
-	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\x9f\x04\n" +
+	"\x1clivekit_agent_dispatch.proto\x12\alivekit\x1a\x1egoogle/protobuf/duration.proto\x1a\x13livekit_agent.proto\x1a\x14logger/options.proto\"\xaa\x05\n" +
 	"\x1aCreateAgentDispatchRequest\x12\x1d\n" +
 	"\n" +
 	"agent_name\x18\x01 \x01(\tR\tagentName\x12\x12\n" +
@@ -714,7 +737,12 @@ const file_livekit_agent_dispatch_proto_rawDesc = "" +
 	"attributes\x18\x06 \x03(\v23.livekit.CreateAgentDispatchRequest.AttributesEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\n" +
 	"attributes\x12\x1b\n" +
 	"\tthread_id\x18\a \x01(\tR\bthreadId\x12S\n" +
-	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x1a=\n" +
+	"\x16thread_session_channel\x18\b \x01(\x0e2\x1d.livekit.ThreadSessionChannelR\x14threadSessionChannel\x12O\n" +
+	"\n" +
+	"thread_key\x18\t \x01(\tB0\xb2P\x1e<redacted ({{ .Size }} bytes)>\xbaP\tthreadKey\xc0P\x01R\tthreadKey\x128\n" +
+	"\n" +
+	"thread_ttl\x18\n" +
+	" \x01(\v2\x19.google.protobuf.DurationR\tthreadTtl\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xed\x04\n" +
@@ -824,28 +852,29 @@ var file_livekit_agent_dispatch_proto_depIdxs = []int32{
 	0,  // 0: livekit.CreateAgentDispatchRequest.restart_policy:type_name -> livekit.JobRestartPolicy
 	9,  // 1: livekit.CreateAgentDispatchRequest.attributes:type_name -> livekit.CreateAgentDispatchRequest.AttributesEntry
 	12, // 2: livekit.CreateAgentDispatchRequest.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	0,  // 3: livekit.RoomAgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
-	10, // 4: livekit.RoomAgentDispatch.attributes:type_name -> livekit.RoomAgentDispatch.AttributesEntry
-	12, // 5: livekit.RoomAgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	13, // 6: livekit.RoomAgentDispatch.thread_ttl:type_name -> google.protobuf.Duration
-	7,  // 7: livekit.ListAgentDispatchResponse.agent_dispatches:type_name -> livekit.AgentDispatch
-	8,  // 8: livekit.AgentDispatch.state:type_name -> livekit.AgentDispatchState
-	0,  // 9: livekit.AgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
-	11, // 10: livekit.AgentDispatch.attributes:type_name -> livekit.AgentDispatch.AttributesEntry
-	12, // 11: livekit.AgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
-	14, // 12: livekit.AgentDispatchState.jobs:type_name -> livekit.Job
-	1,  // 13: livekit.AgentDispatchState.trigger:type_name -> livekit.AgentDispatchTrigger
-	2,  // 14: livekit.AgentDispatchService.CreateDispatch:input_type -> livekit.CreateAgentDispatchRequest
-	4,  // 15: livekit.AgentDispatchService.DeleteDispatch:input_type -> livekit.DeleteAgentDispatchRequest
-	5,  // 16: livekit.AgentDispatchService.ListDispatch:input_type -> livekit.ListAgentDispatchRequest
-	7,  // 17: livekit.AgentDispatchService.CreateDispatch:output_type -> livekit.AgentDispatch
-	7,  // 18: livekit.AgentDispatchService.DeleteDispatch:output_type -> livekit.AgentDispatch
-	6,  // 19: livekit.AgentDispatchService.ListDispatch:output_type -> livekit.ListAgentDispatchResponse
-	17, // [17:20] is the sub-list for method output_type
-	14, // [14:17] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	13, // 3: livekit.CreateAgentDispatchRequest.thread_ttl:type_name -> google.protobuf.Duration
+	0,  // 4: livekit.RoomAgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
+	10, // 5: livekit.RoomAgentDispatch.attributes:type_name -> livekit.RoomAgentDispatch.AttributesEntry
+	12, // 6: livekit.RoomAgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	13, // 7: livekit.RoomAgentDispatch.thread_ttl:type_name -> google.protobuf.Duration
+	7,  // 8: livekit.ListAgentDispatchResponse.agent_dispatches:type_name -> livekit.AgentDispatch
+	8,  // 9: livekit.AgentDispatch.state:type_name -> livekit.AgentDispatchState
+	0,  // 10: livekit.AgentDispatch.restart_policy:type_name -> livekit.JobRestartPolicy
+	11, // 11: livekit.AgentDispatch.attributes:type_name -> livekit.AgentDispatch.AttributesEntry
+	12, // 12: livekit.AgentDispatch.thread_session_channel:type_name -> livekit.ThreadSessionChannel
+	14, // 13: livekit.AgentDispatchState.jobs:type_name -> livekit.Job
+	1,  // 14: livekit.AgentDispatchState.trigger:type_name -> livekit.AgentDispatchTrigger
+	2,  // 15: livekit.AgentDispatchService.CreateDispatch:input_type -> livekit.CreateAgentDispatchRequest
+	4,  // 16: livekit.AgentDispatchService.DeleteDispatch:input_type -> livekit.DeleteAgentDispatchRequest
+	5,  // 17: livekit.AgentDispatchService.ListDispatch:input_type -> livekit.ListAgentDispatchRequest
+	7,  // 18: livekit.AgentDispatchService.CreateDispatch:output_type -> livekit.AgentDispatch
+	7,  // 19: livekit.AgentDispatchService.DeleteDispatch:output_type -> livekit.AgentDispatch
+	6,  // 20: livekit.AgentDispatchService.ListDispatch:output_type -> livekit.ListAgentDispatchResponse
+	18, // [18:21] is the sub-list for method output_type
+	15, // [15:18] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_livekit_agent_dispatch_proto_init() }

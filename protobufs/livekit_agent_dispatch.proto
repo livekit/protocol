@@ -52,6 +52,19 @@ message CreateAgentDispatchRequest {
   string thread_id = 7;
   // The channel of the thread session the dispatched job's call runs on.
   ThreadSessionChannel thread_session_channel = 8;
+  // Names the thread instead of thread_id: "phone:" and a phone number with its "+", such as
+  // "phone:+14155552671". The server finds the thread of the key, creates it if there is none,
+  // and returns its id in AgentDispatch.thread_id. If it can't, the request fails and no agent is
+  // dispatched. Can't be set together with thread_id.
+  string thread_key = 9 [
+    (logger.name) = "threadKey",
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ]; // cloud only
+  // The idle_ttl of the thread that thread_key creates: the thread expires after this long with
+  // no activity. A thread that exists keeps its own. Unset takes the server default. Needs
+  // thread_key.
+  google.protobuf.Duration thread_ttl = 10; // cloud only
 }
 
 message RoomAgentDispatch {
