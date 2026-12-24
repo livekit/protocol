@@ -1,0 +1,29 @@
+.changeset/dispatch-thread-key.md
+  s_87d1461589e6a8::t_e35e026b9ef16f 1-7
+agent/thread_key.go
+  s_87d1461589e6a8::t_3bf2957cd168d7 29-39
+agent/thread_key_test.go
+  s_87d1461589e6a8::t_e3d2f4d7ad5335 38-60
+livekit/livekit_agent_dispatch.pb.go
+  s_87d1461589e6a8::t_fe75d87c5e01e6 155-165,254-267,726,740-745,855-877
+livekit/livekit_agent_dispatch.twirp.go
+  s_87d1461589e6a8::t_601b5b4b44573f 1078-1081,1083-1139
+protobufs/livekit_agent_dispatch.proto
+  s_87d1461589e6a8::t_53042d9f6ffb43 55-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "81fb1e0e75b1597b91cf9abc3883776e417bd4d6",
+  "prompts": {},
+  "sessions": {
+    "s_87d1461589e6a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6a43ed1-e80b-4743-bc17-209ef6cc453b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
