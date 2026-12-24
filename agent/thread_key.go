@@ -26,6 +26,17 @@ func PhoneThreadKey(number string) (string, error) {
 	return ThreadKeyPhonePrefix + e164, nil
 }
 
+// NormalizeThreadKey is the thread_key of a dispatch request in the form that ResolveThread stores.
+// It accepts only a "phone:" key. Two spellings of a number must give one key, or each gets its own
+// thread.
+func NormalizeThreadKey(key string) (string, error) {
+	number, ok := strings.CutPrefix(key, ThreadKeyPhonePrefix)
+	if !ok {
+		return "", errors.New(`thread key must start with "` + ThreadKeyPhonePrefix + `"`)
+	}
+	return PhoneThreadKey(number)
+}
+
 // PhoneMessagingThreadKey is the key of the messages between a messaging trunk and a far-end number
 // or short code, in both directions: "phonemessaging:MT_xxx:+14155552671", "phonemessaging:MT_xxx:12345".
 func PhoneMessagingThreadKey(trunkID, farEnd string) (string, error) {

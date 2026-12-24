@@ -35,6 +35,29 @@ func TestPhoneThreadKey(t *testing.T) {
 	}
 }
 
+func TestNormalizeThreadKey(t *testing.T) {
+	for _, in := range []string{"phone:+14155552671", "phone:+1 (415) 555-2671"} {
+		key, err := NormalizeThreadKey(in)
+		require.NoError(t, err, in)
+		require.Equal(t, "phone:+14155552671", key, in)
+	}
+
+	for _, number := range invalidThreadKeyNumbers {
+		_, err := NormalizeThreadKey("phone:" + number)
+		require.Error(t, err, number)
+	}
+	for _, in := range []string{
+		"",
+		"+14155552671",
+		"Phone:+14155552671",
+		"user:123",
+		"phonemessaging:" + guid.New(guid.MessagingTrunkPrefix) + ":+14155552671",
+	} {
+		_, err := NormalizeThreadKey(in)
+		require.Error(t, err, in)
+	}
+}
+
 func TestPhoneMessagingThreadKey(t *testing.T) {
 	trunk := guid.New(guid.MessagingTrunkPrefix)
 
