@@ -58,6 +58,7 @@ service ReplayExport {
 message StartEgressRequest {
   // request metadata
   string egress_id = 1 [(logger.name) = "egressID"];
+  int64 requested_at = 19; // when the start was requested (unix nanoseconds); a set value is passed on unchanged
 
   // request
   oneof request {
