@@ -397,10 +397,15 @@ message SIPInboundTrunkInfo {
   SIPMediaEncryption media_encryption = 16 [deprecated = true];
   SIPMediaConfig media = 20;
 
+  // Country of the caller numbers that arrive without a "+", as an ISO 3166-1 alpha-2 code ("US").
+  // It is used only to find the caller's agent thread (enable_thread_resolution): the numbers of
+  // the call are not changed. When empty, a caller number without a "+" gets no thread.
+  string default_country = 22;
+
   google.protobuf.Timestamp created_at = 17;
   google.protobuf.Timestamp updated_at = 18;
 
-  // NEXT ID: 22
+  // NEXT ID: 23
 }
 
 message SIPInboundTrunkUpdate {
@@ -417,8 +422,9 @@ message SIPInboundTrunkUpdate {
   ];
   optional SIPMediaEncryption media_encryption = 8 [deprecated = true];
   SIPMediaConfig media = 10;
+  optional string default_country = 11;
 
-  // NEXT ID: 11
+  // NEXT ID: 12
 }
 
 message CreateSIPOutboundTrunkRequest {

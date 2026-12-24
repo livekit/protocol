@@ -1167,6 +1167,25 @@ func TestInboundTrunkUpdate(t *testing.T) {
 		},
 	}, out)
 
+	// The default country is set, kept by an update without it, and cleared.
+	out = update(out, &SIPInboundTrunkUpdate{DefaultCountry: new("US")})
+	require.Equal(t, "US", out.DefaultCountry)
+	out = update(out, &SIPInboundTrunkUpdate{Name: new("Test3")})
+	require.Equal(t, "US", out.DefaultCountry)
+	out = update(out, &SIPInboundTrunkUpdate{DefaultCountry: new("")})
+	require.Empty(t, out.DefaultCountry)
+
+	for _, code := range []string{"us", "USA", "1"} {
+		_, err := (&UpdateSIPInboundTrunkRequest_Update{
+			Update: &SIPInboundTrunkUpdate{DefaultCountry: new(code)},
+		}).Apply(r)
+		require.Error(t, err, code)
+
+		bad := proto.CloneOf(r)
+		bad.DefaultCountry = code
+		require.Error(t, bad.Validate(), code)
+	}
+
 	r2 := proto.CloneOf(r)
 	r2.Numbers = []string{"T4"}
 	upd2 := &UpdateSIPInboundTrunkRequest{

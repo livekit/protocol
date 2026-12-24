@@ -698,6 +698,9 @@ func (p *SIPInboundTrunkInfo) validateResult(enforceAddressValidation bool) Vali
 	if c := p.RingingTimeoutStatus; c != SIPStatusCode_SIP_STATUS_UNKNOWN && (c < 400 || c > 699) {
 		return ValidationFailure(psrpc.NewErrorf(psrpc.InvalidArgument, "ringing timeout status must be 4xx-6xx, got %d", c))
 	}
+	if err := validateDefaultCountry(p.DefaultCountry); err != nil {
+		return ValidationFailure(err)
+	}
 
 	var result ValidationResult
 	if err := validateAllowedAddresses(p.AllowedAddresses); err != nil {
@@ -750,6 +753,20 @@ func (p *SIPInboundTrunkUpdate) validate(enforceAddressValidation bool) error {
 	if err := p.Media.Validate(); err != nil {
 		return err
 	}
+	if err := validateDefaultCountry(p.GetDefaultCountry()); err != nil {
+		return err
+	}
+	return nil
+}
+
+var reCountryCode = regexp.MustCompile(`^[A-Z]{2}$`)
+
+// validateDefaultCountry checks only the form of the code. This package does not have the list of
+// countries: agent.ValidatePhoneCountry checks that the code is a known one.
+func validateDefaultCountry(code string) error {
+	if code != "" && !reCountryCode.MatchString(code) {
+		return psrpc.NewErrorf(psrpc.InvalidArgument, "default country must be an ISO 3166-1 alpha-2 code in upper case, got %q", code)
+	}
 	return nil
 }
 
@@ -786,6 +803,7 @@ func (p *SIPInboundTrunkUpdate) applyResult(info *SIPInboundTrunkInfo, enforceAd
 	applyUpdate(&info.AuthRealm, p.AuthRealm)
 	applyUpdate(&info.Name, p.Name)
 	applyUpdate(&info.Metadata, p.Metadata)
+	applyUpdate(&info.DefaultCountry, p.DefaultCountry)
 	updateMediaConfig(info, &info.Media, &info.MediaEncryption, p.Media, p.MediaEncryption)
 	info.Upgrade()
 	// New entries were checked by validate above, so entries already on the trunk are only soft errors.
