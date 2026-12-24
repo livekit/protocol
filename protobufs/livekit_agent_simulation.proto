@@ -340,6 +340,10 @@ message SimulationRun {
       string deployment = 18;
 
       string persona_model = 19;
+
+      // Named A2A text endpoint of agent_name to message over HTTP instead of
+      // joining a room (one path segment, e.g. "chat"); TEXT mode only.
+      string endpoint = 20;
     }
     message Response {
       string simulation_run_id = 1;
