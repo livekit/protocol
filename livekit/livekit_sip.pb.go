@@ -1611,12 +1611,20 @@ type SIPInboundTrunkInfo struct {
 	MaxCallDuration *durationpb.Duration `protobuf:"bytes,12,opt,name=max_call_duration,json=maxCallDuration,proto3" json:"max_call_duration,omitempty"`
 	KrispEnabled    bool                 `protobuf:"varint,13,opt,name=krisp_enabled,json=krispEnabled,proto3" json:"krisp_enabled,omitempty"`
 	// Deprecated: Marked as deprecated in livekit_sip.proto.
-	MediaEncryption SIPMediaEncryption     `protobuf:"varint,16,opt,name=media_encryption,json=mediaEncryption,proto3,enum=livekit.SIPMediaEncryption" json:"media_encryption,omitempty"`
-	Media           *SIPMediaConfig        `protobuf:"bytes,20,opt,name=media,proto3" json:"media,omitempty"`
-	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt       *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	MediaEncryption SIPMediaEncryption `protobuf:"varint,16,opt,name=media_encryption,json=mediaEncryption,proto3,enum=livekit.SIPMediaEncryption" json:"media_encryption,omitempty"`
+	Media           *SIPMediaConfig    `protobuf:"bytes,20,opt,name=media,proto3" json:"media,omitempty"`
+	// Country of the caller numbers that arrive without a "+", as an ISO 3166-1 alpha-2 code ("US").
+	// It is used only to find the caller's agent thread (enable_thread_resolution): the numbers of
+	// the call are not changed. When empty, a caller number without a "+" gets no thread.
+	//
+	// Set it only when the carrier sends numbers without a "+" for this one country. A number of
+	// another country without its "+" can be equal to a number of this country, and that caller
+	// then gets the thread of another person.
+	DefaultCountry string                 `protobuf:"bytes,22,opt,name=default_country,json=defaultCountry,proto3" json:"default_country,omitempty"`
+	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt      *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *SIPInboundTrunkInfo) Reset() {
@@ -1783,6 +1791,13 @@ func (x *SIPInboundTrunkInfo) GetMedia() *SIPMediaConfig {
 	return nil
 }
 
+func (x *SIPInboundTrunkInfo) GetDefaultCountry() string {
+	if x != nil {
+		return x.DefaultCountry
+	}
+	return ""
+}
+
 func (x *SIPInboundTrunkInfo) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
@@ -1810,6 +1825,7 @@ type SIPInboundTrunkUpdate struct {
 	// Deprecated: Marked as deprecated in livekit_sip.proto.
 	MediaEncryption *SIPMediaEncryption `protobuf:"varint,8,opt,name=media_encryption,json=mediaEncryption,proto3,enum=livekit.SIPMediaEncryption,oneof" json:"media_encryption,omitempty"`
 	Media           *SIPMediaConfig     `protobuf:"bytes,10,opt,name=media,proto3" json:"media,omitempty"`
+	DefaultCountry  *string             `protobuf:"bytes,11,opt,name=default_country,json=defaultCountry,proto3,oneof" json:"default_country,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1913,6 +1929,13 @@ func (x *SIPInboundTrunkUpdate) GetMedia() *SIPMediaConfig {
 		return x.Media
 	}
 	return nil
+}
+
+func (x *SIPInboundTrunkUpdate) GetDefaultCountry() string {
+	if x != nil && x.DefaultCountry != nil {
+		return *x.DefaultCountry
+	}
+	return ""
 }
 
 type CreateSIPOutboundTrunkRequest struct {
@@ -5609,7 +5632,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"sipTrunkId\x128\n" +
 	"\areplace\x18\x02 \x01(\v2\x1c.livekit.SIPInboundTrunkInfoH\x00R\areplace\x128\n" +
 	"\x06update\x18\x03 \x01(\v2\x1e.livekit.SIPInboundTrunkUpdateH\x00R\x06updateB\b\n" +
-	"\x06action\"\xc2\v\n" +
+	"\x06action\"\xeb\v\n" +
 	"\x13SIPInboundTrunkInfo\x12/\n" +
 	"\fsip_trunk_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"sipTrunkIDR\n" +
@@ -5633,7 +5656,8 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x11max_call_duration\x18\f \x01(\v2\x19.google.protobuf.DurationR\x0fmaxCallDuration\x12#\n" +
 	"\rkrisp_enabled\x18\r \x01(\bR\fkrispEnabled\x12J\n" +
 	"\x10media_encryption\x18\x10 \x01(\x0e2\x1b.livekit.SIPMediaEncryptionB\x02\x18\x01R\x0fmediaEncryption\x12-\n" +
-	"\x05media\x18\x14 \x01(\v2\x17.livekit.SIPMediaConfigR\x05media\x129\n" +
+	"\x05media\x18\x14 \x01(\v2\x17.livekit.SIPMediaConfigR\x05media\x12'\n" +
+	"\x0fdefault_country\x18\x16 \x01(\tR\x0edefaultCountry\x129\n" +
 	"\n" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
@@ -5646,7 +5670,7 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +
 	"\x18AttributesToHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x89\x05\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcb\x05\n" +
 	"\x15SIPInboundTrunkUpdate\x12-\n" +
 	"\anumbers\x18\x01 \x01(\v2\x13.livekit.ListUpdateR\anumbers\x12@\n" +
 	"\x11allowed_addresses\x18\x02 \x01(\v2\x13.livekit.ListUpdateR\x10allowedAddresses\x12<\n" +
@@ -5659,13 +5683,15 @@ const file_livekit_sip_proto_rawDesc = "" +
 	"\bmetadata\x18\a \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01H\x04R\bmetadata\x88\x01\x01\x12O\n" +
 	"\x10media_encryption\x18\b \x01(\x0e2\x1b.livekit.SIPMediaEncryptionB\x02\x18\x01H\x05R\x0fmediaEncryption\x88\x01\x01\x12-\n" +
 	"\x05media\x18\n" +
-	" \x01(\v2\x17.livekit.SIPMediaConfigR\x05mediaB\x10\n" +
+	" \x01(\v2\x17.livekit.SIPMediaConfigR\x05media\x12,\n" +
+	"\x0fdefault_country\x18\v \x01(\tH\x06R\x0edefaultCountry\x88\x01\x01B\x10\n" +
 	"\x0e_auth_usernameB\x10\n" +
 	"\x0e_auth_passwordB\r\n" +
 	"\v_auth_realmB\a\n" +
 	"\x05_nameB\v\n" +
 	"\t_metadataB\x13\n" +
-	"\x11_media_encryption\"T\n" +
+	"\x11_media_encryptionB\x12\n" +
+	"\x10_default_country\"T\n" +
 	"\x1dCreateSIPOutboundTrunkRequest\x123\n" +
 	"\x05trunk\x18\x01 \x01(\v2\x1d.livekit.SIPOutboundTrunkInfoR\x05trunk\"\xd0\x01\n" +
 	"\x1dUpdateSIPOutboundTrunkRequest\x12/\n" +
