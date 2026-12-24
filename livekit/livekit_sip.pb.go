@@ -1616,6 +1616,10 @@ type SIPInboundTrunkInfo struct {
 	// Country of the caller numbers that arrive without a "+", as an ISO 3166-1 alpha-2 code ("US").
 	// It is used only to find the caller's agent thread (enable_thread_resolution): the numbers of
 	// the call are not changed. When empty, a caller number without a "+" gets no thread.
+	//
+	// Set it only when the carrier sends numbers without a "+" for this one country. A number of
+	// another country without its "+" can be equal to a number of this country, and that caller
+	// then gets the thread of another person.
 	DefaultCountry string                 `protobuf:"bytes,22,opt,name=default_country,json=defaultCountry,proto3" json:"default_country,omitempty"`
 	CreatedAt      *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt      *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
