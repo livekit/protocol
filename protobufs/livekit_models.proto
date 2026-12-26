@@ -472,6 +472,7 @@ message DataPacket {
     DataStream.Chunk stream_chunk = 14;
     DataStream.Trailer stream_trailer = 15;
     EncryptedPacket encrypted_packet = 18;
+    SipInfo sip_info = 22;
   }
   // sequence number of reliable packet
   uint32 sequence = 16;
@@ -521,7 +522,7 @@ message DataPacket {
   // The participant that actually sent this packet ("" if it is hidden).
   string data_stream_actual_sender_identity = 21;
 
-  // NEXT_ID: 22
+  // NEXT_ID: 23
 }
 
 message EncryptedPacket {
@@ -585,6 +586,28 @@ message UserPacket {
 message SipDTMF {
   uint32 code = 3 [(logger.sensitivity) = SENSITIVITY_SECRET];
   string digit = 4 [(logger.sensitivity) = SENSITIVITY_SECRET];
+}
+
+// A SIP INFO message received on a SIP call leg, forwarded by the SIP service
+// to the room (RFC 2976). See livekit/sip#740.
+message SipInfo {
+  // Content-Type of the INFO body; empty if the request carried no body.
+  string content_type = 1;
+  // Body of the INFO request, up to 64 KiB. Larger requests are rejected with
+  // 413 and never forwarded.
+  bytes body = 2 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+  // Headers of the INFO request, excluding dialog headers (Via, Route,
+  // Record-Route, From, To, Call-ID, CSeq, Contact, Max-Forwards) and content
+  // headers (Content-Type, Content-Length).
+  map<string,string> headers = 3 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+
+  // NEXT_ID: 4
 }
 
 message Transcription {
