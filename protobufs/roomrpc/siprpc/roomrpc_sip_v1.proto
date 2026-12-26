@@ -20,6 +20,7 @@ option csharp_namespace = "LiveKit.Proto.RoomRPC.SIP";
 option ruby_package = "LiveKit::Proto::RoomRPC::SIP";
 
 import "logger/options.proto";
+import "livekit_sip.proto";
 
 service SIPParticipantV1 {
   // RPC: lk.sip.GetRemoteHeaders
@@ -44,5 +45,16 @@ message EndCallV1Request {
     (logger.sensitivity) = SENSITIVITY_PII,
     (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
   ];
+  // The final SIP status to send when the call has not been answered yet, for
+  // example SIP_STATUS_FORBIDDEN (403) for a blocked caller or
+  // SIP_STATUS_TEMPORARILY_UNAVAILABLE (480) outside business hours. Must be a
+  // final 4xx, 5xx or 6xx status; when unset, the service keeps its current
+  // default (486 Busy Here). Ignored for calls that are already answered, which
+  // are ended with BYE, and for outbound calls, which have no final response to
+  // choose. See livekit/sip#1056.
+  SIPStatusCode status_code = 2;
+  // Optional custom reason phrase for status_code, for example "Outside business
+  // hours". When empty, the standard reason phrase for the status is used.
+  string status_reason = 3;
 }
 message EndCallV1Response {}
