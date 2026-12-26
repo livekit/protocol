@@ -37,6 +37,12 @@ type Replay interface {
 	// List replays
 	ListReplays(context.Context, *ListReplaysRequest) (*ListReplaysResponse, error)
 
+	// Stores a recording room up to an offset, so that it can be read and played back
+	PrepareReplay(context.Context, *PrepareReplayRequest) (*PrepareReplayResponse, error)
+
+	// Room segments of a time range, as they are stored
+	GetReplayHistory(context.Context, *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error)
+
 	// Playback controls
 	Playback(context.Context, *PlaybackRequest) (*PlaybackResponse, error)
 
@@ -57,7 +63,7 @@ type Replay interface {
 
 type replayProtobufClient struct {
 	client      HTTPClient
-	urls        [6]string
+	urls        [8]string
 	interceptor twirp.Interceptor
 	opts        twirp.ClientOptions
 }
@@ -85,8 +91,10 @@ func NewReplayProtobufClient(baseURL string, client HTTPClient, opts ...twirp.Cl
 	// Build method URLs: <baseURL>[<prefix>]/<package>.<Service>/<Method>
 	serviceURL := sanitizeBaseURL(baseURL)
 	serviceURL += baseServicePath(pathPrefix, "livekit", "Replay")
-	urls := [6]string{
+	urls := [8]string{
 		serviceURL + "ListReplays",
+		serviceURL + "PrepareReplay",
+		serviceURL + "GetReplayHistory",
 		serviceURL + "Playback",
 		serviceURL + "Seek",
 		serviceURL + "Close",
@@ -148,6 +156,98 @@ func (c *replayProtobufClient) callListReplays(ctx context.Context, in *ListRepl
 	return out, nil
 }
 
+func (c *replayProtobufClient) PrepareReplay(ctx context.Context, in *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Replay")
+	ctx = ctxsetters.WithMethodName(ctx, "PrepareReplay")
+	caller := c.callPrepareReplay
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*PrepareReplayRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*PrepareReplayRequest) when calling interceptor")
+					}
+					return c.callPrepareReplay(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*PrepareReplayResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*PrepareReplayResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *replayProtobufClient) callPrepareReplay(ctx context.Context, in *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+	out := new(PrepareReplayResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[1], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *replayProtobufClient) GetReplayHistory(ctx context.Context, in *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Replay")
+	ctx = ctxsetters.WithMethodName(ctx, "GetReplayHistory")
+	caller := c.callGetReplayHistory
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetReplayHistoryRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetReplayHistoryRequest) when calling interceptor")
+					}
+					return c.callGetReplayHistory(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetReplayHistoryResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetReplayHistoryResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *replayProtobufClient) callGetReplayHistory(ctx context.Context, in *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+	out := new(GetReplayHistoryResponse)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[2], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
 func (c *replayProtobufClient) Playback(ctx context.Context, in *PlaybackRequest) (*PlaybackResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Replay")
@@ -179,7 +279,7 @@ func (c *replayProtobufClient) Playback(ctx context.Context, in *PlaybackRequest
 
 func (c *replayProtobufClient) callPlayback(ctx context.Context, in *PlaybackRequest) (*PlaybackResponse, error) {
 	out := new(PlaybackResponse)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[1], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[3], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -225,7 +325,7 @@ func (c *replayProtobufClient) Seek(ctx context.Context, in *SeekRequest) (*goog
 
 func (c *replayProtobufClient) callSeek(ctx context.Context, in *SeekRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[2], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[4], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -271,7 +371,7 @@ func (c *replayProtobufClient) Close(ctx context.Context, in *ClosePlaybackReque
 
 func (c *replayProtobufClient) callClose(ctx context.Context, in *ClosePlaybackRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[3], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -317,7 +417,7 @@ func (c *replayProtobufClient) Export(ctx context.Context, in *ExportReplayReque
 
 func (c *replayProtobufClient) callExport(ctx context.Context, in *ExportReplayRequest) (*EgressInfo, error) {
 	out := new(EgressInfo)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[4], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -363,7 +463,7 @@ func (c *replayProtobufClient) DeleteReplay(ctx context.Context, in *DeleteRepla
 
 func (c *replayProtobufClient) callDeleteReplay(ctx context.Context, in *DeleteReplayRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	ctx, err := doProtobufRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -384,7 +484,7 @@ func (c *replayProtobufClient) callDeleteReplay(ctx context.Context, in *DeleteR
 
 type replayJSONClient struct {
 	client      HTTPClient
-	urls        [6]string
+	urls        [8]string
 	interceptor twirp.Interceptor
 	opts        twirp.ClientOptions
 }
@@ -412,8 +512,10 @@ func NewReplayJSONClient(baseURL string, client HTTPClient, opts ...twirp.Client
 	// Build method URLs: <baseURL>[<prefix>]/<package>.<Service>/<Method>
 	serviceURL := sanitizeBaseURL(baseURL)
 	serviceURL += baseServicePath(pathPrefix, "livekit", "Replay")
-	urls := [6]string{
+	urls := [8]string{
 		serviceURL + "ListReplays",
+		serviceURL + "PrepareReplay",
+		serviceURL + "GetReplayHistory",
 		serviceURL + "Playback",
 		serviceURL + "Seek",
 		serviceURL + "Close",
@@ -475,6 +577,98 @@ func (c *replayJSONClient) callListReplays(ctx context.Context, in *ListReplaysR
 	return out, nil
 }
 
+func (c *replayJSONClient) PrepareReplay(ctx context.Context, in *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Replay")
+	ctx = ctxsetters.WithMethodName(ctx, "PrepareReplay")
+	caller := c.callPrepareReplay
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*PrepareReplayRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*PrepareReplayRequest) when calling interceptor")
+					}
+					return c.callPrepareReplay(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*PrepareReplayResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*PrepareReplayResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *replayJSONClient) callPrepareReplay(ctx context.Context, in *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+	out := new(PrepareReplayResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[1], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
+func (c *replayJSONClient) GetReplayHistory(ctx context.Context, in *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+	ctx = ctxsetters.WithPackageName(ctx, "livekit")
+	ctx = ctxsetters.WithServiceName(ctx, "Replay")
+	ctx = ctxsetters.WithMethodName(ctx, "GetReplayHistory")
+	caller := c.callGetReplayHistory
+	if c.interceptor != nil {
+		caller = func(ctx context.Context, req *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+			resp, err := c.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetReplayHistoryRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetReplayHistoryRequest) when calling interceptor")
+					}
+					return c.callGetReplayHistory(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetReplayHistoryResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetReplayHistoryResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+	return caller(ctx, in)
+}
+
+func (c *replayJSONClient) callGetReplayHistory(ctx context.Context, in *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+	out := new(GetReplayHistoryResponse)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[2], in, out)
+	if err != nil {
+		twerr, ok := err.(twirp.Error)
+		if !ok {
+			twerr = twirp.InternalErrorWith(err)
+		}
+		callClientError(ctx, c.opts.Hooks, twerr)
+		return nil, err
+	}
+
+	callClientResponseReceived(ctx, c.opts.Hooks)
+
+	return out, nil
+}
+
 func (c *replayJSONClient) Playback(ctx context.Context, in *PlaybackRequest) (*PlaybackResponse, error) {
 	ctx = ctxsetters.WithPackageName(ctx, "livekit")
 	ctx = ctxsetters.WithServiceName(ctx, "Replay")
@@ -506,7 +700,7 @@ func (c *replayJSONClient) Playback(ctx context.Context, in *PlaybackRequest) (*
 
 func (c *replayJSONClient) callPlayback(ctx context.Context, in *PlaybackRequest) (*PlaybackResponse, error) {
 	out := new(PlaybackResponse)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[1], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[3], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -552,7 +746,7 @@ func (c *replayJSONClient) Seek(ctx context.Context, in *SeekRequest) (*google_p
 
 func (c *replayJSONClient) callSeek(ctx context.Context, in *SeekRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[2], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[4], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -598,7 +792,7 @@ func (c *replayJSONClient) Close(ctx context.Context, in *ClosePlaybackRequest) 
 
 func (c *replayJSONClient) callClose(ctx context.Context, in *ClosePlaybackRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[3], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -644,7 +838,7 @@ func (c *replayJSONClient) Export(ctx context.Context, in *ExportReplayRequest) 
 
 func (c *replayJSONClient) callExport(ctx context.Context, in *ExportReplayRequest) (*EgressInfo, error) {
 	out := new(EgressInfo)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[4], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[6], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -690,7 +884,7 @@ func (c *replayJSONClient) DeleteReplay(ctx context.Context, in *DeleteReplayReq
 
 func (c *replayJSONClient) callDeleteReplay(ctx context.Context, in *DeleteReplayRequest) (*google_protobuf.Empty, error) {
 	out := new(google_protobuf.Empty)
-	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[5], in, out)
+	ctx, err := doJSONRequest(ctx, c.client, c.opts.Hooks, c.urls[7], in, out)
 	if err != nil {
 		twerr, ok := err.(twirp.Error)
 		if !ok {
@@ -804,6 +998,12 @@ func (s *replayServer) ServeHTTP(resp http.ResponseWriter, req *http.Request) {
 	switch method {
 	case "ListReplays":
 		s.serveListReplays(ctx, resp, req)
+		return
+	case "PrepareReplay":
+		s.servePrepareReplay(ctx, resp, req)
+		return
+	case "GetReplayHistory":
+		s.serveGetReplayHistory(ctx, resp, req)
 		return
 	case "Playback":
 		s.servePlayback(ctx, resp, req)
@@ -984,6 +1184,366 @@ func (s *replayServer) serveListReplaysProtobuf(ctx context.Context, resp http.R
 	}
 	if respContent == nil {
 		s.writeError(ctx, resp, twirp.InternalError("received a nil *ListReplaysResponse and nil error while calling ListReplays. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *replayServer) servePrepareReplay(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.servePrepareReplayJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.servePrepareReplayProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *replayServer) servePrepareReplayJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "PrepareReplay")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(PrepareReplayRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Replay.PrepareReplay
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*PrepareReplayRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*PrepareReplayRequest) when calling interceptor")
+					}
+					return s.Replay.PrepareReplay(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*PrepareReplayResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*PrepareReplayResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *PrepareReplayResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *PrepareReplayResponse and nil error while calling PrepareReplay. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *replayServer) servePrepareReplayProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "PrepareReplay")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(PrepareReplayRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Replay.PrepareReplay
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *PrepareReplayRequest) (*PrepareReplayResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*PrepareReplayRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*PrepareReplayRequest) when calling interceptor")
+					}
+					return s.Replay.PrepareReplay(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*PrepareReplayResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*PrepareReplayResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *PrepareReplayResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *PrepareReplayResponse and nil error while calling PrepareReplay. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	respBytes, err := proto.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal proto response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/protobuf")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *replayServer) serveGetReplayHistory(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	header := req.Header.Get("Content-Type")
+	i := strings.Index(header, ";")
+	if i == -1 {
+		i = len(header)
+	}
+	switch strings.TrimSpace(strings.ToLower(header[:i])) {
+	case "application/json":
+		s.serveGetReplayHistoryJSON(ctx, resp, req)
+	case "application/protobuf":
+		s.serveGetReplayHistoryProtobuf(ctx, resp, req)
+	default:
+		msg := fmt.Sprintf("unexpected Content-Type: %q", req.Header.Get("Content-Type"))
+		twerr := badRouteError(msg, req.Method, req.URL.Path)
+		s.writeError(ctx, resp, twerr)
+	}
+}
+
+func (s *replayServer) serveGetReplayHistoryJSON(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "GetReplayHistory")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	d := json.NewDecoder(req.Body)
+	rawReqBody := json.RawMessage{}
+	if err := d.Decode(&rawReqBody); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+	reqContent := new(GetReplayHistoryRequest)
+	unmarshaler := protojson.UnmarshalOptions{DiscardUnknown: true}
+	if err = unmarshaler.Unmarshal(rawReqBody, reqContent); err != nil {
+		s.handleRequestBodyError(ctx, resp, "the json request could not be decoded", err)
+		return
+	}
+
+	handler := s.Replay.GetReplayHistory
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetReplayHistoryRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetReplayHistoryRequest) when calling interceptor")
+					}
+					return s.Replay.GetReplayHistory(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetReplayHistoryResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetReplayHistoryResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *GetReplayHistoryResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *GetReplayHistoryResponse and nil error while calling GetReplayHistory. nil responses are not supported"))
+		return
+	}
+
+	ctx = callResponsePrepared(ctx, s.hooks)
+
+	marshaler := &protojson.MarshalOptions{UseProtoNames: !s.jsonCamelCase, EmitUnpopulated: !s.jsonSkipDefaults}
+	respBytes, err := marshaler.Marshal(respContent)
+	if err != nil {
+		s.writeError(ctx, resp, wrapInternal(err, "failed to marshal json response"))
+		return
+	}
+
+	ctx = ctxsetters.WithStatusCode(ctx, http.StatusOK)
+	resp.Header().Set("Content-Type", "application/json")
+	resp.Header().Set("Content-Length", strconv.Itoa(len(respBytes)))
+	resp.WriteHeader(http.StatusOK)
+
+	if n, err := resp.Write(respBytes); err != nil {
+		msg := fmt.Sprintf("failed to write response, %d of %d bytes written: %s", n, len(respBytes), err.Error())
+		twerr := twirp.NewError(twirp.Unknown, msg)
+		ctx = callError(ctx, s.hooks, twerr)
+	}
+	callResponseSent(ctx, s.hooks)
+}
+
+func (s *replayServer) serveGetReplayHistoryProtobuf(ctx context.Context, resp http.ResponseWriter, req *http.Request) {
+	var err error
+	ctx = ctxsetters.WithMethodName(ctx, "GetReplayHistory")
+	ctx, err = callRequestRouted(ctx, s.hooks)
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+
+	buf, err := io.ReadAll(req.Body)
+	if err != nil {
+		s.handleRequestBodyError(ctx, resp, "failed to read request body", err)
+		return
+	}
+	reqContent := new(GetReplayHistoryRequest)
+	if err = proto.Unmarshal(buf, reqContent); err != nil {
+		s.writeError(ctx, resp, malformedRequestError("the protobuf request could not be decoded"))
+		return
+	}
+
+	handler := s.Replay.GetReplayHistory
+	if s.interceptor != nil {
+		handler = func(ctx context.Context, req *GetReplayHistoryRequest) (*GetReplayHistoryResponse, error) {
+			resp, err := s.interceptor(
+				func(ctx context.Context, req interface{}) (interface{}, error) {
+					typedReq, ok := req.(*GetReplayHistoryRequest)
+					if !ok {
+						return nil, twirp.InternalError("failed type assertion req.(*GetReplayHistoryRequest) when calling interceptor")
+					}
+					return s.Replay.GetReplayHistory(ctx, typedReq)
+				},
+			)(ctx, req)
+			if resp != nil {
+				typedResp, ok := resp.(*GetReplayHistoryResponse)
+				if !ok {
+					return nil, twirp.InternalError("failed type assertion resp.(*GetReplayHistoryResponse) when calling interceptor")
+				}
+				return typedResp, err
+			}
+			return nil, err
+		}
+	}
+
+	// Call service method
+	var respContent *GetReplayHistoryResponse
+	func() {
+		defer ensurePanicResponses(ctx, resp, s.hooks)
+		respContent, err = handler(ctx, reqContent)
+	}()
+
+	if err != nil {
+		s.writeError(ctx, resp, err)
+		return
+	}
+	if respContent == nil {
+		s.writeError(ctx, resp, twirp.InternalError("received a nil *GetReplayHistoryResponse and nil error while calling GetReplayHistory. nil responses are not supported"))
 		return
 	}
 
@@ -2488,43 +3048,61 @@ func callClientError(ctx context.Context, h *twirp.ClientHooks, err twirp.Error)
 }
 
 var twirpFileDescriptor0 = []byte{
-	// 602 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x94, 0x94, 0xcf, 0x6e, 0xd3, 0x40,
-	0x10, 0xc6, 0xe5, 0xa4, 0xb4, 0xcd, 0xb8, 0x69, 0xd1, 0x26, 0x42, 0xc6, 0xa1, 0x22, 0x4a, 0x39,
-	0xe4, 0x82, 0x23, 0x05, 0x24, 0xa4, 0x22, 0x51, 0x14, 0x92, 0x8a, 0x88, 0x16, 0x22, 0xd3, 0x13,
-	0x17, 0xcb, 0x89, 0x27, 0xc6, 0xc4, 0xf6, 0x1a, 0xef, 0xa6, 0x6a, 0x5f, 0x80, 0x13, 0x37, 0xde,
-	0x82, 0x47, 0xe8, 0x23, 0xf1, 0x14, 0x68, 0xd7, 0xff, 0x92, 0xe0, 0x4a, 0xe4, 0x66, 0xff, 0x76,
-	0x66, 0xf6, 0x9b, 0x6f, 0x76, 0x17, 0xc8, 0xcc, 0xa7, 0x4b, 0xc7, 0x8a, 0x31, 0xf2, 0xed, 0x5b,
-	0x23, 0x8a, 0x29, 0xa7, 0x64, 0xcf, 0xf7, 0xae, 0x71, 0xe1, 0x71, 0xbd, 0xe5, 0x52, 0xea, 0xfa,
-	0xd8, 0x93, 0x78, 0xba, 0x9c, 0xf7, 0x30, 0x88, 0x78, 0x1a, 0xa5, 0x37, 0xd3, 0x28, 0x0b, 0xdd,
-	0x18, 0x19, 0xdb, 0xa4, 0x01, 0x75, 0xd0, 0x2f, 0x28, 0x75, 0x5d, 0x8c, 0x7b, 0x34, 0xe2, 0x1e,
-	0x0d, 0x53, 0xda, 0xf9, 0x06, 0xe4, 0xc2, 0x63, 0xdc, 0x94, 0x7b, 0x33, 0x13, 0xbf, 0x2f, 0x91,
-	0x71, 0xd2, 0x82, 0x5a, 0x4c, 0x69, 0x60, 0x85, 0x76, 0x80, 0x9a, 0xd2, 0x56, 0xba, 0x35, 0x73,
-	0x5f, 0x80, 0x8f, 0x76, 0x80, 0xe4, 0x15, 0x40, 0x64, 0xbb, 0x68, 0x71, 0xba, 0xc0, 0x50, 0xab,
-	0xb4, 0x95, 0xae, 0xda, 0xd7, 0x8c, 0x74, 0x4f, 0xe3, 0x4a, 0xd0, 0x89, 0xed, 0x7a, 0xa1, 0x2d,
-	0xf6, 0x31, 0x6b, 0x22, 0x56, 0xc2, 0xce, 0x0f, 0x05, 0x1a, 0x6b, 0x9b, 0xb1, 0x88, 0x86, 0x0c,
-	0xc9, 0x73, 0xd8, 0x4b, 0x7a, 0x67, 0x9a, 0xd2, 0xae, 0x76, 0xd5, 0x7e, 0x23, 0xaf, 0x96, 0x84,
-	0x8e, 0xc3, 0x39, 0x35, 0xb3, 0x18, 0xf2, 0x16, 0x8e, 0x42, 0xbc, 0xe1, 0xd6, 0x16, 0x22, 0xea,
-	0x22, 0x61, 0x92, 0x0b, 0xf9, 0xa5, 0x00, 0x14, 0x95, 0x49, 0x17, 0x6a, 0x49, 0x6d, 0xcb, 0x73,
-	0x92, 0x6e, 0x07, 0xea, 0xdd, 0x64, 0x3f, 0x61, 0xe3, 0xa1, 0x99, 0x7d, 0x39, 0xeb, 0xbe, 0x54,
-	0x36, 0x7c, 0x39, 0x06, 0x60, 0xdc, 0x8e, 0xb9, 0xc5, 0xbd, 0x00, 0xb5, 0x6a, 0x5b, 0xe9, 0x56,
-	0xcd, 0x9a, 0x24, 0x57, 0x5e, 0x80, 0xe4, 0x29, 0xa8, 0xce, 0x32, 0x96, 0x7a, 0xac, 0x80, 0x69,
-	0x3b, 0x72, 0x1d, 0x32, 0x74, 0xc9, 0x84, 0x3d, 0x47, 0x13, 0xdf, 0xbe, 0x9d, 0xda, 0xb3, 0x45,
-	0x36, 0x88, 0xff, 0x97, 0x76, 0x02, 0xf5, 0x28, 0x4d, 0xb6, 0x84, 0xa4, 0x54, 0xde, 0x41, 0x06,
-	0x4d, 0x4a, 0x03, 0xf2, 0x0c, 0x0e, 0x19, 0xe2, 0xc2, 0xa2, 0xf3, 0x39, 0x43, 0x2e, 0x64, 0x24,
-	0x32, 0x0f, 0x04, 0xfd, 0x24, 0xe1, 0x25, 0xeb, 0x0c, 0xe0, 0x61, 0xa1, 0x23, 0x9d, 0x91, 0x01,
-	0x6a, 0x5e, 0x3e, 0x97, 0x52, 0xbf, 0x9b, 0x40, 0x46, 0xc7, 0x43, 0xb3, 0xf8, 0x76, 0x3a, 0x33,
-	0x50, 0x3f, 0x23, 0xe6, 0x7d, 0x6c, 0x99, 0x5e, 0x22, 0xb4, 0x52, 0x22, 0xf4, 0x1c, 0x9a, 0xef,
-	0x7c, 0xca, 0x70, 0xd3, 0xb5, 0x6d, 0xc5, 0x9e, 0x41, 0x63, 0x88, 0x3e, 0x72, 0x4c, 0x0e, 0xc5,
-	0xd6, 0xe6, 0xf7, 0x7f, 0x56, 0x61, 0x37, 0xc9, 0x25, 0xef, 0x41, 0x5d, 0x39, 0xe3, 0xa4, 0x95,
-	0x9f, 0xc9, 0x7f, 0xaf, 0x99, 0xfe, 0xa4, 0x7c, 0x31, 0xb5, 0xfc, 0x0c, 0xf6, 0xb3, 0xc6, 0x48,
-	0x71, 0xb4, 0x37, 0x7a, 0xd5, 0x1f, 0x97, 0xac, 0xa4, 0x05, 0x5e, 0xc2, 0x8e, 0x98, 0x01, 0x69,
-	0xe6, 0x21, 0x2b, 0x23, 0xd1, 0x1f, 0x19, 0xc9, 0xcb, 0x62, 0x64, 0x2f, 0x8b, 0x31, 0x12, 0x2f,
-	0x0b, 0x79, 0x03, 0x0f, 0xa4, 0xa9, 0xe4, 0x38, 0x4f, 0x2b, 0x33, 0xf9, 0xde, 0xfc, 0xd7, 0xb0,
-	0x3b, 0xba, 0x89, 0x68, 0xcc, 0x49, 0xd1, 0x5e, 0x02, 0xd6, 0xdc, 0xd5, 0x8b, 0x4b, 0x3e, 0x92,
-	0x8f, 0x97, 0xbc, 0x8a, 0x43, 0x38, 0x58, 0x9d, 0xc4, 0x4a, 0x89, 0x92, 0x01, 0xdd, 0x27, 0x61,
-	0x70, 0xfe, 0xe5, 0xc4, 0xf5, 0xf8, 0xd7, 0xe5, 0xd4, 0x98, 0xd1, 0xa0, 0x97, 0x56, 0x48, 0x5e,
-	0xd0, 0x19, 0xf5, 0x33, 0xf0, 0xbb, 0x52, 0xbf, 0xf0, 0xae, 0xf1, 0x83, 0xb0, 0x4e, 0x2c, 0xfd,
-	0xa9, 0x1c, 0xa6, 0xff, 0xa7, 0xa7, 0x12, 0x4c, 0x77, 0x65, 0xca, 0x8b, 0xbf, 0x01, 0x00, 0x00,
-	0xff, 0xff, 0x8b, 0x23, 0xe7, 0x4a, 0xa1, 0x05, 0x00, 0x00,
+	// 890 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x9c, 0x56, 0xdd, 0x8e, 0xdb, 0x44,
+	0x14, 0x96, 0xb3, 0xd9, 0xfc, 0x9c, 0x6c, 0xba, 0x65, 0x92, 0x52, 0x37, 0x4b, 0x21, 0xb8, 0x5c,
+	0x44, 0x48, 0x24, 0xd2, 0x16, 0x09, 0xa9, 0x48, 0x14, 0x6d, 0xb3, 0xa5, 0x11, 0x4d, 0x89, 0x4c,
+	0x11, 0x02, 0x2e, 0x2c, 0x6f, 0x7c, 0xe2, 0x9a, 0xd8, 0x1e, 0xe3, 0x99, 0x54, 0xed, 0x0b, 0xf0,
+	0x02, 0x3c, 0x00, 0xf7, 0xbd, 0x47, 0x48, 0xfb, 0x00, 0x3c, 0x0c, 0x4f, 0x81, 0xe6, 0xc7, 0x76,
+	0xe2, 0xf5, 0xa2, 0xa6, 0x57, 0xc9, 0x7c, 0xe7, 0x67, 0xbe, 0x73, 0xce, 0x37, 0xe3, 0x01, 0xb2,
+	0x0c, 0xe9, 0xc6, 0x73, 0x52, 0x4c, 0x42, 0xf7, 0xf5, 0x38, 0x49, 0x29, 0xa7, 0xa4, 0x19, 0x06,
+	0x2f, 0x71, 0x1d, 0xf0, 0xc1, 0x89, 0x4f, 0xa9, 0x1f, 0xe2, 0x44, 0xc2, 0x17, 0x9b, 0xd5, 0x04,
+	0xa3, 0x84, 0x6b, 0xaf, 0x41, 0x5f, 0x7b, 0x39, 0xe8, 0xa7, 0xc8, 0x58, 0x19, 0x8d, 0xa8, 0x87,
+	0x61, 0x81, 0x52, 0xdf, 0xc7, 0x74, 0x42, 0x13, 0x1e, 0xd0, 0x58, 0xa3, 0xd6, 0xaf, 0x40, 0x9e,
+	0x06, 0x8c, 0xdb, 0x72, 0x6f, 0x66, 0xe3, 0x6f, 0x1b, 0x64, 0x9c, 0x9c, 0x40, 0x3b, 0xa5, 0x34,
+	0x72, 0x62, 0x37, 0x42, 0xd3, 0x18, 0x1a, 0xa3, 0xb6, 0xdd, 0x12, 0xc0, 0x33, 0x37, 0x42, 0xf2,
+	0x05, 0x40, 0xe2, 0xfa, 0xe8, 0x70, 0xba, 0xc6, 0xd8, 0xac, 0x0d, 0x8d, 0x51, 0xe7, 0xd4, 0x1c,
+	0xeb, 0x3d, 0xc7, 0xcf, 0x05, 0xba, 0x70, 0xfd, 0x20, 0x76, 0xc5, 0x3e, 0x76, 0x5b, 0xf8, 0x4a,
+	0xd0, 0xfa, 0xdd, 0x80, 0xde, 0xce, 0x66, 0x2c, 0xa1, 0x31, 0x43, 0xf2, 0x19, 0x34, 0x55, 0xed,
+	0xcc, 0x34, 0x86, 0x07, 0xa3, 0xce, 0x69, 0x2f, 0xcf, 0xa6, 0x5c, 0x67, 0xf1, 0x8a, 0xda, 0x99,
+	0x0f, 0xf9, 0x1a, 0x8e, 0x63, 0x7c, 0xc5, 0x9d, 0x3d, 0x48, 0x74, 0x45, 0xc0, 0x22, 0x27, 0xf2,
+	0x87, 0x01, 0x50, 0x64, 0x26, 0x23, 0x68, 0xab, 0xdc, 0x4e, 0xe0, 0xa9, 0x6a, 0xcf, 0x3a, 0x97,
+	0x8b, 0x96, 0xc2, 0x66, 0x53, 0x3b, 0xfb, 0xe7, 0xed, 0xf6, 0xa5, 0x56, 0xea, 0xcb, 0x5d, 0x00,
+	0xc6, 0xdd, 0x94, 0x3b, 0x3c, 0x88, 0xd0, 0x3c, 0x18, 0x1a, 0xa3, 0x03, 0xbb, 0x2d, 0x91, 0xe7,
+	0x41, 0x84, 0xe4, 0x23, 0xe8, 0x78, 0x9b, 0x54, 0xf2, 0x71, 0x22, 0x66, 0xd6, 0xa5, 0x1d, 0x32,
+	0x68, 0xce, 0xac, 0x5f, 0xa0, 0xbf, 0x48, 0x31, 0x71, 0x53, 0x54, 0xdc, 0xb2, 0x61, 0xbc, 0x3d,
+	0xbd, 0x3b, 0xd0, 0xda, 0xc4, 0x3c, 0x08, 0x45, 0xfe, 0x9a, 0xcc, 0xdf, 0x94, 0xeb, 0x39, 0xb3,
+	0x7e, 0x82, 0x5b, 0xa5, 0xe4, 0xba, 0xf9, 0x9f, 0xc2, 0x7b, 0x29, 0x2e, 0x69, 0xea, 0xa1, 0xe7,
+	0xe4, 0xc1, 0x86, 0x0c, 0x3e, 0xce, 0x0c, 0x3f, 0xa8, 0x24, 0xa4, 0x0f, 0x87, 0x18, 0x7b, 0xe8,
+	0xc9, 0xe4, 0x2d, 0x5b, 0x2d, 0xac, 0x37, 0x06, 0xdc, 0xfe, 0x06, 0xf5, 0x54, 0x9f, 0x04, 0x8c,
+	0xd3, 0xf4, 0x1d, 0xb8, 0xdf, 0x86, 0xe6, 0x2a, 0xa5, 0x51, 0x41, 0xbd, 0x21, 0x96, 0x73, 0x46,
+	0x7a, 0x70, 0xc8, 0xa9, 0x80, 0x55, 0x47, 0xeb, 0x9c, 0xce, 0x59, 0x49, 0x83, 0xf5, 0xb7, 0xd7,
+	0xe0, 0x3f, 0x06, 0x98, 0x57, 0xc9, 0xea, 0x5e, 0xec, 0x4e, 0xd0, 0x28, 0x4f, 0xb0, 0xb2, 0x7c,
+	0x72, 0x1f, 0x1a, 0xcb, 0x17, 0x9b, 0x78, 0x2d, 0x08, 0x0a, 0xf1, 0x9e, 0x94, 0xc4, 0xab, 0x37,
+	0x79, 0x24, 0x7c, 0x6c, 0xed, 0x5a, 0xa5, 0xe1, 0xfa, 0x7e, 0x1a, 0xfe, 0xd3, 0x00, 0x72, 0x75,
+	0x03, 0x62, 0x41, 0x33, 0xa6, 0x1e, 0x16, 0xed, 0x6e, 0x5f, 0x2e, 0x1a, 0x02, 0x99, 0x4d, 0x6d,
+	0xf5, 0x2b, 0x65, 0x22, 0x69, 0x08, 0x27, 0x25, 0xe2, 0xa6, 0x5c, 0x2b, 0x93, 0xea, 0x40, 0xde,
+	0xef, 0xa6, 0x5c, 0xcf, 0x19, 0xb9, 0x05, 0x0d, 0x8c, 0xbd, 0x42, 0xba, 0xa2, 0xfc, 0x39, 0x23,
+	0x26, 0x34, 0x19, 0xfa, 0x11, 0xc6, 0xdc, 0x3c, 0x54, 0xb9, 0xf4, 0xd2, 0xfa, 0xdb, 0x80, 0xe3,
+	0x45, 0xe8, 0xbe, 0xbe, 0x70, 0x97, 0xeb, 0xfd, 0xf5, 0x70, 0x0f, 0xba, 0x89, 0x0e, 0x76, 0xc4,
+	0x11, 0xd3, 0x4c, 0x8f, 0x32, 0xd0, 0xa6, 0x34, 0x22, 0x9f, 0xc0, 0x0d, 0x86, 0xb8, 0x76, 0xe8,
+	0x6a, 0xc5, 0x70, 0x8b, 0xf4, 0x91, 0x40, 0xbf, 0x93, 0xe0, 0x9c, 0x91, 0x09, 0xf4, 0x68, 0x1a,
+	0x88, 0x46, 0x86, 0x4e, 0xe0, 0x61, 0xcc, 0x03, 0x1e, 0xa0, 0x2a, 0xa3, 0x65, 0x93, 0xcc, 0x34,
+	0xcb, 0x2d, 0xd6, 0x19, 0xdc, 0x2c, 0x88, 0x6b, 0x6d, 0x8c, 0xa1, 0x93, 0xf3, 0xc9, 0xb9, 0x77,
+	0x2f, 0x17, 0x90, 0xa1, 0xb3, 0xa9, 0x5d, 0xfc, 0xf7, 0xac, 0x25, 0x74, 0xbe, 0x47, 0xcc, 0x0b,
+	0xdf, 0x33, 0xbc, 0xa2, 0xb2, 0xda, 0xd5, 0xca, 0xac, 0xc7, 0xd0, 0x7f, 0x14, 0x52, 0x86, 0xe5,
+	0x36, 0xef, 0x4b, 0xf6, 0x21, 0xf4, 0xa6, 0x18, 0x22, 0x7f, 0xd7, 0x9b, 0xe7, 0xf4, 0xaf, 0x3a,
+	0x34, 0x54, 0x2c, 0x79, 0x02, 0x9d, 0xad, 0x4b, 0x9e, 0x14, 0xc7, 0xe1, 0xea, 0x77, 0x66, 0xf0,
+	0x41, 0xb5, 0x51, 0xb7, 0xfc, 0x19, 0x74, 0x77, 0xee, 0x2c, 0x72, 0x37, 0x77, 0xaf, 0xba, 0x28,
+	0x07, 0x1f, 0x5e, 0x67, 0xd6, 0xf9, 0x7e, 0x84, 0x9b, 0xe5, 0xa3, 0x4f, 0x86, 0x79, 0xcc, 0x35,
+	0x57, 0xd8, 0xe0, 0xe3, 0xff, 0xf1, 0xd0, 0x89, 0x1f, 0x42, 0x2b, 0x9b, 0x00, 0x29, 0x0e, 0x70,
+	0x69, 0x28, 0x83, 0x3b, 0x15, 0x16, 0x9d, 0xe0, 0x73, 0xa8, 0x0b, 0xb1, 0x90, 0x7e, 0xee, 0xb2,
+	0xa5, 0x9d, 0xc1, 0xfb, 0x63, 0xf5, 0x06, 0x18, 0x67, 0x6f, 0x80, 0xf1, 0xb9, 0x78, 0x03, 0x90,
+	0xaf, 0xe0, 0x50, 0x4e, 0x7f, 0xab, 0x2f, 0x55, 0x6a, 0xb8, 0x36, 0xfe, 0x4b, 0x68, 0x9c, 0xbf,
+	0x4a, 0x68, 0xca, 0x49, 0x31, 0x07, 0x05, 0xec, 0xf6, 0xb5, 0xf8, 0x1c, 0x9f, 0xcb, 0x67, 0x86,
+	0xfc, 0x68, 0x4e, 0xe1, 0x68, 0x5b, 0x32, 0x5b, 0x29, 0x2a, 0x94, 0x74, 0x1d, 0x85, 0xb3, 0xc7,
+	0x3f, 0xdf, 0xf3, 0x03, 0xfe, 0x62, 0x73, 0x31, 0x5e, 0xd2, 0x68, 0xa2, 0x33, 0xa8, 0xb7, 0xce,
+	0x92, 0x86, 0x19, 0xf0, 0xa6, 0xd6, 0x7d, 0x1a, 0xbc, 0xc4, 0x6f, 0xe5, 0x64, 0x29, 0xa7, 0xff,
+	0xd6, 0x6e, 0xe8, 0xf5, 0x83, 0x07, 0x12, 0xb8, 0x68, 0xc8, 0x90, 0xfb, 0xff, 0x05, 0x00, 0x00,
+	0xff, 0xff, 0x68, 0x9f, 0x5b, 0x74, 0x4b, 0x09, 0x00, 0x00,
 }
