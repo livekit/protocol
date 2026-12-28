@@ -25,14 +25,19 @@ func TestValidateDeployment(t *testing.T) {
 		{"colon", "prod:us", true},
 		{"slash", "a/b", true},
 		{"non-ascii", "prodüction", true},
+		{"triple dot", "...", true},
 		{"max length", strings.Repeat("a", MaxDeploymentLength), true},
 
+		{"dot reserved", ".", false},
+		{"dot dot reserved", "..", false},
 		{"underscore reserved", "prod_us", false},
+		{"bare underscore reserved", "_", false},
 		{"space", "prod us", false},
 		{"tab", "prod\tus", false},
 		{"newline", "prod\nus", false},
 		{"del", "prod\x7fus", false},
 		{"nul", "prod\x00us", false},
+		{"invalid utf8", "prod\xff", false},
 		{"too long", strings.Repeat("a", MaxDeploymentLength+1), false},
 	}
 

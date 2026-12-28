@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"unicode/utf8"
 
 	"google.golang.org/protobuf/types/known/durationpb"
 
@@ -15,8 +16,14 @@ func ValidateDeployment(deployment string) error {
 	if deployment == "" {
 		return nil
 	}
+	if deployment == "." || deployment == ".." {
+		return fmt.Errorf("deployment %q is reserved", deployment)
+	}
 	if len(deployment) > MaxDeploymentLength {
 		return fmt.Errorf("deployment exceeds %d bytes", MaxDeploymentLength)
+	}
+	if !utf8.ValidString(deployment) {
+		return fmt.Errorf("deployment is not valid UTF-8")
 	}
 	for i := 0; i < len(deployment); i++ {
 		c := deployment[i]
