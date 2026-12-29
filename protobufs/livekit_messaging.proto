@@ -45,6 +45,10 @@ service Messaging {
 enum MessagingChannel {
   MESSAGING_CHANNEL_UNSPECIFIED = 0;
   MESSAGING_CHANNEL_SMS = 1;
+  MESSAGING_CHANNEL_MMS = 2;
+  MESSAGING_CHANNEL_RCS = 3;
+  MESSAGING_CHANNEL_WHATSAPP = 4;
+  MESSAGING_CHANNEL_MESSENGER = 5;
 }
 
 enum MessageStatus {
@@ -251,12 +255,15 @@ message SendMessageRequest {
   // Number to send from. Optional when the trunk names a sender pool,
   // like a Twilio Messaging Service. Overrides the pool when set.
   string from = 3;
+  // A message needs a body or at least one media URL.
   string body = 4 [
     (logger.sensitivity) = SENSITIVITY_PII,
     (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
   ];
 
   MessagingChannel channel = 5;
+  // URLs of the media to attach. Media on the SMS channel is an error.
+  repeated string media_urls = 6 [(logger.sensitivity) = SENSITIVITY_PII];
 }
 
 message SendMessageResponse {
