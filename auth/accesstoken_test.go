@@ -269,6 +269,39 @@ func TestAgentEndpointGrantRoundTrip(t *testing.T) {
 	require.Equal(t, grant, decoded.AgentEndpoint)
 }
 
+func TestReplayGrantRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	apiKey, secret := apiKeypair()
+	grant := &ReplayGrant{Read: true, Admin: true, Room: "my-room"}
+	raw, err := NewAccessToken(apiKey, secret).
+		SetReplayGrant(grant).
+		SetValidFor(time.Minute).
+		ToJWT()
+	require.NoError(t, err)
+	require.Contains(t, decodeClaims(t, raw), `"replay"`)
+
+	v, err := ParseAPIToken(raw)
+	require.NoError(t, err)
+	_, decoded, err := v.Verify(secret)
+	require.NoError(t, err)
+	require.Equal(t, grant, decoded.Replay)
+
+	clone := decoded.Clone()
+	require.Equal(t, grant, clone.Replay)
+	require.NotSame(t, decoded.Replay, clone.Replay)
+}
+
+func TestReplayGrantAllowsRoom(t *testing.T) {
+	t.Parallel()
+
+	require.True(t, (&ReplayGrant{Read: true}).AllowsRoom("any"))
+	require.True(t, (&ReplayGrant{Read: true, Room: "r"}).AllowsRoom("r"))
+	require.False(t, (&ReplayGrant{Read: true, Room: "r"}).AllowsRoom("R"))
+	require.False(t, (&ReplayGrant{Read: true, Room: "r"}).AllowsRoom(""))
+	require.False(t, (*ReplayGrant)(nil).AllowsRoom("r"))
+}
+
 func TestAgentThreadGrantRoundTrip(t *testing.T) {
 	t.Parallel()
 

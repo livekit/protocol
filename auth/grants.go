@@ -170,6 +170,7 @@ type ClaimGrants struct {
 	Inference     *InferenceGrant     `json:"inference,omitempty"`
 	Observability *ObservabilityGrant `json:"observability,omitempty"`
 	AgentEndpoint *AgentEndpointGrant `json:"agentEndpoint,omitempty"`
+	Replay        *ReplayGrant        `json:"replay,omitempty"`
 	AgentThread   *AgentThreadGrant   `json:"agentThread,omitempty"`
 	AgentDatabase *AgentDatabaseGrant `json:"agentDatabase,omitempty"`
 	AgentStream   *AgentStreamGrant   `json:"agentStream,omitempty"`
@@ -221,6 +222,7 @@ func (c *ClaimGrants) Clone() *ClaimGrants {
 	clone.Inference = c.Inference.Clone()
 	clone.Observability = c.Observability.Clone()
 	clone.AgentEndpoint = c.AgentEndpoint.Clone()
+	clone.Replay = c.Replay.Clone()
 	clone.AgentThread = c.AgentThread.Clone()
 	clone.AgentDatabase = c.AgentDatabase.Clone()
 	clone.AgentStream = c.AgentStream.Clone()
@@ -248,6 +250,7 @@ func (c *ClaimGrants) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	e.AddObject("Inference", c.Inference)
 	e.AddObject("Observability", c.Observability)
 	e.AddObject("AgentEndpoint", c.AgentEndpoint)
+	e.AddObject("Replay", c.Replay)
 	e.AddObject("AgentThread", c.AgentThread)
 	e.AddObject("AgentDatabase", c.AgentDatabase)
 	e.AddObject("AgentStream", c.AgentStream)
@@ -787,6 +790,51 @@ func (s *AgentEndpointGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
 	e.AddBool("Call", s.Call)
 	e.AddString("AgentName", s.AgentName)
 	e.AddString("Deployment", s.Deployment)
+	return nil
+}
+
+// ------------------------------------------------------------------
+
+// ReplayGrant gives a token access to the replays of rooms. Each action has
+// its own flag, and no flag includes another: an export needs Read and Admin.
+type ReplayGrant struct {
+	// Read grants to list replays and to play one back into a room.
+	Read bool `json:"read,omitempty"`
+	// Write grants to record a room for replay.
+	Write bool `json:"write,omitempty"`
+	// Admin grants to delete a replay and, together with Read, to export one.
+	Admin bool `json:"admin,omitempty"`
+	// Room restricts the grant to the replays of one room, by room name; empty
+	// grants every room in the project.
+	Room string `json:"room,omitempty"`
+}
+
+// AllowsRoom reports whether the grant covers the replays of room. Matching is
+// exact and case-sensitive; an empty Room matches every room. It does not
+// check an action: the caller checks the flag of the action too.
+func (s *ReplayGrant) AllowsRoom(room string) bool {
+	return s != nil && (s.Room == "" || s.Room == room)
+}
+
+func (s *ReplayGrant) Clone() *ReplayGrant {
+	if s == nil {
+		return nil
+	}
+
+	clone := *s
+
+	return &clone
+}
+
+func (s *ReplayGrant) MarshalLogObject(e zapcore.ObjectEncoder) error {
+	if s == nil {
+		return nil
+	}
+
+	e.AddBool("Read", s.Read)
+	e.AddBool("Write", s.Write)
+	e.AddBool("Admin", s.Admin)
+	e.AddString("Room", s.Room)
 	return nil
 }
 
