@@ -432,8 +432,9 @@ type SimulationRun struct {
 	// The pipeline this run came from; unset when it did not come from one.
 	Ci *SimulationRun_CI `protobuf:"bytes,22,opt,name=ci,proto3,oneof" json:"ci,omitempty"`
 	// Absent when the run ran each scenario once and required it to pass.
-	Sampling      *SimulationRun_SamplingOptions `protobuf:"bytes,23,opt,name=sampling,proto3,oneof" json:"sampling,omitempty"`
-	PersonaModel  string                         `protobuf:"bytes,24,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
+	Sampling *SimulationRun_SamplingOptions `protobuf:"bytes,23,opt,name=sampling,proto3,oneof" json:"sampling,omitempty"`
+	// Default caller model for this run. Individual jobs can use a different model.
+	PersonaModel  string `protobuf:"bytes,24,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -643,7 +644,9 @@ type Scenario struct {
 	Userdata string `protobuf:"bytes,5,opt,name=userdata,proto3" json:"userdata,omitempty"`
 	// SCN_-prefixed guid. Stable across edits to label, instructions, or
 	// expectations, so runs of the same scenario can be correlated over time.
-	Id            string `protobuf:"bytes,6,opt,name=id,proto3" json:"id,omitempty"`
+	Id string `protobuf:"bytes,6,opt,name=id,proto3" json:"id,omitempty"`
+	// Overrides the scenario group's default caller model.
+	PersonaModel  string `protobuf:"bytes,7,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -720,6 +723,13 @@ func (x *Scenario) GetId() string {
 	return ""
 }
 
+func (x *Scenario) GetPersonaModel() string {
+	if x != nil {
+		return x.PersonaModel
+	}
+	return ""
+}
+
 // A named group of scenarios, mirroring a whole scenarios.yaml file.
 type ScenarioGroup struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
@@ -727,7 +737,9 @@ type ScenarioGroup struct {
 	Scenarios []*Scenario            `protobuf:"bytes,2,rep,name=scenarios,proto3" json:"scenarios,omitempty"`
 	// SCNG_-prefixed guid. Stable identity of the scenarios file, independent
 	// of its name.
-	Id            string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
+	Id string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
+	// Default caller model for scenarios that don't specify one.
+	PersonaModel  string `protobuf:"bytes,4,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -779,6 +791,13 @@ func (x *ScenarioGroup) GetScenarios() []*Scenario {
 func (x *ScenarioGroup) GetId() string {
 	if x != nil {
 		return x.Id
+	}
+	return ""
+}
+
+func (x *ScenarioGroup) GetPersonaModel() string {
+	if x != nil {
+		return x.PersonaModel
 	}
 	return ""
 }
@@ -999,6 +1018,8 @@ type SimulationRun_Job struct {
 	Sample int32 `protobuf:"varint,16,opt,name=sample,proto3" json:"sample,omitempty"`
 	// Set on a failed job whose cause is known; error stays the detail.
 	FailureReason SimulationRun_Job_FailureReason `protobuf:"varint,19,opt,name=failure_reason,json=failureReason,proto3,enum=livekit.SimulationRun_Job_FailureReason" json:"failure_reason,omitempty"`
+	// Model selected for this sample, including any scenario override.
+	PersonaModel  string `protobuf:"bytes,20,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1143,6 +1164,13 @@ func (x *SimulationRun_Job) GetFailureReason() SimulationRun_Job_FailureReason {
 		return x.FailureReason
 	}
 	return SimulationRun_Job_FAILURE_REASON_UNSPECIFIED
+}
+
+func (x *SimulationRun_Job) GetPersonaModel() string {
+	if x != nil {
+		return x.PersonaModel
+	}
+	return ""
 }
 
 type SimulationRun_JobMetrics struct {
@@ -2716,7 +2744,8 @@ type SimulationRun_Create_Request struct {
 	SipTrunkId string `protobuf:"bytes,16,opt,name=sip_trunk_id,json=sipTrunkId,proto3" json:"sip_trunk_id,omitempty"`
 	SipNumber  string `protobuf:"bytes,17,opt,name=sip_number,json=sipNumber,proto3" json:"sip_number,omitempty"`
 	// Named deployment of agent_name to dispatch to; empty is production.
-	Deployment    string `protobuf:"bytes,18,opt,name=deployment,proto3" json:"deployment,omitempty"`
+	Deployment string `protobuf:"bytes,18,opt,name=deployment,proto3" json:"deployment,omitempty"`
+	// When set, use this caller model for every scenario, overriding the file.
 	PersonaModel  string `protobuf:"bytes,19,opt,name=persona_model,json=personaModel,proto3" json:"persona_model,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3713,7 +3742,7 @@ const file_livekit_agent_simulation_proto_rawDesc = "" +
 	"\n" +
 	"suggestion\x18\x02 \x01(\tR\n" +
 	"suggestion\x12\x14\n" +
-	"\x05label\x18\x03 \x01(\tR\x05label\"\x83W\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label\"\xa8W\n" +
 	"\rSimulationRun\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3742,7 +3771,7 @@ const file_livekit_agent_simulation_proto_rawDesc = "" +
 	"issueCount\x88\x01\x01\x12.\n" +
 	"\x02ci\x18\x16 \x01(\v2\x19.livekit.SimulationRun.CIH\x01R\x02ci\x88\x01\x01\x12G\n" +
 	"\bsampling\x18\x17 \x01(\v2&.livekit.SimulationRun.SamplingOptionsH\x02R\bsampling\x88\x01\x01\x12#\n" +
-	"\rpersona_model\x18\x18 \x01(\tR\fpersonaModel\x1a\xb8\a\n" +
+	"\rpersona_model\x18\x18 \x01(\tR\fpersonaModel\x1a\xdd\a\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x129\n" +
 	"\x06status\x18\x02 \x01(\x0e2!.livekit.SimulationRun.Job.StatusR\x06status\x12\"\n" +
@@ -3762,7 +3791,8 @@ const file_livekit_agent_simulation_proto_rawDesc = "" +
 	"\vscenario_id\x18\x0f \x01(\tR\n" +
 	"scenarioId\x12\x16\n" +
 	"\x06sample\x18\x10 \x01(\x05R\x06sample\x12O\n" +
-	"\x0efailure_reason\x18\x13 \x01(\x0e2(.livekit.SimulationRun.Job.FailureReasonR\rfailureReason\x1a]\n" +
+	"\x0efailure_reason\x18\x13 \x01(\x0e2(.livekit.SimulationRun.Job.FailureReasonR\rfailureReason\x12#\n" +
+	"\rpersona_model\x18\x14 \x01(\tR\fpersonaModel\x1a]\n" +
 	"\x05Usage\x12(\n" +
 	"\x10text_turns_count\x18\x01 \x01(\x05R\x0etextTurnsCount\x12*\n" +
 	"\x11audio_turns_count\x18\x02 \x01(\x05R\x0faudioTurnsCount\"o\n" +
@@ -4105,14 +4135,15 @@ const file_livekit_agent_simulation_proto_rawDesc = "" +
 	"\x10STATUS_CANCELLED\x10\x06B\x0e\n" +
 	"\f_issue_countB\x05\n" +
 	"\x03_ciB\v\n" +
-	"\t_samplingJ\x04\b\b\x10\tR\asummary\"\xb5\x03\n" +
+	"\t_samplingJ\x04\b\b\x10\tR\asummary\"\xda\x03\n" +
 	"\bScenario\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12\"\n" +
 	"\finstructions\x18\x02 \x01(\tR\finstructions\x12-\n" +
 	"\x12agent_expectations\x18\x03 \x01(\tR\x11agentExpectations\x12/\n" +
 	"\x04tags\x18\x04 \x03(\v2\x1b.livekit.Scenario.TagsEntryR\x04tags\x12\x1a\n" +
 	"\buserdata\x18\x05 \x01(\tR\buserdata\x12\x0e\n" +
-	"\x02id\x18\x06 \x01(\tR\x02id\x1a\xa9\x01\n" +
+	"\x02id\x18\x06 \x01(\tR\x02id\x12#\n" +
+	"\rpersona_model\x18\a \x01(\tR\fpersonaModel\x1a\xa9\x01\n" +
 	"\x11CreateFromSession\x1aY\n" +
 	"\aRequest\x12\x1d\n" +
 	"\n" +
@@ -4123,11 +4154,12 @@ const file_livekit_agent_simulation_proto_rawDesc = "" +
 	"\bscenario\x18\x01 \x01(\v2\x11.livekit.ScenarioR\bscenario\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"d\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x89\x01\n" +
 	"\rScenarioGroup\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12/\n" +
 	"\tscenarios\x18\x02 \x03(\v2\x11.livekit.ScenarioR\tscenarios\x12\x0e\n" +
-	"\x02id\x18\x03 \x01(\tR\x02id\"\x99\x01\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\x12#\n" +
+	"\rpersona_model\x18\x04 \x01(\tR\fpersonaModel\"\x99\x01\n" +
 	"\x15SimulationImpairments\x12)\n" +
 	"\x10background_noise\x18\x01 \x01(\bR\x0fbackgroundNoise\x124\n" +
 	"\x16low_quality_microphone\x18\x02 \x01(\bR\x14lowQualityMicrophone\x12\x1f\n" +
