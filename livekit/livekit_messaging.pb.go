@@ -42,6 +42,10 @@ type MessagingChannel int32
 const (
 	MessagingChannel_MESSAGING_CHANNEL_UNSPECIFIED MessagingChannel = 0
 	MessagingChannel_MESSAGING_CHANNEL_SMS         MessagingChannel = 1
+	MessagingChannel_MESSAGING_CHANNEL_MMS         MessagingChannel = 2
+	MessagingChannel_MESSAGING_CHANNEL_RCS         MessagingChannel = 3
+	MessagingChannel_MESSAGING_CHANNEL_WHATSAPP    MessagingChannel = 4
+	MessagingChannel_MESSAGING_CHANNEL_MESSENGER   MessagingChannel = 5
 )
 
 // Enum value maps for MessagingChannel.
@@ -49,10 +53,18 @@ var (
 	MessagingChannel_name = map[int32]string{
 		0: "MESSAGING_CHANNEL_UNSPECIFIED",
 		1: "MESSAGING_CHANNEL_SMS",
+		2: "MESSAGING_CHANNEL_MMS",
+		3: "MESSAGING_CHANNEL_RCS",
+		4: "MESSAGING_CHANNEL_WHATSAPP",
+		5: "MESSAGING_CHANNEL_MESSENGER",
 	}
 	MessagingChannel_value = map[string]int32{
 		"MESSAGING_CHANNEL_UNSPECIFIED": 0,
 		"MESSAGING_CHANNEL_SMS":         1,
+		"MESSAGING_CHANNEL_MMS":         2,
+		"MESSAGING_CHANNEL_RCS":         3,
+		"MESSAGING_CHANNEL_WHATSAPP":    4,
+		"MESSAGING_CHANNEL_MESSENGER":   5,
 	}
 )
 
@@ -1539,9 +1551,12 @@ type SendMessageRequest struct {
 	To string `protobuf:"bytes,2,opt,name=to,proto3" json:"to,omitempty"`
 	// Number to send from. Optional when the trunk names a sender pool,
 	// like a Twilio Messaging Service. Overrides the pool when set.
-	From          string           `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
-	Body          string           `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
-	Channel       MessagingChannel `protobuf:"varint,5,opt,name=channel,proto3,enum=livekit.MessagingChannel" json:"channel,omitempty"`
+	From string `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
+	// A message needs a body or at least one media URL.
+	Body    string           `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
+	Channel MessagingChannel `protobuf:"varint,5,opt,name=channel,proto3,enum=livekit.MessagingChannel" json:"channel,omitempty"`
+	// URLs of the media to attach, 10 at most. Media on the SMS channel is an error.
+	MediaUrls     []string `protobuf:"bytes,6,rep,name=media_urls,json=mediaUrls,proto3" json:"media_urls,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1609,6 +1624,13 @@ func (x *SendMessageRequest) GetChannel() MessagingChannel {
 		return x.Channel
 	}
 	return MessagingChannel_MESSAGING_CHANNEL_UNSPECIFIED
+}
+
+func (x *SendMessageRequest) GetMediaUrls() []string {
+	if x != nil {
+		return x.MediaUrls
+	}
+	return nil
 }
 
 type SendMessageResponse struct {
@@ -1754,20 +1776,26 @@ const file_livekit_messaging_proto_rawDesc = "" +
 	"\"DeleteMessagingDispatchRuleRequest\x12W\n" +
 	"\x1amessaging_dispatch_rule_id\x18\x01 \x01(\tB\x1a\xbaP\x17messagingDispatchRuleIDR\x17messagingDispatchRuleId\"Y\n" +
 	"#DeleteMessagingDispatchRuleResponse\x122\n" +
-	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\xea\x01\n" +
+	"\x04rule\x18\x01 \x01(\v2\x1e.livekit.MessagingDispatchRuleR\x04rule\"\x8e\x02\n" +
 	"\x12SendMessageRequest\x12A\n" +
 	"\x12messaging_trunk_id\x18\x01 \x01(\tB\x13\xbaP\x10messagingTrunkIDR\x10messagingTrunkId\x12\x0e\n" +
 	"\x02to\x18\x02 \x01(\tR\x02to\x12\x12\n" +
 	"\x04from\x18\x03 \x01(\tR\x04from\x128\n" +
 	"\x04body\x18\x04 \x01(\tB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body\x123\n" +
-	"\achannel\x18\x05 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\"\x88\x01\n" +
+	"\achannel\x18\x05 \x01(\x0e2\x19.livekit.MessagingChannelR\achannel\x12\"\n" +
+	"\n" +
+	"media_urls\x18\x06 \x03(\tB\x03\xc0P\x01R\tmediaUrls\"\x88\x01\n" +
 	"\x13SendMessageResponse\x12+\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\tB\f\xbaP\tmessageIDR\tmessageId\x12D\n" +
-	"\x13provider_message_id\x18\x02 \x01(\tB\x14\xbaP\x11providerMessageIDR\x11providerMessageId*P\n" +
+	"\x13provider_message_id\x18\x02 \x01(\tB\x14\xbaP\x11providerMessageIDR\x11providerMessageId*\xc7\x01\n" +
 	"\x10MessagingChannel\x12!\n" +
 	"\x1dMESSAGING_CHANNEL_UNSPECIFIED\x10\x00\x12\x19\n" +
-	"\x15MESSAGING_CHANNEL_SMS\x10\x01*\xd2\x02\n" +
+	"\x15MESSAGING_CHANNEL_SMS\x10\x01\x12\x19\n" +
+	"\x15MESSAGING_CHANNEL_MMS\x10\x02\x12\x19\n" +
+	"\x15MESSAGING_CHANNEL_RCS\x10\x03\x12\x1e\n" +
+	"\x1aMESSAGING_CHANNEL_WHATSAPP\x10\x04\x12\x1f\n" +
+	"\x1bMESSAGING_CHANNEL_MESSENGER\x10\x05*\xd2\x02\n" +
 	"\rMessageStatus\x12\x1e\n" +
 	"\x1aMESSAGE_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17MESSAGE_STATUS_RECEIVED\x10\x01\x12\x1b\n" +
