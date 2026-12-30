@@ -129,7 +129,10 @@ func (t *CostTable) encoded(req encodedRequest, opts CostOptions) (Cost, bool) {
 	case req.GetWeb() != nil:
 		return t.web(req.GetWeb().GetAudioOnly()), true
 	case req.GetMedia() != nil:
-		return t.media(req.GetMedia(), req.GetPreset()), true
+		if CopiesTracks(req) {
+			return Cost{CPU: t.TrackCpuCost, Memory: t.TrackMemoryCost}, true
+		}
+		return t.media(req.GetMedia()), true
 	}
 	return t.unknown(), false
 }
@@ -154,10 +157,8 @@ func (t *CostTable) web(audioOnly bool) Cost {
 	return Cost{CPU: t.WebCpuCost, Memory: t.MemoryCost, Web: true}
 }
 
-func (t *CostTable) media(m *livekit.MediaSource, preset livekit.EncodingOptionsPreset) Cost {
+func (t *CostTable) media(m *livekit.MediaSource) Cost {
 	switch {
-	case preset == livekit.EncodingOptionsPreset_PASSTHROUGH:
-		return Cost{CPU: t.TrackCpuCost, Memory: t.TrackMemoryCost}
 	case m.GetVideos() != nil:
 		return Cost{CPU: t.videos(m.GetVideos()), Memory: t.MemoryCost}
 	case m.GetVideo() == nil && !capturesAudio(m.GetAudio()) && m.GetData() != nil:
@@ -192,6 +193,27 @@ func (t *CostTable) videos(v *livekit.VideoConfig) float64 {
 
 func (t *CostTable) unknown() Cost {
 	return Cost{Memory: t.MemoryCost}
+}
+
+// CopiesTracks reports whether a media request writes its tracks as received instead of
+// mixing or encoding them. The pipeline and the cost table must agree on it.
+func CopiesTracks(req interface {
+	GetMedia() *livekit.MediaSource
+	GetOutputs() []*livekit.Output
+	GetPreset() livekit.EncodingOptionsPreset
+}) bool {
+	if req.GetMedia() == nil {
+		return false
+	}
+	if req.GetPreset() == livekit.EncodingOptionsPreset_PASSTHROUGH {
+		return true
+	}
+	for _, o := range req.GetOutputs() {
+		if o.GetFile().GetFileType() == livekit.EncodedFileType_MCAP {
+			return true
+		}
+	}
+	return false
 }
 
 // UsesSDKSource reports whether a template request runs on the SDK source instead of Chrome.

@@ -63,6 +63,15 @@ func TestCostTableResolve(t *testing.T) {
 	videos := func(v *livekit.VideoConfig) *rpc.StartEgressRequest {
 		return media(&livekit.MediaSource{Video: &livekit.MediaSource_Videos{Videos: v}}, 0)
 	}
+	file := func(fileType livekit.EncodedFileType) []*livekit.Output {
+		return []*livekit.Output{{Config: &livekit.Output_File{File: &livekit.FileOutput{FileType: fileType}}}}
+	}
+	mediaFile := func(m *livekit.MediaSource, fileType livekit.EncodedFileType) *rpc.StartEgressRequest {
+		return v2(&livekit.StartEgressRequest{
+			Source:  &livekit.StartEgressRequest_Media{Media: m},
+			Outputs: file(fileType),
+		})
+	}
 	preset := func(p livekit.EncodingOptionsPreset) *livekit.RoomCompositeEgressRequest_Preset {
 		return &livekit.RoomCompositeEgressRequest_Preset{Preset: p}
 	}
@@ -270,6 +279,40 @@ func TestCostTableResolve(t *testing.T) {
 			name: "media videos capture all",
 			req:  videos(&livekit.VideoConfig{CaptureAll: true}),
 			cost: Cost{CPU: 4, Memory: 3},
+		},
+		{
+			name: "mcap of every video and audio track copies them",
+			req: mediaFile(&livekit.MediaSource{
+				Video: &livekit.MediaSource_Videos{Videos: &livekit.VideoConfig{CaptureAll: true}},
+				Audio: &livekit.AudioConfig{CaptureAll: true},
+			}, livekit.EncodedFileType_MCAP),
+			cost: Cost{CPU: 0.2, Memory: 0.75},
+		},
+		{
+			name: "mcap of one participant's video copies it",
+			req: mediaFile(&livekit.MediaSource{Video: &livekit.MediaSource_ParticipantVideo{
+				ParticipantVideo: &livekit.ParticipantVideo{Identity: "speaker"},
+			}}, livekit.EncodedFileType_MCAP),
+			cost: Cost{CPU: 0.2, Memory: 0.75},
+		},
+		{
+			name: "mp4 of one video track is transcoded",
+			req: mediaFile(&livekit.MediaSource{
+				Video: &livekit.MediaSource_VideoTrackId{VideoTrackId: "TR_video"},
+			}, livekit.EncodedFileType_MP4),
+			cost: Cost{CPU: 1.5, Memory: 3},
+		},
+		{
+			name: "replay mcap",
+			req: &rpc.StartEgressRequest{Request: &rpc.StartEgressRequest_Replay{
+				Replay: &livekit.ExportReplayRequest{
+					Source: &livekit.ExportReplayRequest_Media{Media: &livekit.MediaSource{
+						Video: &livekit.MediaSource_Videos{Videos: &livekit.VideoConfig{CaptureAll: true}},
+					}},
+					Outputs: file(livekit.EncodedFileType_MCAP),
+				},
+			}},
+			cost: Cost{CPU: 0.2, Memory: 0.75},
 		},
 		{
 			name: "replay audio only",
