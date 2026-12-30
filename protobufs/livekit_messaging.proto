@@ -262,7 +262,7 @@ message SendMessageRequest {
   ];
 
   MessagingChannel channel = 5;
-  // URLs of the media to attach. Media on the SMS channel is an error.
+  // URLs of the media to attach, 10 at most. Media on the SMS channel is an error.
   repeated string media_urls = 6 [(logger.sensitivity) = SENSITIVITY_PII];
 }
 

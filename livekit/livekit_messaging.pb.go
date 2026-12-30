@@ -1555,7 +1555,7 @@ type SendMessageRequest struct {
 	// A message needs a body or at least one media URL.
 	Body    string           `protobuf:"bytes,4,opt,name=body,proto3" json:"body,omitempty"`
 	Channel MessagingChannel `protobuf:"varint,5,opt,name=channel,proto3,enum=livekit.MessagingChannel" json:"channel,omitempty"`
-	// URLs of the media to attach. Media on the SMS channel is an error.
+	// URLs of the media to attach, 10 at most. Media on the SMS channel is an error.
 	MediaUrls     []string `protobuf:"bytes,6,rep,name=media_urls,json=mediaUrls,proto3" json:"media_urls,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
