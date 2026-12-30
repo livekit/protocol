@@ -46,6 +46,33 @@ message AgentThread {
     google.protobuf.Duration idle_ttl = 3;
   }
 
+  // Finds the thread that a key names, and creates it when there is none. A key
+  // names one thread in the project, so the call needs an AgentThreadGrant with
+  // all and read, and also create unless lookup_only is set.
+  message ResolveRequest {
+    // Such as "phone:+15551234567".
+    string key = 1 [(logger.sensitivity) = SENSITIVITY_PII];
+    // The new thread. Ignored when the key names a thread already.
+    CreateRequest create = 2;
+    // The data region of the new thread, such as "us". Unset takes the data
+    // region of the project, or the server default when the project has none.
+    // FailedPrecondition when threads can't be created in the region. A thread
+    // that exists stays in its region.
+    string data_region = 3;
+    // When true, no thread is created: NotFound when the key names none.
+    // create and data_region are ignored.
+    bool lookup_only = 4;
+  }
+
+  message ResolveResponse {
+    Thread thread = 1;
+    // False when the key named the thread already.
+    bool created = 2;
+    // The data region that holds the thread. When it isn't the region that
+    // answered, thread can carry only thread_id.
+    string data_region = 3;
+  }
+
   message GetRequest {
     string thread_id = 1 [(logger.name) = "threadID"];
   }
