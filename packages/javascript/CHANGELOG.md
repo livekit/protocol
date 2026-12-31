@@ -1,5 +1,19 @@
 # @livekit/protocol
 
+## 1.57.0
+
+### Patch Changes
+
+- Add AgentStreamGrant, access to durable streams by name or by a name prefix ending in "/", and AgentDB.Wire's Watch, a wait for a database's next durable commit, answered with Done. - [#2061](https://github.com/livekit/protocol/pull/2061) ([@madison-xu-410](https://github.com/madison-xu-410))
+- Add `keys` and `data_region` to `AgentThread.CreateRequest`, `data_region` to `AgentThread.Thread`, and the messages `AgentThread.GetOrCreateResponse` and `AgentThread.GetByKeyRequest`, to create and find a thread by a key. - [#2084](https://github.com/livekit/protocol/pull/2084) ([@chenghao-mou](https://github.com/chenghao-mou))
+- AgentDB.Wire: an exec, query or batch, or a column batch, of 1 KiB or more may travel as `zstd`, a zstd-compressed CompressedRequest or CompressedAnswer beside its request_id; the Hello and every other message never do. - [#2043](https://github.com/livekit/protocol/pull/2043) ([@theomonnom](https://github.com/theomonnom))
+- Add `data_stream_on_behalf_of_identity` and `data_stream_actual_sender_identity` to `DataPacket`, which the SFU sets (from server protocol 20) when an agent sends a packet on behalf of another participant - [#1965](https://github.com/livekit/protocol/pull/1965) ([@1egoman](https://github.com/1egoman))
+- Add `enable_thread_resolution` to `RoomAgentDispatch`: an inbound SIP call gives the agent the thread of the caller's phone number. An explicit thread ID still applies - [#2066](https://github.com/livekit/protocol/pull/2066) ([@chenghao-mou](https://github.com/chenghao-mou))
+- Record the Agents 1.7.0 renames of `lk.user_transcript` to `lk.pii.user_transcript` and `lk.response.text` to `lk.pii.response.text` in the semconv registry, so `RenamedKeys` / `RENAMED_KEYS`, `NormalizeKey` / `normalizeKey` and `AliasesFor` / `aliasesFor` cover them. - [#2041](https://github.com/livekit/protocol/pull/2041) ([@ocupe](https://github.com/ocupe))
+- Allow a default simulated caller model per scenario group and an override per scenario. - [#2069](https://github.com/livekit/protocol/pull/2069) ([@u9g](https://github.com/u9g))
+- Add `persona_model` to `SimulationRun.JobMetrics` to report the simulator model used in each job. - [#1976](https://github.com/livekit/protocol/pull/1976) ([@u9g](https://github.com/u9g))
+- Add `thread_ttl` to `RoomAgentDispatch`: the thread that `enable_thread_resolution` creates expires after this long with no activity - [#2066](https://github.com/livekit/protocol/pull/2066) ([@chenghao-mou](https://github.com/chenghao-mou))
+
 ## 1.56.0
 
 ### Minor Changes
