@@ -44,10 +44,35 @@ message AgentThread {
     map<string, string> attributes = 2 [(logger.sensitivity) = SENSITIVITY_PII];
     // Unset takes the server default.
     google.protobuf.Duration idle_ttl = 3;
+    // The keys that name the thread, such as "phone:+15551234567". A key names
+    // one thread in the project, so a request with keys needs an
+    // AgentThreadGrant with all. When a thread has the key already, CreateThread
+    // returns AlreadyExists, and GetOrCreateThread returns that thread and
+    // ignores the other fields. Optional for CreateThread, required for
+    // GetOrCreateThread. More than one key is InvalidArgument for now.
+    repeated string keys = 4 [(logger.sensitivity) = SENSITIVITY_PII];
+    // The data region of the new thread, such as "us". Unset takes the data
+    // region of the project, or the server default when the project has none.
+    // FailedPrecondition when threads can't be created in the region.
+    string data_region = 5;
+  }
+
+  // The answer of GetOrCreateThread, whose request is a CreateRequest.
+  message GetOrCreateResponse {
+    Thread thread = 1;
+    // False when the key named the thread already.
+    bool created = 2;
   }
 
   message GetRequest {
     string thread_id = 1 [(logger.name) = "threadID"];
+  }
+
+  // Finds the thread that a key names, in any data region. NotFound when the
+  // key names none. Needs an AgentThreadGrant with all and read.
+  message GetByKeyRequest {
+    // Such as "phone:+15551234567".
+    string key = 1 [(logger.sensitivity) = SENSITIVITY_PII];
   }
 
   // The threads of one scope, newest first.
@@ -118,6 +143,9 @@ message AgentThread {
     // database are deleted once it passes.
     google.protobuf.Timestamp expires_at = 6;
     google.protobuf.Duration idle_ttl = 7;
+    // The data region that holds the thread, such as "us". When the region that
+    // answered can't reach it, only thread_id and data_region are set.
+    string data_region = 8;
   }
 }
 
