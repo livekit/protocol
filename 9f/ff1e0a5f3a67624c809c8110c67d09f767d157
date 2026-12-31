@@ -1,0 +1,31 @@
+.changeset/agent-thread-resolve.md
+  s_87d1461589e6a8::t_965d12ec4bcad5 6
+livekit/agent/livekit_agent_thread.pb.go
+  s_5d619ca3c483de::t_f3fad082b1dbf8 244-255,311-330,335-336,342,346,348,360-361,365,367,372,374,379-381,386-387,393,397,399,411-412,416,418,423-428,433-434,440,444,446,458-459,463,465,941-945,1029-1035,1243-1244,1250-1253,1256-1257,1259,1262-1264,1301,1314-1316,1369-1394,1399-1419
+protobufs/agent/livekit_agent_thread.proto
+  s_87d1461589e6a8::t_abfc44f647c9e7 47-53,56-57,60-61,71-77,146-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9fff1e0a5f3a67624c809c8110c67d09f767d157",
+  "prompts": {},
+  "sessions": {
+    "s_5d619ca3c483de": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c775-be9e-7391-b17b-e6f5b1550f9b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    },
+    "s_87d1461589e6a8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a6a43ed1-e80b-4743-bc17-209ef6cc453b",
+        "model": "unknown"
+      },
+      "human_author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
