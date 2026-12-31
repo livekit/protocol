@@ -15,6 +15,7 @@
 package egress
 
 import (
+	"path"
 	"strings"
 
 	"google.golang.org/protobuf/proto"
@@ -171,8 +172,9 @@ func trackFilepath(filepath, trackID string) string {
 	if filepath == "" || strings.HasSuffix(filepath, "/") {
 		return filepath
 	}
-	if idx := strings.Index(filepath, "."); idx != -1 {
-		return filepath[:idx] + "-" + trackID + filepath[idx:]
+	dir, name := path.Split(filepath)
+	if idx := strings.Index(name, "."); idx != -1 {
+		return dir + name[:idx] + "-" + trackID + name[idx:]
 	}
 	return filepath + "-" + trackID
 }
