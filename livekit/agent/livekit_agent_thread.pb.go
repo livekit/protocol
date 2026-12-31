@@ -241,7 +241,18 @@ type AgentThread_CreateRequest struct {
 	Scope      string            `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	Attributes map[string]string `protobuf:"bytes,2,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Unset takes the server default.
-	IdleTtl       *durationpb.Duration `protobuf:"bytes,3,opt,name=idle_ttl,json=idleTtl,proto3" json:"idle_ttl,omitempty"`
+	IdleTtl *durationpb.Duration `protobuf:"bytes,3,opt,name=idle_ttl,json=idleTtl,proto3" json:"idle_ttl,omitempty"`
+	// The keys that name the thread, such as "phone:+15551234567". A key names
+	// one thread in the project, so a request with keys needs an
+	// AgentThreadGrant with all. When a thread has the key already, CreateThread
+	// returns AlreadyExists, and GetOrCreateThread returns that thread and
+	// ignores the other fields. Optional for CreateThread, required for
+	// GetOrCreateThread. More than one key is InvalidArgument for now.
+	Keys []string `protobuf:"bytes,4,rep,name=keys,proto3" json:"keys,omitempty"`
+	// The data region of the new thread, such as "us". Unset takes the data
+	// region of the project, or the server default when the project has none.
+	// FailedPrecondition when threads can't be created in the region.
+	DataRegion    string `protobuf:"bytes,5,opt,name=data_region,json=dataRegion,proto3" json:"data_region,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -297,112 +308,45 @@ func (x *AgentThread_CreateRequest) GetIdleTtl() *durationpb.Duration {
 	return nil
 }
 
-// Finds the thread that a key names, and creates it when there is none. A key
-// names one thread in the project, so the call needs an AgentThreadGrant with
-// all and read, and also create unless lookup_only is set.
-type AgentThread_ResolveRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// Such as "phone:+15551234567".
-	Key string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// The new thread. Ignored when the key names a thread already.
-	Create *AgentThread_CreateRequest `protobuf:"bytes,2,opt,name=create,proto3" json:"create,omitempty"`
-	// The data region of the new thread, such as "us". Unset takes the data
-	// region of the project, or the server default when the project has none.
-	// FailedPrecondition when threads can't be created in the region. A thread
-	// that exists stays in its region.
-	DataRegion string `protobuf:"bytes,3,opt,name=data_region,json=dataRegion,proto3" json:"data_region,omitempty"`
-	// When true, no thread is created: NotFound when the key names none.
-	// create and data_region are ignored.
-	LookupOnly    bool `protobuf:"varint,4,opt,name=lookup_only,json=lookupOnly,proto3" json:"lookup_only,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentThread_ResolveRequest) Reset() {
-	*x = AgentThread_ResolveRequest{}
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[3]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentThread_ResolveRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentThread_ResolveRequest) ProtoMessage() {}
-
-func (x *AgentThread_ResolveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[3]
+func (x *AgentThread_CreateRequest) GetKeys() []string {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentThread_ResolveRequest.ProtoReflect.Descriptor instead.
-func (*AgentThread_ResolveRequest) Descriptor() ([]byte, []int) {
-	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 1}
-}
-
-func (x *AgentThread_ResolveRequest) GetKey() string {
-	if x != nil {
-		return x.Key
-	}
-	return ""
-}
-
-func (x *AgentThread_ResolveRequest) GetCreate() *AgentThread_CreateRequest {
-	if x != nil {
-		return x.Create
+		return x.Keys
 	}
 	return nil
 }
 
-func (x *AgentThread_ResolveRequest) GetDataRegion() string {
+func (x *AgentThread_CreateRequest) GetDataRegion() string {
 	if x != nil {
 		return x.DataRegion
 	}
 	return ""
 }
 
-func (x *AgentThread_ResolveRequest) GetLookupOnly() bool {
-	if x != nil {
-		return x.LookupOnly
-	}
-	return false
-}
-
-type AgentThread_ResolveResponse struct {
+// The answer of GetOrCreateThread, whose request is a CreateRequest.
+type AgentThread_GetOrCreateResponse struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Thread *AgentThread_Thread    `protobuf:"bytes,1,opt,name=thread,proto3" json:"thread,omitempty"`
 	// False when the key named the thread already.
-	Created bool `protobuf:"varint,2,opt,name=created,proto3" json:"created,omitempty"`
-	// The data region that holds the thread. When it isn't the region that
-	// answered, thread can carry only thread_id.
-	DataRegion    string `protobuf:"bytes,3,opt,name=data_region,json=dataRegion,proto3" json:"data_region,omitempty"`
+	Created       bool `protobuf:"varint,2,opt,name=created,proto3" json:"created,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentThread_ResolveResponse) Reset() {
-	*x = AgentThread_ResolveResponse{}
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[4]
+func (x *AgentThread_GetOrCreateResponse) Reset() {
+	*x = AgentThread_GetOrCreateResponse{}
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentThread_ResolveResponse) String() string {
+func (x *AgentThread_GetOrCreateResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentThread_ResolveResponse) ProtoMessage() {}
+func (*AgentThread_GetOrCreateResponse) ProtoMessage() {}
 
-func (x *AgentThread_ResolveResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[4]
+func (x *AgentThread_GetOrCreateResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -413,30 +357,23 @@ func (x *AgentThread_ResolveResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentThread_ResolveResponse.ProtoReflect.Descriptor instead.
-func (*AgentThread_ResolveResponse) Descriptor() ([]byte, []int) {
-	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 2}
+// Deprecated: Use AgentThread_GetOrCreateResponse.ProtoReflect.Descriptor instead.
+func (*AgentThread_GetOrCreateResponse) Descriptor() ([]byte, []int) {
+	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 1}
 }
 
-func (x *AgentThread_ResolveResponse) GetThread() *AgentThread_Thread {
+func (x *AgentThread_GetOrCreateResponse) GetThread() *AgentThread_Thread {
 	if x != nil {
 		return x.Thread
 	}
 	return nil
 }
 
-func (x *AgentThread_ResolveResponse) GetCreated() bool {
+func (x *AgentThread_GetOrCreateResponse) GetCreated() bool {
 	if x != nil {
 		return x.Created
 	}
 	return false
-}
-
-func (x *AgentThread_ResolveResponse) GetDataRegion() string {
-	if x != nil {
-		return x.DataRegion
-	}
-	return ""
 }
 
 type AgentThread_GetRequest struct {
@@ -448,7 +385,7 @@ type AgentThread_GetRequest struct {
 
 func (x *AgentThread_GetRequest) Reset() {
 	*x = AgentThread_GetRequest{}
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[5]
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -460,7 +397,7 @@ func (x *AgentThread_GetRequest) String() string {
 func (*AgentThread_GetRequest) ProtoMessage() {}
 
 func (x *AgentThread_GetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agent_livekit_agent_thread_proto_msgTypes[5]
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -473,12 +410,59 @@ func (x *AgentThread_GetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentThread_GetRequest.ProtoReflect.Descriptor instead.
 func (*AgentThread_GetRequest) Descriptor() ([]byte, []int) {
-	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 3}
+	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 2}
 }
 
 func (x *AgentThread_GetRequest) GetThreadId() string {
 	if x != nil {
 		return x.ThreadId
+	}
+	return ""
+}
+
+// Finds the thread that a key names, in any data region. NotFound when the
+// key names none. Needs an AgentThreadGrant with all and read.
+type AgentThread_GetByKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Such as "phone:+15551234567".
+	Key           string `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentThread_GetByKeyRequest) Reset() {
+	*x = AgentThread_GetByKeyRequest{}
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentThread_GetByKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentThread_GetByKeyRequest) ProtoMessage() {}
+
+func (x *AgentThread_GetByKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agent_livekit_agent_thread_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentThread_GetByKeyRequest.ProtoReflect.Descriptor instead.
+func (*AgentThread_GetByKeyRequest) Descriptor() ([]byte, []int) {
+	return file_agent_livekit_agent_thread_proto_rawDescGZIP(), []int{0, 3}
+}
+
+func (x *AgentThread_GetByKeyRequest) GetKey() string {
+	if x != nil {
+		return x.Key
 	}
 	return ""
 }
@@ -954,8 +938,11 @@ type AgentThread_Thread struct {
 	LastActive *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=last_active,json=lastActive,proto3" json:"last_active,omitempty"`
 	// last_active + idle_ttl; every update pushes it out. The thread and its
 	// database are deleted once it passes.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	IdleTtl       *durationpb.Duration   `protobuf:"bytes,7,opt,name=idle_ttl,json=idleTtl,proto3" json:"idle_ttl,omitempty"`
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	IdleTtl   *durationpb.Duration   `protobuf:"bytes,7,opt,name=idle_ttl,json=idleTtl,proto3" json:"idle_ttl,omitempty"`
+	// The data region that holds the thread, such as "us". When the region that
+	// answered can't reach it, only thread_id and data_region are set.
+	DataRegion    string `protobuf:"bytes,8,opt,name=data_region,json=dataRegion,proto3" json:"data_region,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1037,6 +1024,13 @@ func (x *AgentThread_Thread) GetIdleTtl() *durationpb.Duration {
 		return x.IdleTtl
 	}
 	return nil
+}
+
+func (x *AgentThread_Thread) GetDataRegion() string {
+	if x != nil {
+		return x.DataRegion
+	}
+	return ""
 }
 
 // A thread's tasks, oldest first.
@@ -1246,32 +1240,28 @@ var File_agent_livekit_agent_thread_proto protoreflect.FileDescriptor
 
 const file_agent_livekit_agent_thread_proto_rawDesc = "" +
 	"\n" +
-	" agent/livekit_agent_thread.proto\x12\rlivekit.agent\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a!agent/livekit_agent_session.proto\x1a\x14logger/options.proto\"\xa0\x11\n" +
-	"\vAgentThread\x1a\xfe\x01\n" +
+	" agent/livekit_agent_thread.proto\x12\rlivekit.agent\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a!agent/livekit_agent_session.proto\x1a\x14logger/options.proto\"\xd9\x10\n" +
+	"\vAgentThread\x1a\xb8\x02\n" +
 	"\rCreateRequest\x12\x19\n" +
 	"\x05scope\x18\x01 \x01(\tB\x03\xc0P\x01R\x05scope\x12]\n" +
 	"\n" +
 	"attributes\x18\x02 \x03(\v28.livekit.agent.AgentThread.CreateRequest.AttributesEntryB\x03\xc0P\x01R\n" +
 	"attributes\x124\n" +
-	"\bidle_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\aidleTtl\x1a=\n" +
+	"\bidle_ttl\x18\x03 \x01(\v2\x19.google.protobuf.DurationR\aidleTtl\x12\x17\n" +
+	"\x04keys\x18\x04 \x03(\tB\x03\xc0P\x01R\x04keys\x12\x1f\n" +
+	"\vdata_region\x18\x05 \x01(\tR\n" +
+	"dataRegion\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a\xab\x01\n" +
-	"\x0eResolveRequest\x12\x15\n" +
-	"\x03key\x18\x01 \x01(\tB\x03\xc0P\x01R\x03key\x12@\n" +
-	"\x06create\x18\x02 \x01(\v2(.livekit.agent.AgentThread.CreateRequestR\x06create\x12\x1f\n" +
-	"\vdata_region\x18\x03 \x01(\tR\n" +
-	"dataRegion\x12\x1f\n" +
-	"\vlookup_only\x18\x04 \x01(\bR\n" +
-	"lookupOnly\x1a\x87\x01\n" +
-	"\x0fResolveResponse\x129\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aj\n" +
+	"\x13GetOrCreateResponse\x129\n" +
 	"\x06thread\x18\x01 \x01(\v2!.livekit.agent.AgentThread.ThreadR\x06thread\x12\x18\n" +
-	"\acreated\x18\x02 \x01(\bR\acreated\x12\x1f\n" +
-	"\vdata_region\x18\x03 \x01(\tR\n" +
-	"dataRegion\x1a6\n" +
+	"\acreated\x18\x02 \x01(\bR\acreated\x1a6\n" +
 	"\n" +
 	"GetRequest\x12(\n" +
-	"\tthread_id\x18\x01 \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x1a]\n" +
+	"\tthread_id\x18\x01 \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x1a(\n" +
+	"\x0fGetByKeyRequest\x12\x15\n" +
+	"\x03key\x18\x01 \x01(\tB\x03\xc0P\x01R\x03key\x1a]\n" +
 	"\vListRequest\x12\x19\n" +
 	"\x05scope\x18\x01 \x01(\tB\x03\xc0P\x01R\x05scope\x12\x1d\n" +
 	"\n" +
@@ -1308,7 +1298,7 @@ const file_agent_livekit_agent_thread_proto_rawDesc = "" +
 	"\x03seq\x18\x02 \x01(\x03R\x03seq\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x03 \x01(\tR\tmessageId\x12<\n" +
-	"\x04item\x18\x04 \x01(\v2#.livekit.agent.ChatContext.ChatItemB\x03\xc0P\x01R\x04item\x1a\xcd\x03\n" +
+	"\x04item\x18\x04 \x01(\v2#.livekit.agent.ChatContext.ChatItemB\x03\xc0P\x01R\x04item\x1a\xee\x03\n" +
 	"\x06Thread\x12(\n" +
 	"\tthread_id\x18\x01 \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x12\x19\n" +
 	"\x05scope\x18\x02 \x01(\tB\x03\xc0P\x01R\x05scope\x12V\n" +
@@ -1321,7 +1311,9 @@ const file_agent_livekit_agent_thread_proto_rawDesc = "" +
 	"lastActive\x129\n" +
 	"\n" +
 	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x124\n" +
-	"\bidle_ttl\x18\a \x01(\v2\x19.google.protobuf.DurationR\aidleTtl\x1a=\n" +
+	"\bidle_ttl\x18\a \x01(\v2\x19.google.protobuf.DurationR\aidleTtl\x12\x1f\n" +
+	"\vdata_region\x18\b \x01(\tR\n" +
+	"dataRegion\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"P\n" +
@@ -1374,58 +1366,57 @@ func file_agent_livekit_agent_thread_proto_rawDescGZIP() []byte {
 var file_agent_livekit_agent_thread_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_agent_livekit_agent_thread_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_agent_livekit_agent_thread_proto_goTypes = []any{
-	(AgentThread_SortOrder)(0),           // 0: livekit.agent.AgentThread.SortOrder
-	(AgentTask_Status)(0),                // 1: livekit.agent.AgentTask.Status
-	(*AgentThread)(nil),                  // 2: livekit.agent.AgentThread
-	(*AgentTask)(nil),                    // 3: livekit.agent.AgentTask
-	(*AgentThread_CreateRequest)(nil),    // 4: livekit.agent.AgentThread.CreateRequest
-	(*AgentThread_ResolveRequest)(nil),   // 5: livekit.agent.AgentThread.ResolveRequest
-	(*AgentThread_ResolveResponse)(nil),  // 6: livekit.agent.AgentThread.ResolveResponse
-	(*AgentThread_GetRequest)(nil),       // 7: livekit.agent.AgentThread.GetRequest
-	(*AgentThread_ListRequest)(nil),      // 8: livekit.agent.AgentThread.ListRequest
-	(*AgentThread_ListResponse)(nil),     // 9: livekit.agent.AgentThread.ListResponse
-	(*AgentThread_UpdateRequest)(nil),    // 10: livekit.agent.AgentThread.UpdateRequest
-	(*AgentThread_DeleteRequest)(nil),    // 11: livekit.agent.AgentThread.DeleteRequest
-	(*AgentThread_DeleteResponse)(nil),   // 12: livekit.agent.AgentThread.DeleteResponse
-	(*AgentThread_GetItemsRequest)(nil),  // 13: livekit.agent.AgentThread.GetItemsRequest
-	(*AgentThread_GetItemsResponse)(nil), // 14: livekit.agent.AgentThread.GetItemsResponse
-	(*AgentThread_Item)(nil),             // 15: livekit.agent.AgentThread.Item
-	(*AgentThread_Thread)(nil),           // 16: livekit.agent.AgentThread.Thread
-	nil,                                  // 17: livekit.agent.AgentThread.CreateRequest.AttributesEntry
-	nil,                                  // 18: livekit.agent.AgentThread.UpdateRequest.AttributesEntry
-	nil,                                  // 19: livekit.agent.AgentThread.Thread.AttributesEntry
-	(*AgentTask_GetTasksRequest)(nil),    // 20: livekit.agent.AgentTask.GetTasksRequest
-	(*AgentTask_GetTasksResponse)(nil),   // 21: livekit.agent.AgentTask.GetTasksResponse
-	(*AgentTask_Task)(nil),               // 22: livekit.agent.AgentTask.Task
-	(*durationpb.Duration)(nil),          // 23: google.protobuf.Duration
-	(*ChatContext_ChatItem)(nil),         // 24: livekit.agent.ChatContext.ChatItem
-	(*timestamppb.Timestamp)(nil),        // 25: google.protobuf.Timestamp
+	(AgentThread_SortOrder)(0),              // 0: livekit.agent.AgentThread.SortOrder
+	(AgentTask_Status)(0),                   // 1: livekit.agent.AgentTask.Status
+	(*AgentThread)(nil),                     // 2: livekit.agent.AgentThread
+	(*AgentTask)(nil),                       // 3: livekit.agent.AgentTask
+	(*AgentThread_CreateRequest)(nil),       // 4: livekit.agent.AgentThread.CreateRequest
+	(*AgentThread_GetOrCreateResponse)(nil), // 5: livekit.agent.AgentThread.GetOrCreateResponse
+	(*AgentThread_GetRequest)(nil),          // 6: livekit.agent.AgentThread.GetRequest
+	(*AgentThread_GetByKeyRequest)(nil),     // 7: livekit.agent.AgentThread.GetByKeyRequest
+	(*AgentThread_ListRequest)(nil),         // 8: livekit.agent.AgentThread.ListRequest
+	(*AgentThread_ListResponse)(nil),        // 9: livekit.agent.AgentThread.ListResponse
+	(*AgentThread_UpdateRequest)(nil),       // 10: livekit.agent.AgentThread.UpdateRequest
+	(*AgentThread_DeleteRequest)(nil),       // 11: livekit.agent.AgentThread.DeleteRequest
+	(*AgentThread_DeleteResponse)(nil),      // 12: livekit.agent.AgentThread.DeleteResponse
+	(*AgentThread_GetItemsRequest)(nil),     // 13: livekit.agent.AgentThread.GetItemsRequest
+	(*AgentThread_GetItemsResponse)(nil),    // 14: livekit.agent.AgentThread.GetItemsResponse
+	(*AgentThread_Item)(nil),                // 15: livekit.agent.AgentThread.Item
+	(*AgentThread_Thread)(nil),              // 16: livekit.agent.AgentThread.Thread
+	nil,                                     // 17: livekit.agent.AgentThread.CreateRequest.AttributesEntry
+	nil,                                     // 18: livekit.agent.AgentThread.UpdateRequest.AttributesEntry
+	nil,                                     // 19: livekit.agent.AgentThread.Thread.AttributesEntry
+	(*AgentTask_GetTasksRequest)(nil),       // 20: livekit.agent.AgentTask.GetTasksRequest
+	(*AgentTask_GetTasksResponse)(nil),      // 21: livekit.agent.AgentTask.GetTasksResponse
+	(*AgentTask_Task)(nil),                  // 22: livekit.agent.AgentTask.Task
+	(*durationpb.Duration)(nil),             // 23: google.protobuf.Duration
+	(*ChatContext_ChatItem)(nil),            // 24: livekit.agent.ChatContext.ChatItem
+	(*timestamppb.Timestamp)(nil),           // 25: google.protobuf.Timestamp
 }
 var file_agent_livekit_agent_thread_proto_depIdxs = []int32{
 	17, // 0: livekit.agent.AgentThread.CreateRequest.attributes:type_name -> livekit.agent.AgentThread.CreateRequest.AttributesEntry
 	23, // 1: livekit.agent.AgentThread.CreateRequest.idle_ttl:type_name -> google.protobuf.Duration
-	4,  // 2: livekit.agent.AgentThread.ResolveRequest.create:type_name -> livekit.agent.AgentThread.CreateRequest
-	16, // 3: livekit.agent.AgentThread.ResolveResponse.thread:type_name -> livekit.agent.AgentThread.Thread
-	16, // 4: livekit.agent.AgentThread.ListResponse.threads:type_name -> livekit.agent.AgentThread.Thread
-	18, // 5: livekit.agent.AgentThread.UpdateRequest.attributes:type_name -> livekit.agent.AgentThread.UpdateRequest.AttributesEntry
-	23, // 6: livekit.agent.AgentThread.UpdateRequest.idle_ttl:type_name -> google.protobuf.Duration
-	0,  // 7: livekit.agent.AgentThread.GetItemsRequest.sort_order:type_name -> livekit.agent.AgentThread.SortOrder
-	15, // 8: livekit.agent.AgentThread.GetItemsResponse.items:type_name -> livekit.agent.AgentThread.Item
-	24, // 9: livekit.agent.AgentThread.Item.item:type_name -> livekit.agent.ChatContext.ChatItem
-	19, // 10: livekit.agent.AgentThread.Thread.attributes:type_name -> livekit.agent.AgentThread.Thread.AttributesEntry
-	25, // 11: livekit.agent.AgentThread.Thread.created_at:type_name -> google.protobuf.Timestamp
-	25, // 12: livekit.agent.AgentThread.Thread.last_active:type_name -> google.protobuf.Timestamp
-	25, // 13: livekit.agent.AgentThread.Thread.expires_at:type_name -> google.protobuf.Timestamp
-	23, // 14: livekit.agent.AgentThread.Thread.idle_ttl:type_name -> google.protobuf.Duration
-	1,  // 15: livekit.agent.AgentTask.GetTasksRequest.status:type_name -> livekit.agent.AgentTask.Status
-	22, // 16: livekit.agent.AgentTask.GetTasksResponse.tasks:type_name -> livekit.agent.AgentTask.Task
-	1,  // 17: livekit.agent.AgentTask.Task.status:type_name -> livekit.agent.AgentTask.Status
-	25, // 18: livekit.agent.AgentTask.Task.updated_at:type_name -> google.protobuf.Timestamp
-	19, // [19:19] is the sub-list for method output_type
-	19, // [19:19] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	16, // 2: livekit.agent.AgentThread.GetOrCreateResponse.thread:type_name -> livekit.agent.AgentThread.Thread
+	16, // 3: livekit.agent.AgentThread.ListResponse.threads:type_name -> livekit.agent.AgentThread.Thread
+	18, // 4: livekit.agent.AgentThread.UpdateRequest.attributes:type_name -> livekit.agent.AgentThread.UpdateRequest.AttributesEntry
+	23, // 5: livekit.agent.AgentThread.UpdateRequest.idle_ttl:type_name -> google.protobuf.Duration
+	0,  // 6: livekit.agent.AgentThread.GetItemsRequest.sort_order:type_name -> livekit.agent.AgentThread.SortOrder
+	15, // 7: livekit.agent.AgentThread.GetItemsResponse.items:type_name -> livekit.agent.AgentThread.Item
+	24, // 8: livekit.agent.AgentThread.Item.item:type_name -> livekit.agent.ChatContext.ChatItem
+	19, // 9: livekit.agent.AgentThread.Thread.attributes:type_name -> livekit.agent.AgentThread.Thread.AttributesEntry
+	25, // 10: livekit.agent.AgentThread.Thread.created_at:type_name -> google.protobuf.Timestamp
+	25, // 11: livekit.agent.AgentThread.Thread.last_active:type_name -> google.protobuf.Timestamp
+	25, // 12: livekit.agent.AgentThread.Thread.expires_at:type_name -> google.protobuf.Timestamp
+	23, // 13: livekit.agent.AgentThread.Thread.idle_ttl:type_name -> google.protobuf.Duration
+	1,  // 14: livekit.agent.AgentTask.GetTasksRequest.status:type_name -> livekit.agent.AgentTask.Status
+	22, // 15: livekit.agent.AgentTask.GetTasksResponse.tasks:type_name -> livekit.agent.AgentTask.Task
+	1,  // 16: livekit.agent.AgentTask.Task.status:type_name -> livekit.agent.AgentTask.Status
+	25, // 17: livekit.agent.AgentTask.Task.updated_at:type_name -> google.protobuf.Timestamp
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_agent_livekit_agent_thread_proto_init() }
