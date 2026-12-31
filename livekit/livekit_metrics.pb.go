@@ -470,8 +470,16 @@ type MetricsRecordingHeader struct {
 	// evalschema/session-summary.schema.json in livekit/cloud-protocol. The collector
 	// stores it without reading individual keys.
 	SessionSummary string `protobuf:"bytes,11,opt,name=session_summary,json=sessionSummary,proto3" json:"session_summary,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) of the recorded session.
+	// A text run has no room and no job: it leaves room_id empty and is identified by thread_id
+	// and run_id, both required then.
+	ThreadId string `protobuf:"bytes,12,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	// The channel the session ran on, such as "voice", "sms" or a name the application chose.
+	Channel string `protobuf:"bytes,13,opt,name=channel,proto3" json:"channel,omitempty"`
+	// The text run this recording is of, unique for each upload. Empty for a session in a room.
+	RunId         string `protobuf:"bytes,14,opt,name=run_id,json=runId,proto3" json:"run_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MetricsRecordingHeader) Reset() {
@@ -574,6 +582,27 @@ func (x *MetricsRecordingHeader) GetSessionSummary() string {
 	return ""
 }
 
+func (x *MetricsRecordingHeader) GetThreadId() string {
+	if x != nil {
+		return x.ThreadId
+	}
+	return ""
+}
+
+func (x *MetricsRecordingHeader) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *MetricsRecordingHeader) GetRunId() string {
+	if x != nil {
+		return x.RunId
+	}
+	return ""
+}
+
 var File_livekit_metrics_proto protoreflect.FileDescriptor
 
 const file_livekit_metrics_proto_rawDesc = "" +
@@ -607,7 +636,7 @@ const file_livekit_metrics_proto_rawDesc = "" +
 	"\bmetadata\x18\b \x01(\tR\bmetadata\x12\x10\n" +
 	"\x03rid\x18\t \x01(\rR\x03ridB\x13\n" +
 	"\x11_end_timestamp_msB\x1b\n" +
-	"\x19_normalized_end_timestamp\"\x8e\x04\n" +
+	"\x19_normalized_end_timestamp\"\xf3\x04\n" +
 	"\x16MetricsRecordingHeader\x12\"\n" +
 	"\aroom_id\x18\x01 \x01(\tB\t\xbaP\x06roomIDR\x06roomId\x12\x1a\n" +
 	"\bduration\x18\x03 \x01(\x04R\bduration\x129\n" +
@@ -620,7 +649,10 @@ const file_livekit_metrics_proto_rawDesc = "" +
 	"\tsimulated\x18\t \x01(\bR\tsimulated\x12+\n" +
 	"\x11redaction_enabled\x18\n" +
 	" \x01(\bR\x10redactionEnabled\x12'\n" +
-	"\x0fsession_summary\x18\v \x01(\tR\x0esessionSummary\x1a;\n" +
+	"\x0fsession_summary\x18\v \x01(\tR\x0esessionSummary\x12(\n" +
+	"\tthread_id\x18\f \x01(\tB\v\xbaP\bthreadIDR\bthreadId\x12\x18\n" +
+	"\achannel\x18\r \x01(\tR\achannel\x12\x1f\n" +
+	"\x06run_id\x18\x0e \x01(\tB\b\xbaP\x05runIDR\x05runId\x1a;\n" +
 	"\rRoomTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x02\x10\x03*\x81\a\n" +

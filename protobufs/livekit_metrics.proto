@@ -104,4 +104,12 @@ message MetricsRecordingHeader {
   // evalschema/session-summary.schema.json in livekit/cloud-protocol. The collector
   // stores it without reading individual keys.
   string session_summary = 11;
+  // The agent thread (an AT_ id, see agent/livekit_agent_thread.proto) of the recorded session.
+  // A text run has no room and no job: it leaves room_id empty and is identified by thread_id
+  // and run_id, both required then.
+  string thread_id = 12 [(logger.name) = "threadID"];
+  // The channel the session ran on, such as "voice", "sms" or a name the application chose.
+  string channel = 13;
+  // The text run this recording is of, unique for each upload. Empty for a session in a room.
+  string run_id = 14 [(logger.name) = "runID"];
 }
