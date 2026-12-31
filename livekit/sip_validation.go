@@ -149,10 +149,11 @@ func init() {
 	headerValuesCharacters.AddUTF8()
 }
 
-// maxHeaderValueLength caps a single SIP header value. It is not an RFC limit
-// (RFC 3261 §7.1 bounds the message, not headers), but guards against abusive
-// or oversized values. Set above carriers' real-world maximums — Twilio's
-// X-Twilio-CallToken exceeds 1 KB — and well below the 8 KB UDP datagram bound.
+// maxHeaderValueLength caps a single SIP header value. It is a local policy
+// limit, not an RFC one: RFC 3261 does not bound individual header values. It
+// guards against abusive or oversized values while leaving room for carrier
+// headers that exceed 1 KB, such as Twilio's X-Twilio-CallToken. The exact
+// figure is a judgment call, not a measured maximum.
 const maxHeaderValueLength = 4096
 
 // Required headers for SIP requests per RFC 3261 Section 8.1.1
@@ -263,11 +264,11 @@ func ValidateHeaderValueResult(name, value string) ValidationResult {
 		return ValidationResult{}
 	}
 
-	// RFC 3261 caps the whole message (8 KB per §7.1 when UDP), not individual
-	// header values. Carriers do exceed 1 KB on a single header — e.g. Twilio's
+	// RFC 3261 does not bound individual header values, so this is a local cap.
+	// Carriers do exceed 1 KB on a single header — e.g. Twilio's
 	// X-Twilio-CallToken carries an Immutable Call Forwarding token with
-	// SHAKEN/STIR + DIV PASSporTs that must be forwarded unchanged. 4096 keeps
-	// a single header from dominating a datagram while tolerating those.
+	// SHAKEN/STIR + DIV PASSporTs that must be forwarded unchanged — so the
+	// limit is set above that to tolerate them.
 	if len(value) > maxHeaderValueLength {
 		return ValidationFailure(fmt.Errorf("header %s: value too long (max %d characters)", name, maxHeaderValueLength))
 	}
