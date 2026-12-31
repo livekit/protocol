@@ -1,0 +1,18 @@
+.changeset/recording-header-thread.md
+  h_a827ab16c3c189 1-6
+livekit/livekit_metrics.pb.go
+  h_a827ab16c3c189 473-482,585-605,639,652-655
+protobufs/livekit_metrics.proto
+  h_a827ab16c3c189 107-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b5148074437eb0e9ad5e704c93a29e95e1ade75d",
+  "prompts": {},
+  "humans": {
+    "h_a827ab16c3c189": {
+      "author": "Chenghao Mou <chenghao.mou@livekit.io>"
+    }
+  }
+}
