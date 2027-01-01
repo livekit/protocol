@@ -131,15 +131,15 @@ func checkOutputForCredentials(output any) error {
 			return ErrSensitiveCredentials
 		}
 	case *livekit.EncodedFileOutput_Azure:
-		if msg.Azure.AccountKey != "" {
+		if msg.Azure.AccountKey != "" || msg.Azure.SasToken != "" {
 			return ErrSensitiveCredentials
 		}
 	case *livekit.SegmentedFileOutput_Azure:
-		if msg.Azure.AccountKey != "" {
+		if msg.Azure.AccountKey != "" || msg.Azure.SasToken != "" {
 			return ErrSensitiveCredentials
 		}
 	case *livekit.AutoTrackEgress_Azure:
-		if msg.Azure.AccountKey != "" {
+		if msg.Azure.AccountKey != "" || msg.Azure.SasToken != "" {
 			return ErrSensitiveCredentials
 		}
 	case *livekit.EncodedFileOutput_AliOSS:
