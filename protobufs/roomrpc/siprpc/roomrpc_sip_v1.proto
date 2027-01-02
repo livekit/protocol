@@ -20,12 +20,15 @@ option csharp_namespace = "LiveKit.Proto.RoomRPC.SIP";
 option ruby_package = "LiveKit::Proto::RoomRPC::SIP";
 
 import "logger/options.proto";
+import "livekit_sip.proto";
 
 service SIPParticipantV1 {
   // RPC: lk.sip.GetRemoteHeaders
   rpc GetRemoteHeaders(GetRemoteHeadersV1Request) returns (GetRemoteHeadersV1Response);
   // RPC: lk.sip.EndCall
   rpc EndCall(EndCallV1Request) returns (EndCallV1Response);
+  // RPC: lk.sip.SendInfo
+  rpc SendInfo(SendInfoV1Request) returns (SendInfoV1Response);
 }
 
 message GetRemoteHeadersV1Request {
@@ -46,3 +49,36 @@ message EndCallV1Request {
   ];
 }
 message EndCallV1Response {}
+
+message SendInfoV1Request {
+  // Content-Type of the INFO body, for example "application/json" or
+  // "application/dtmf-relay". Required, since an INFO without a Content-Type
+  // carries no interpretable payload (RFC 2976).
+  string content_type = 1;
+  // Body of the INFO request, up to 64 KiB. May be empty.
+  bytes body = 2 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+  // Extra headers to send on the INFO request. Dialog headers (Via, Route,
+  // Record-Route, From, To, Call-ID, CSeq, Contact, Max-Forwards) and content
+  // headers (Content-Type, Content-Length) are built by the service and are
+  // rejected here. See livekit/sip#740.
+  map<string,string> headers = 3 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+}
+message SendInfoV1Response {
+  // Final SIP status the peer returned for the INFO transaction. Non-2xx
+  // statuses are reported here rather than as an RPC error; the RPC fails only
+  // when the INFO could not be sent or got no final response.
+  SIPStatusCode status_code = 1;
+  // Reason phrase of the final response.
+  string reason = 2;
+  // Body of the final response, if any, truncated to 64 KiB.
+  bytes body = 3 [
+    (logger.sensitivity) = SENSITIVITY_PII,
+    (logger.redact_format) = "<redacted ({{ .Size }} bytes)>"
+  ];
+}

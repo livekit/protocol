@@ -21,6 +21,7 @@
 package siprpc
 
 import (
+	livekit "github.com/livekit/protocol/livekit"
 	_ "github.com/livekit/protocol/livekit/logger"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -212,11 +213,144 @@ func (*EndCallV1Response) Descriptor() ([]byte, []int) {
 	return file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescGZIP(), []int{3}
 }
 
+type SendInfoV1Request struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Content-Type of the INFO body, for example "application/json" or
+	// "application/dtmf-relay". Required, since an INFO without a Content-Type
+	// carries no interpretable payload (RFC 2976).
+	ContentType string `protobuf:"bytes,1,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	// Body of the INFO request, up to 64 KiB. May be empty.
+	Body []byte `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
+	// Extra headers to send on the INFO request. Dialog headers (Via, Route,
+	// Record-Route, From, To, Call-ID, CSeq, Contact, Max-Forwards) and content
+	// headers (Content-Type, Content-Length) are built by the service and are
+	// rejected here. See livekit/sip#740.
+	Headers       map[string]string `protobuf:"bytes,3,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendInfoV1Request) Reset() {
+	*x = SendInfoV1Request{}
+	mi := &file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendInfoV1Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendInfoV1Request) ProtoMessage() {}
+
+func (x *SendInfoV1Request) ProtoReflect() protoreflect.Message {
+	mi := &file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendInfoV1Request.ProtoReflect.Descriptor instead.
+func (*SendInfoV1Request) Descriptor() ([]byte, []int) {
+	return file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SendInfoV1Request) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *SendInfoV1Request) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *SendInfoV1Request) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
+type SendInfoV1Response struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Final SIP status the peer returned for the INFO transaction. Non-2xx
+	// statuses are reported here rather than as an RPC error; the RPC fails only
+	// when the INFO could not be sent or got no final response.
+	StatusCode livekit.SIPStatusCode `protobuf:"varint,1,opt,name=status_code,json=statusCode,proto3,enum=livekit.SIPStatusCode" json:"status_code,omitempty"`
+	// Reason phrase of the final response.
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Body of the final response, if any, truncated to 64 KiB.
+	Body          []byte `protobuf:"bytes,3,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendInfoV1Response) Reset() {
+	*x = SendInfoV1Response{}
+	mi := &file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendInfoV1Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendInfoV1Response) ProtoMessage() {}
+
+func (x *SendInfoV1Response) ProtoReflect() protoreflect.Message {
+	mi := &file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendInfoV1Response.ProtoReflect.Descriptor instead.
+func (*SendInfoV1Response) Descriptor() ([]byte, []int) {
+	return file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *SendInfoV1Response) GetStatusCode() livekit.SIPStatusCode {
+	if x != nil {
+		return x.StatusCode
+	}
+	return livekit.SIPStatusCode(0)
+}
+
+func (x *SendInfoV1Response) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *SendInfoV1Response) GetBody() []byte {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
 var File_roomrpc_siprpc_roomrpc_sip_v1_proto protoreflect.FileDescriptor
 
 const file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc = "" +
 	"\n" +
-	"#roomrpc/siprpc/roomrpc_sip_v1.proto\x12\alivekit\x1a\x14logger/options.proto\"O\n" +
+	"#roomrpc/siprpc/roomrpc_sip_v1.proto\x12\alivekit\x1a\x14logger/options.proto\x1a\x11livekit_sip.proto\"O\n" +
 	"\x19GetRemoteHeadersV1Request\x12\x18\n" +
 	"\ainclude\x18\x01 \x03(\tR\ainclude\x12\x18\n" +
 	"\aexclude\x18\x02 \x03(\tR\aexclude\"\xca\x01\n" +
@@ -230,10 +364,23 @@ const file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc = "" +
 	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x13\n" +
-	"\x11EndCallV1Response2\xb1\x01\n" +
+	"\x11EndCallV1Response\"\x95\x02\n" +
+	"\x11SendInfoV1Request\x12!\n" +
+	"\fcontent_type\x18\x01 \x01(\tR\vcontentType\x128\n" +
+	"\x04body\x18\x02 \x01(\fB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body\x12g\n" +
+	"\aheaders\x18\x03 \x03(\v2'.livekit.SendInfoV1Request.HeadersEntryB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\aheaders\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\x9f\x01\n" +
+	"\x12SendInfoV1Response\x127\n" +
+	"\vstatus_code\x18\x01 \x01(\x0e2\x16.livekit.SIPStatusCodeR\n" +
+	"statusCode\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x128\n" +
+	"\x04body\x18\x03 \x01(\fB$\xb2P\x1e<redacted ({{ .Size }} bytes)>\xc0P\x01R\x04body2\xf6\x01\n" +
 	"\x10SIPParticipantV1\x12[\n" +
 	"\x10GetRemoteHeaders\x12\".livekit.GetRemoteHeadersV1Request\x1a#.livekit.GetRemoteHeadersV1Response\x12@\n" +
-	"\aEndCall\x12\x19.livekit.EndCallV1Request\x1a\x1a.livekit.EndCallV1ResponseBoZ2github.com/livekit/protocol/livekit/roomrpc/siprpc\xaa\x02\x19LiveKit.Proto.RoomRPC.SIP\xea\x02\x1cLiveKit::Proto::RoomRPC::SIPb\x06proto3"
+	"\aEndCall\x12\x19.livekit.EndCallV1Request\x1a\x1a.livekit.EndCallV1Response\x12C\n" +
+	"\bSendInfo\x12\x1a.livekit.SendInfoV1Request\x1a\x1b.livekit.SendInfoV1ResponseBoZ2github.com/livekit/protocol/livekit/roomrpc/siprpc\xaa\x02\x19LiveKit.Proto.RoomRPC.SIP\xea\x02\x1cLiveKit::Proto::RoomRPC::SIPb\x06proto3"
 
 var (
 	file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescOnce sync.Once
@@ -247,27 +394,35 @@ func file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescGZIP() []byte {
 	return file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDescData
 }
 
-var file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_roomrpc_siprpc_roomrpc_sip_v1_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_roomrpc_siprpc_roomrpc_sip_v1_proto_goTypes = []any{
 	(*GetRemoteHeadersV1Request)(nil),  // 0: livekit.GetRemoteHeadersV1Request
 	(*GetRemoteHeadersV1Response)(nil), // 1: livekit.GetRemoteHeadersV1Response
 	(*EndCallV1Request)(nil),           // 2: livekit.EndCallV1Request
 	(*EndCallV1Response)(nil),          // 3: livekit.EndCallV1Response
-	nil,                                // 4: livekit.GetRemoteHeadersV1Response.HeadersEntry
-	nil,                                // 5: livekit.EndCallV1Request.HeadersEntry
+	(*SendInfoV1Request)(nil),          // 4: livekit.SendInfoV1Request
+	(*SendInfoV1Response)(nil),         // 5: livekit.SendInfoV1Response
+	nil,                                // 6: livekit.GetRemoteHeadersV1Response.HeadersEntry
+	nil,                                // 7: livekit.EndCallV1Request.HeadersEntry
+	nil,                                // 8: livekit.SendInfoV1Request.HeadersEntry
+	(livekit.SIPStatusCode)(0),         // 9: livekit.SIPStatusCode
 }
 var file_roomrpc_siprpc_roomrpc_sip_v1_proto_depIdxs = []int32{
-	4, // 0: livekit.GetRemoteHeadersV1Response.headers:type_name -> livekit.GetRemoteHeadersV1Response.HeadersEntry
-	5, // 1: livekit.EndCallV1Request.headers:type_name -> livekit.EndCallV1Request.HeadersEntry
-	0, // 2: livekit.SIPParticipantV1.GetRemoteHeaders:input_type -> livekit.GetRemoteHeadersV1Request
-	2, // 3: livekit.SIPParticipantV1.EndCall:input_type -> livekit.EndCallV1Request
-	1, // 4: livekit.SIPParticipantV1.GetRemoteHeaders:output_type -> livekit.GetRemoteHeadersV1Response
-	3, // 5: livekit.SIPParticipantV1.EndCall:output_type -> livekit.EndCallV1Response
-	4, // [4:6] is the sub-list for method output_type
-	2, // [2:4] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	6, // 0: livekit.GetRemoteHeadersV1Response.headers:type_name -> livekit.GetRemoteHeadersV1Response.HeadersEntry
+	7, // 1: livekit.EndCallV1Request.headers:type_name -> livekit.EndCallV1Request.HeadersEntry
+	8, // 2: livekit.SendInfoV1Request.headers:type_name -> livekit.SendInfoV1Request.HeadersEntry
+	9, // 3: livekit.SendInfoV1Response.status_code:type_name -> livekit.SIPStatusCode
+	0, // 4: livekit.SIPParticipantV1.GetRemoteHeaders:input_type -> livekit.GetRemoteHeadersV1Request
+	2, // 5: livekit.SIPParticipantV1.EndCall:input_type -> livekit.EndCallV1Request
+	4, // 6: livekit.SIPParticipantV1.SendInfo:input_type -> livekit.SendInfoV1Request
+	1, // 7: livekit.SIPParticipantV1.GetRemoteHeaders:output_type -> livekit.GetRemoteHeadersV1Response
+	3, // 8: livekit.SIPParticipantV1.EndCall:output_type -> livekit.EndCallV1Response
+	5, // 9: livekit.SIPParticipantV1.SendInfo:output_type -> livekit.SendInfoV1Response
+	7, // [7:10] is the sub-list for method output_type
+	4, // [4:7] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_roomrpc_siprpc_roomrpc_sip_v1_proto_init() }
@@ -281,7 +436,7 @@ func file_roomrpc_siprpc_roomrpc_sip_v1_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc), len(file_roomrpc_siprpc_roomrpc_sip_v1_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
