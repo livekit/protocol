@@ -132,6 +132,8 @@ message RoomAgent {
 message ListRoomsRequest {
   // when set, will only return rooms with name match
   repeated string names = 1;
+  // when set, will only return rooms hosted on nodes that are draining (shutting down)
+  bool draining_only = 2;
 }
 
 message ListRoomsResponse {
