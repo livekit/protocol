@@ -209,18 +209,340 @@ func (x *ReplayInfo) GetDurationMs() int64 {
 	return 0
 }
 
-type PlaybackRequest struct {
+type PrepareReplayRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ReplayId      string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
-	PlaybackRoom  string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
-	SeekOffsetMs  int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
+	UntilMs       int64                  `protobuf:"varint,2,opt,name=until_ms,json=untilMs,proto3" json:"until_ms,omitempty"` // offset (ms) to store up to, past the present meaning up to now
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *PrepareReplayRequest) Reset() {
+	*x = PrepareReplayRequest{}
+	mi := &file_cloud_replay_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareReplayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareReplayRequest) ProtoMessage() {}
+
+func (x *PrepareReplayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareReplayRequest.ProtoReflect.Descriptor instead.
+func (*PrepareReplayRequest) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *PrepareReplayRequest) GetReplayId() string {
+	if x != nil {
+		return x.ReplayId
+	}
+	return ""
+}
+
+func (x *PrepareReplayRequest) GetUntilMs() int64 {
+	if x != nil {
+		return x.UntilMs
+	}
+	return 0
+}
+
+type PrepareReplayResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// every node still recording has stored its recording before this offset (ms), but for packets
+	// in flight; it can be earlier than until_ms
+	RecordedUntilMs int64 `protobuf:"varint,1,opt,name=recorded_until_ms,json=recordedUntilMs,proto3" json:"recorded_until_ms,omitempty"`
+	Ended           bool  `protobuf:"varint,2,opt,name=ended,proto3" json:"ended,omitempty"` // the recording is complete, recorded_until_ms is its end
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *PrepareReplayResponse) Reset() {
+	*x = PrepareReplayResponse{}
+	mi := &file_cloud_replay_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrepareReplayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrepareReplayResponse) ProtoMessage() {}
+
+func (x *PrepareReplayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrepareReplayResponse.ProtoReflect.Descriptor instead.
+func (*PrepareReplayResponse) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *PrepareReplayResponse) GetRecordedUntilMs() int64 {
+	if x != nil {
+		return x.RecordedUntilMs
+	}
+	return 0
+}
+
+func (x *PrepareReplayResponse) GetEnded() bool {
+	if x != nil {
+		return x.Ended
+	}
+	return false
+}
+
+type GetReplayHistoryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ReplayId      string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
+	FromMs        int64                  `protobuf:"varint,2,opt,name=from_ms,json=fromMs,proto3" json:"from_ms,omitempty"` // optional, start offset (ms)
+	ToMs          int64                  `protobuf:"varint,3,opt,name=to_ms,json=toMs,proto3" json:"to_ms,omitempty"`       // optional, end offset (ms), exclusive
+	PageToken     *TokenPagination       `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReplayHistoryRequest) Reset() {
+	*x = GetReplayHistoryRequest{}
+	mi := &file_cloud_replay_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReplayHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReplayHistoryRequest) ProtoMessage() {}
+
+func (x *GetReplayHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReplayHistoryRequest.ProtoReflect.Descriptor instead.
+func (*GetReplayHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetReplayHistoryRequest) GetReplayId() string {
+	if x != nil {
+		return x.ReplayId
+	}
+	return ""
+}
+
+func (x *GetReplayHistoryRequest) GetFromMs() int64 {
+	if x != nil {
+		return x.FromMs
+	}
+	return 0
+}
+
+func (x *GetReplayHistoryRequest) GetToMs() int64 {
+	if x != nil {
+		return x.ToMs
+	}
+	return 0
+}
+
+func (x *GetReplayHistoryRequest) GetPageToken() *TokenPagination {
+	if x != nil {
+		return x.PageToken
+	}
+	return nil
+}
+
+type GetReplayHistoryResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	StartTime int64                  `protobuf:"varint,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"` // unix nanoseconds
+	Ended     bool                   `protobuf:"varint,2,opt,name=ended,proto3" json:"ended,omitempty"`                          // the recording is complete: no chunk will follow
+	// oldest first; each node's first chunk holds its participants at from_ms, and can start before it
+	Chunks        []*ReplayHistoryChunk `protobuf:"bytes,3,rep,name=chunks,proto3" json:"chunks,omitempty"`
+	NextPageToken *TokenPagination      `protobuf:"bytes,4,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReplayHistoryResponse) Reset() {
+	*x = GetReplayHistoryResponse{}
+	mi := &file_cloud_replay_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReplayHistoryResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReplayHistoryResponse) ProtoMessage() {}
+
+func (x *GetReplayHistoryResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReplayHistoryResponse.ProtoReflect.Descriptor instead.
+func (*GetReplayHistoryResponse) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetReplayHistoryResponse) GetStartTime() int64 {
+	if x != nil {
+		return x.StartTime
+	}
+	return 0
+}
+
+func (x *GetReplayHistoryResponse) GetEnded() bool {
+	if x != nil {
+		return x.Ended
+	}
+	return false
+}
+
+func (x *GetReplayHistoryResponse) GetChunks() []*ReplayHistoryChunk {
+	if x != nil {
+		return x.Chunks
+	}
+	return nil
+}
+
+func (x *GetReplayHistoryResponse) GetNextPageToken() *TokenPagination {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return nil
+}
+
+// A room segment of one node: the participants when it starts, then their joins, updates and leaves
+type ReplayHistoryChunk struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NodeId        string                 `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	ChunkId       string                 `protobuf:"bytes,2,opt,name=chunk_id,json=chunkId,proto3" json:"chunk_id,omitempty"` // the same for the same segment in every response
+	StartMs       int64                  `protobuf:"varint,3,opt,name=start_ms,json=startMs,proto3" json:"start_ms,omitempty"`
+	EndMs         int64                  `protobuf:"varint,4,opt,name=end_ms,json=endMs,proto3" json:"end_ms,omitempty"`
+	Segment       string                 `protobuf:"bytes,5,opt,name=segment,proto3" json:"segment,omitempty"` // JSON, as stored; empty when the segment is lost
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReplayHistoryChunk) Reset() {
+	*x = ReplayHistoryChunk{}
+	mi := &file_cloud_replay_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplayHistoryChunk) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplayHistoryChunk) ProtoMessage() {}
+
+func (x *ReplayHistoryChunk) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplayHistoryChunk.ProtoReflect.Descriptor instead.
+func (*ReplayHistoryChunk) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ReplayHistoryChunk) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *ReplayHistoryChunk) GetChunkId() string {
+	if x != nil {
+		return x.ChunkId
+	}
+	return ""
+}
+
+func (x *ReplayHistoryChunk) GetStartMs() int64 {
+	if x != nil {
+		return x.StartMs
+	}
+	return 0
+}
+
+func (x *ReplayHistoryChunk) GetEndMs() int64 {
+	if x != nil {
+		return x.EndMs
+	}
+	return 0
+}
+
+func (x *ReplayHistoryChunk) GetSegment() string {
+	if x != nil {
+		return x.Segment
+	}
+	return ""
+}
+
+type PlaybackRequest struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ReplayId     string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
+	PlaybackRoom string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
+	SeekOffsetMs int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
+	// play with recorded identities instead of "<playback_id>:<identity>"; one such playback per room
+	OriginalIdentities bool `protobuf:"varint,4,opt,name=original_identities,json=originalIdentities,proto3" json:"original_identities,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
 func (x *PlaybackRequest) Reset() {
 	*x = PlaybackRequest{}
-	mi := &file_cloud_replay_proto_msgTypes[3]
+	mi := &file_cloud_replay_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +554,7 @@ func (x *PlaybackRequest) String() string {
 func (*PlaybackRequest) ProtoMessage() {}
 
 func (x *PlaybackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cloud_replay_proto_msgTypes[3]
+	mi := &file_cloud_replay_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -245,7 +567,7 @@ func (x *PlaybackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlaybackRequest.ProtoReflect.Descriptor instead.
 func (*PlaybackRequest) Descriptor() ([]byte, []int) {
-	return file_cloud_replay_proto_rawDescGZIP(), []int{3}
+	return file_cloud_replay_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PlaybackRequest) GetReplayId() string {
@@ -269,6 +591,13 @@ func (x *PlaybackRequest) GetSeekOffsetMs() int64 {
 	return 0
 }
 
+func (x *PlaybackRequest) GetOriginalIdentities() bool {
+	if x != nil {
+		return x.OriginalIdentities
+	}
+	return false
+}
+
 type PlaybackResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PlaybackId    string                 `protobuf:"bytes,1,opt,name=playback_id,json=playbackId,proto3" json:"playback_id,omitempty"`
@@ -278,7 +607,7 @@ type PlaybackResponse struct {
 
 func (x *PlaybackResponse) Reset() {
 	*x = PlaybackResponse{}
-	mi := &file_cloud_replay_proto_msgTypes[4]
+	mi := &file_cloud_replay_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -290,7 +619,7 @@ func (x *PlaybackResponse) String() string {
 func (*PlaybackResponse) ProtoMessage() {}
 
 func (x *PlaybackResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_cloud_replay_proto_msgTypes[4]
+	mi := &file_cloud_replay_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -303,7 +632,7 @@ func (x *PlaybackResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlaybackResponse.ProtoReflect.Descriptor instead.
 func (*PlaybackResponse) Descriptor() ([]byte, []int) {
-	return file_cloud_replay_proto_rawDescGZIP(), []int{4}
+	return file_cloud_replay_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *PlaybackResponse) GetPlaybackId() string {
@@ -323,7 +652,7 @@ type SeekRequest struct {
 
 func (x *SeekRequest) Reset() {
 	*x = SeekRequest{}
-	mi := &file_cloud_replay_proto_msgTypes[5]
+	mi := &file_cloud_replay_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -335,7 +664,7 @@ func (x *SeekRequest) String() string {
 func (*SeekRequest) ProtoMessage() {}
 
 func (x *SeekRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cloud_replay_proto_msgTypes[5]
+	mi := &file_cloud_replay_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -348,7 +677,7 @@ func (x *SeekRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SeekRequest.ProtoReflect.Descriptor instead.
 func (*SeekRequest) Descriptor() ([]byte, []int) {
-	return file_cloud_replay_proto_rawDescGZIP(), []int{5}
+	return file_cloud_replay_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SeekRequest) GetPlaybackId() string {
@@ -374,7 +703,7 @@ type ClosePlaybackRequest struct {
 
 func (x *ClosePlaybackRequest) Reset() {
 	*x = ClosePlaybackRequest{}
-	mi := &file_cloud_replay_proto_msgTypes[6]
+	mi := &file_cloud_replay_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -386,7 +715,7 @@ func (x *ClosePlaybackRequest) String() string {
 func (*ClosePlaybackRequest) ProtoMessage() {}
 
 func (x *ClosePlaybackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cloud_replay_proto_msgTypes[6]
+	mi := &file_cloud_replay_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -399,7 +728,7 @@ func (x *ClosePlaybackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClosePlaybackRequest.ProtoReflect.Descriptor instead.
 func (*ClosePlaybackRequest) Descriptor() ([]byte, []int) {
-	return file_cloud_replay_proto_rawDescGZIP(), []int{6}
+	return file_cloud_replay_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ClosePlaybackRequest) GetPlaybackId() string {
@@ -418,7 +747,7 @@ type DeleteReplayRequest struct {
 
 func (x *DeleteReplayRequest) Reset() {
 	*x = DeleteReplayRequest{}
-	mi := &file_cloud_replay_proto_msgTypes[7]
+	mi := &file_cloud_replay_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -430,7 +759,7 @@ func (x *DeleteReplayRequest) String() string {
 func (*DeleteReplayRequest) ProtoMessage() {}
 
 func (x *DeleteReplayRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_cloud_replay_proto_msgTypes[7]
+	mi := &file_cloud_replay_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -443,7 +772,7 @@ func (x *DeleteReplayRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteReplayRequest.ProtoReflect.Descriptor instead.
 func (*DeleteReplayRequest) Descriptor() ([]byte, []int) {
-	return file_cloud_replay_proto_rawDescGZIP(), []int{7}
+	return file_cloud_replay_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *DeleteReplayRequest) GetReplayId() string {
@@ -472,11 +801,36 @@ const file_cloud_replay_proto_rawDesc = "" +
 	"\n" +
 	"start_time\x18\x03 \x01(\x03R\tstartTime\x12\x1f\n" +
 	"\vduration_ms\x18\x04 \x01(\x03R\n" +
-	"durationMs\"\x86\x01\n" +
+	"durationMs\"[\n" +
+	"\x14PrepareReplayRequest\x12(\n" +
+	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12\x19\n" +
+	"\buntil_ms\x18\x02 \x01(\x03R\auntilMs\"Y\n" +
+	"\x15PrepareReplayResponse\x12*\n" +
+	"\x11recorded_until_ms\x18\x01 \x01(\x03R\x0frecordedUntilMs\x12\x14\n" +
+	"\x05ended\x18\x02 \x01(\bR\x05ended\"\xaa\x01\n" +
+	"\x17GetReplayHistoryRequest\x12(\n" +
+	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12\x17\n" +
+	"\afrom_ms\x18\x02 \x01(\x03R\x06fromMs\x12\x13\n" +
+	"\x05to_ms\x18\x03 \x01(\x03R\x04toMs\x127\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\v2\x18.livekit.TokenPaginationR\tpageToken\"\xc6\x01\n" +
+	"\x18GetReplayHistoryResponse\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x01 \x01(\x03R\tstartTime\x12\x14\n" +
+	"\x05ended\x18\x02 \x01(\bR\x05ended\x123\n" +
+	"\x06chunks\x18\x03 \x03(\v2\x1b.livekit.ReplayHistoryChunkR\x06chunks\x12@\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\v2\x18.livekit.TokenPaginationR\rnextPageToken\"\x9f\x01\n" +
+	"\x12ReplayHistoryChunk\x12\"\n" +
+	"\anode_id\x18\x01 \x01(\tB\t\xbaP\x06nodeIDR\x06nodeId\x12\x19\n" +
+	"\bchunk_id\x18\x02 \x01(\tR\achunkId\x12\x19\n" +
+	"\bstart_ms\x18\x03 \x01(\x03R\astartMs\x12\x15\n" +
+	"\x06end_ms\x18\x04 \x01(\x03R\x05endMs\x12\x18\n" +
+	"\asegment\x18\x05 \x01(\tR\asegment\"\xb7\x01\n" +
 	"\x0fPlaybackRequest\x12(\n" +
 	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12#\n" +
 	"\rplayback_room\x18\x02 \x01(\tR\fplaybackRoom\x12$\n" +
-	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\"B\n" +
+	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\x12/\n" +
+	"\x13original_identities\x18\x04 \x01(\bR\x12originalIdentities\"B\n" +
 	"\x10PlaybackResponse\x12.\n" +
 	"\vplayback_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"playbackIDR\n" +
@@ -491,9 +845,11 @@ const file_cloud_replay_proto_rawDesc = "" +
 	"playbackIDR\n" +
 	"playbackId\"?\n" +
 	"\x13DeleteReplayRequest\x12(\n" +
-	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId2\x8c\x03\n" +
+	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId2\xb5\x04\n" +
 	"\x06Replay\x12H\n" +
-	"\vListReplays\x12\x1b.livekit.ListReplaysRequest\x1a\x1c.livekit.ListReplaysResponse\x12?\n" +
+	"\vListReplays\x12\x1b.livekit.ListReplaysRequest\x1a\x1c.livekit.ListReplaysResponse\x12N\n" +
+	"\rPrepareReplay\x12\x1d.livekit.PrepareReplayRequest\x1a\x1e.livekit.PrepareReplayResponse\x12W\n" +
+	"\x10GetReplayHistory\x12 .livekit.GetReplayHistoryRequest\x1a!.livekit.GetReplayHistoryResponse\x12?\n" +
 	"\bPlayback\x12\x18.livekit.PlaybackRequest\x1a\x19.livekit.PlaybackResponse\x124\n" +
 	"\x04Seek\x12\x14.livekit.SeekRequest\x1a\x16.google.protobuf.Empty\x12>\n" +
 	"\x05Close\x12\x1d.livekit.ClosePlaybackRequest\x1a\x16.google.protobuf.Empty\x12;\n" +
@@ -512,42 +868,54 @@ func file_cloud_replay_proto_rawDescGZIP() []byte {
 	return file_cloud_replay_proto_rawDescData
 }
 
-var file_cloud_replay_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_cloud_replay_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_cloud_replay_proto_goTypes = []any{
-	(*ListReplaysRequest)(nil),   // 0: livekit.ListReplaysRequest
-	(*ListReplaysResponse)(nil),  // 1: livekit.ListReplaysResponse
-	(*ReplayInfo)(nil),           // 2: livekit.ReplayInfo
-	(*PlaybackRequest)(nil),      // 3: livekit.PlaybackRequest
-	(*PlaybackResponse)(nil),     // 4: livekit.PlaybackResponse
-	(*SeekRequest)(nil),          // 5: livekit.SeekRequest
-	(*ClosePlaybackRequest)(nil), // 6: livekit.ClosePlaybackRequest
-	(*DeleteReplayRequest)(nil),  // 7: livekit.DeleteReplayRequest
-	(*TokenPagination)(nil),      // 8: livekit.TokenPagination
-	(*ExportReplayRequest)(nil),  // 9: livekit.ExportReplayRequest
-	(*emptypb.Empty)(nil),        // 10: google.protobuf.Empty
-	(*EgressInfo)(nil),           // 11: livekit.EgressInfo
+	(*ListReplaysRequest)(nil),       // 0: livekit.ListReplaysRequest
+	(*ListReplaysResponse)(nil),      // 1: livekit.ListReplaysResponse
+	(*ReplayInfo)(nil),               // 2: livekit.ReplayInfo
+	(*PrepareReplayRequest)(nil),     // 3: livekit.PrepareReplayRequest
+	(*PrepareReplayResponse)(nil),    // 4: livekit.PrepareReplayResponse
+	(*GetReplayHistoryRequest)(nil),  // 5: livekit.GetReplayHistoryRequest
+	(*GetReplayHistoryResponse)(nil), // 6: livekit.GetReplayHistoryResponse
+	(*ReplayHistoryChunk)(nil),       // 7: livekit.ReplayHistoryChunk
+	(*PlaybackRequest)(nil),          // 8: livekit.PlaybackRequest
+	(*PlaybackResponse)(nil),         // 9: livekit.PlaybackResponse
+	(*SeekRequest)(nil),              // 10: livekit.SeekRequest
+	(*ClosePlaybackRequest)(nil),     // 11: livekit.ClosePlaybackRequest
+	(*DeleteReplayRequest)(nil),      // 12: livekit.DeleteReplayRequest
+	(*TokenPagination)(nil),          // 13: livekit.TokenPagination
+	(*ExportReplayRequest)(nil),      // 14: livekit.ExportReplayRequest
+	(*emptypb.Empty)(nil),            // 15: google.protobuf.Empty
+	(*EgressInfo)(nil),               // 16: livekit.EgressInfo
 }
 var file_cloud_replay_proto_depIdxs = []int32{
-	8,  // 0: livekit.ListReplaysRequest.page_token:type_name -> livekit.TokenPagination
+	13, // 0: livekit.ListReplaysRequest.page_token:type_name -> livekit.TokenPagination
 	2,  // 1: livekit.ListReplaysResponse.replays:type_name -> livekit.ReplayInfo
-	8,  // 2: livekit.ListReplaysResponse.next_page_token:type_name -> livekit.TokenPagination
-	0,  // 3: livekit.Replay.ListReplays:input_type -> livekit.ListReplaysRequest
-	3,  // 4: livekit.Replay.Playback:input_type -> livekit.PlaybackRequest
-	5,  // 5: livekit.Replay.Seek:input_type -> livekit.SeekRequest
-	6,  // 6: livekit.Replay.Close:input_type -> livekit.ClosePlaybackRequest
-	9,  // 7: livekit.Replay.Export:input_type -> livekit.ExportReplayRequest
-	7,  // 8: livekit.Replay.DeleteReplay:input_type -> livekit.DeleteReplayRequest
-	1,  // 9: livekit.Replay.ListReplays:output_type -> livekit.ListReplaysResponse
-	4,  // 10: livekit.Replay.Playback:output_type -> livekit.PlaybackResponse
-	10, // 11: livekit.Replay.Seek:output_type -> google.protobuf.Empty
-	10, // 12: livekit.Replay.Close:output_type -> google.protobuf.Empty
-	11, // 13: livekit.Replay.Export:output_type -> livekit.EgressInfo
-	10, // 14: livekit.Replay.DeleteReplay:output_type -> google.protobuf.Empty
-	9,  // [9:15] is the sub-list for method output_type
-	3,  // [3:9] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	13, // 2: livekit.ListReplaysResponse.next_page_token:type_name -> livekit.TokenPagination
+	13, // 3: livekit.GetReplayHistoryRequest.page_token:type_name -> livekit.TokenPagination
+	7,  // 4: livekit.GetReplayHistoryResponse.chunks:type_name -> livekit.ReplayHistoryChunk
+	13, // 5: livekit.GetReplayHistoryResponse.next_page_token:type_name -> livekit.TokenPagination
+	0,  // 6: livekit.Replay.ListReplays:input_type -> livekit.ListReplaysRequest
+	3,  // 7: livekit.Replay.PrepareReplay:input_type -> livekit.PrepareReplayRequest
+	5,  // 8: livekit.Replay.GetReplayHistory:input_type -> livekit.GetReplayHistoryRequest
+	8,  // 9: livekit.Replay.Playback:input_type -> livekit.PlaybackRequest
+	10, // 10: livekit.Replay.Seek:input_type -> livekit.SeekRequest
+	11, // 11: livekit.Replay.Close:input_type -> livekit.ClosePlaybackRequest
+	14, // 12: livekit.Replay.Export:input_type -> livekit.ExportReplayRequest
+	12, // 13: livekit.Replay.DeleteReplay:input_type -> livekit.DeleteReplayRequest
+	1,  // 14: livekit.Replay.ListReplays:output_type -> livekit.ListReplaysResponse
+	4,  // 15: livekit.Replay.PrepareReplay:output_type -> livekit.PrepareReplayResponse
+	6,  // 16: livekit.Replay.GetReplayHistory:output_type -> livekit.GetReplayHistoryResponse
+	9,  // 17: livekit.Replay.Playback:output_type -> livekit.PlaybackResponse
+	15, // 18: livekit.Replay.Seek:output_type -> google.protobuf.Empty
+	15, // 19: livekit.Replay.Close:output_type -> google.protobuf.Empty
+	16, // 20: livekit.Replay.Export:output_type -> livekit.EgressInfo
+	15, // 21: livekit.Replay.DeleteReplay:output_type -> google.protobuf.Empty
+	14, // [14:22] is the sub-list for method output_type
+	6,  // [6:14] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_cloud_replay_proto_init() }
@@ -563,7 +931,7 @@ func file_cloud_replay_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cloud_replay_proto_rawDesc), len(file_cloud_replay_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
