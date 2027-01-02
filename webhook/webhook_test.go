@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 	"testing"
@@ -1018,6 +1019,92 @@ func TestResourceURLNotifierQueueNotifyError(t *testing.T) {
 
 	// not deferred, Stop would block on a notifier that is still locked
 	resourceURLNotifier.Stop(true)
+}
+
+func TestDefaultNotifierFailureIsolation(t *testing.T) {
+	InitWebhookStats(prometheus.Labels{})
+
+	countEvents := func(received *atomic.Int32) *httptest.Server {
+		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if _, err := ReceiveWebhookEvent(r, authProvider); err == nil {
+				received.Inc()
+			}
+		}))
+	}
+
+	t.Run("a full queue does not stop delivery to the other urls", func(t *testing.T) {
+		// accepts the first event and never answers, so its queue fills up
+		inFlight := make(chan struct{}, 1)
+		release := make(chan struct{})
+		stalled := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			select {
+			case inFlight <- struct{}{}:
+			default:
+			}
+			<-release
+		}))
+		defer stalled.Close()
+		defer close(release)
+
+		var healthyReceived, extraReceived atomic.Int32
+		healthy := countEvents(&healthyReceived)
+		defer healthy.Close()
+		extra := countEvents(&extraReceived)
+		defer extra.Close()
+
+		notifier, err := NewDefaultNotifier(WebHookConfig{
+			URLs:                []string{stalled.URL, healthy.URL},
+			APIKey:              testAPIKey,
+			ResourceURLNotifier: ResourceURLNotifierConfig{MaxDepth: 1},
+		}, authProvider)
+		require.NoError(t, err)
+		defer notifier.Stop(true)
+
+		notify := func() error {
+			return notifier.QueueNotify(
+				context.Background(),
+				&livekit.WebhookEvent{Event: EventRoomStarted, Room: &livekit.Room{Name: "room"}},
+				WithExtraWebhooks([]*livekit.WebhookConfig{{Url: extra.URL}}),
+			)
+		}
+		requireDelivered := func(n int32) {
+			require.Eventually(t, func() bool {
+				return healthyReceived.Load() == n && extraReceived.Load() == n
+			}, 5*time.Second, 10*time.Millisecond, "event %d was not delivered to the healthy urls", n)
+		}
+
+		// the first event occupies the stalled url's worker, the second fills its queue
+		require.NoError(t, notify())
+		<-inFlight
+		requireDelivered(1)
+		require.NoError(t, notify())
+		requireDelivered(2)
+
+		// the stalled url drops the third, the other urls still get it
+		require.ErrorIs(t, notify(), errQueueFull)
+		requireDelivered(3)
+	})
+
+	t.Run("an unknown signing key does not stop delivery to the other extra webhooks", func(t *testing.T) {
+		var received atomic.Int32
+		extra := countEvents(&received)
+		defer extra.Close()
+
+		notifier, err := NewDefaultNotifier(WebHookConfig{APIKey: testAPIKey}, authProvider)
+		require.NoError(t, err)
+		defer notifier.Stop(true)
+
+		err = notifier.QueueNotify(
+			context.Background(),
+			&livekit.WebhookEvent{Event: EventRoomStarted, Room: &livekit.Room{Name: "room"}},
+			WithExtraWebhooks([]*livekit.WebhookConfig{
+				{Url: extra.URL, SigningKey: "unknown"},
+				{Url: extra.URL},
+			}),
+		)
+		require.ErrorContains(t, err, "no secret for provided signing key")
+		require.Eventually(t, func() bool { return received.Load() == 1 }, 5*time.Second, 10*time.Millisecond)
+	})
 }
 
 func newTestResourceNotifier(timeout time.Duration, maxAge time.Duration, maxDepth int) *ResourceURLNotifier {
