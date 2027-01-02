@@ -37,6 +37,76 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type ReplayTimelineEvent_Type int32
+
+const (
+	ReplayTimelineEvent_PARTICIPANT_JOINED     ReplayTimelineEvent_Type = 0
+	ReplayTimelineEvent_PARTICIPANT_LEFT       ReplayTimelineEvent_Type = 1
+	ReplayTimelineEvent_ATTRIBUTES_CHANGED     ReplayTimelineEvent_Type = 2
+	ReplayTimelineEvent_METADATA_CHANGED       ReplayTimelineEvent_Type = 3
+	ReplayTimelineEvent_TRACK_PUBLISHED        ReplayTimelineEvent_Type = 4
+	ReplayTimelineEvent_TRACK_UNPUBLISHED      ReplayTimelineEvent_Type = 5
+	ReplayTimelineEvent_TRACK_MUTED            ReplayTimelineEvent_Type = 6
+	ReplayTimelineEvent_TRACK_UNMUTED          ReplayTimelineEvent_Type = 7
+	ReplayTimelineEvent_DATA_TRACK_PUBLISHED   ReplayTimelineEvent_Type = 8
+	ReplayTimelineEvent_DATA_TRACK_UNPUBLISHED ReplayTimelineEvent_Type = 9
+)
+
+// Enum value maps for ReplayTimelineEvent_Type.
+var (
+	ReplayTimelineEvent_Type_name = map[int32]string{
+		0: "PARTICIPANT_JOINED",
+		1: "PARTICIPANT_LEFT",
+		2: "ATTRIBUTES_CHANGED",
+		3: "METADATA_CHANGED",
+		4: "TRACK_PUBLISHED",
+		5: "TRACK_UNPUBLISHED",
+		6: "TRACK_MUTED",
+		7: "TRACK_UNMUTED",
+		8: "DATA_TRACK_PUBLISHED",
+		9: "DATA_TRACK_UNPUBLISHED",
+	}
+	ReplayTimelineEvent_Type_value = map[string]int32{
+		"PARTICIPANT_JOINED":     0,
+		"PARTICIPANT_LEFT":       1,
+		"ATTRIBUTES_CHANGED":     2,
+		"METADATA_CHANGED":       3,
+		"TRACK_PUBLISHED":        4,
+		"TRACK_UNPUBLISHED":      5,
+		"TRACK_MUTED":            6,
+		"TRACK_UNMUTED":          7,
+		"DATA_TRACK_PUBLISHED":   8,
+		"DATA_TRACK_UNPUBLISHED": 9,
+	}
+)
+
+func (x ReplayTimelineEvent_Type) Enum() *ReplayTimelineEvent_Type {
+	p := new(ReplayTimelineEvent_Type)
+	*p = x
+	return p
+}
+
+func (x ReplayTimelineEvent_Type) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (ReplayTimelineEvent_Type) Descriptor() protoreflect.EnumDescriptor {
+	return file_cloud_replay_proto_enumTypes[0].Descriptor()
+}
+
+func (ReplayTimelineEvent_Type) Type() protoreflect.EnumType {
+	return &file_cloud_replay_proto_enumTypes[0]
+}
+
+func (x ReplayTimelineEvent_Type) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use ReplayTimelineEvent_Type.Descriptor instead.
+func (ReplayTimelineEvent_Type) EnumDescriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{10, 0}
+}
+
 type ListReplaysRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	RoomName      string                 `protobuf:"bytes,1,opt,name=room_name,json=roomName,proto3" json:"room_name,omitempty"` // optional
@@ -210,12 +280,15 @@ func (x *ReplayInfo) GetDurationMs() int64 {
 }
 
 type PlaybackRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ReplayId      string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
-	PlaybackRoom  string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
-	SeekOffsetMs  int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	ReplayId     string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
+	PlaybackRoom string                 `protobuf:"bytes,2,opt,name=playback_room,json=playbackRoom,proto3" json:"playback_room,omitempty"`    // name of room to play into
+	SeekOffsetMs int64                  `protobuf:"varint,3,opt,name=seek_offset_ms,json=seekOffsetMs,proto3" json:"seek_offset_ms,omitempty"` // initial timestamp (ms)
+	// play participants under their recorded identities, SIDs and permissions instead of
+	// "<playback_id>:<identity>"; refused for a playback room that already has a playback
+	OriginalIdentities bool `protobuf:"varint,4,opt,name=original_identities,json=originalIdentities,proto3" json:"original_identities,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *PlaybackRequest) Reset() {
@@ -267,6 +340,13 @@ func (x *PlaybackRequest) GetSeekOffsetMs() int64 {
 		return x.SeekOffsetMs
 	}
 	return 0
+}
+
+func (x *PlaybackRequest) GetOriginalIdentities() bool {
+	if x != nil {
+		return x.OriginalIdentities
+	}
+	return false
 }
 
 type PlaybackResponse struct {
@@ -453,6 +533,240 @@ func (x *DeleteReplayRequest) GetReplayId() string {
 	return ""
 }
 
+type GetReplayTimelineRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ReplayId string                 `protobuf:"bytes,1,opt,name=replay_id,json=replayId,proto3" json:"replay_id,omitempty"`
+	// only events at or after this offset from the replay start (ms); poll with the previous
+	// response's recorded_until_ms to read what is new
+	FromMs        int64 `protobuf:"varint,2,opt,name=from_ms,json=fromMs,proto3" json:"from_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReplayTimelineRequest) Reset() {
+	*x = GetReplayTimelineRequest{}
+	mi := &file_cloud_replay_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReplayTimelineRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReplayTimelineRequest) ProtoMessage() {}
+
+func (x *GetReplayTimelineRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReplayTimelineRequest.ProtoReflect.Descriptor instead.
+func (*GetReplayTimelineRequest) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetReplayTimelineRequest) GetReplayId() string {
+	if x != nil {
+		return x.ReplayId
+	}
+	return ""
+}
+
+func (x *GetReplayTimelineRequest) GetFromMs() int64 {
+	if x != nil {
+		return x.FromMs
+	}
+	return 0
+}
+
+type GetReplayTimelineResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	StartTime int64                  `protobuf:"varint,1,opt,name=start_time,json=startTime,proto3" json:"start_time,omitempty"` // replay start, unix nanoseconds
+	// offset (ms) up to which the room is recorded: events before it are final and returned, and
+	// playback can seek up to it; the next poll starts here. While the room records, it trails the
+	// recording by up to about 75 seconds, as tracks are indexed once a minute
+	RecordedUntilMs int64 `protobuf:"varint,2,opt,name=recorded_until_ms,json=recordedUntilMs,proto3" json:"recorded_until_ms,omitempty"`
+	// the room ended and its recording is complete: every event is returned, and none will follow
+	Ended         bool                   `protobuf:"varint,3,opt,name=ended,proto3" json:"ended,omitempty"`
+	Events        []*ReplayTimelineEvent `protobuf:"bytes,4,rep,name=events,proto3" json:"events,omitempty"` // oldest first
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetReplayTimelineResponse) Reset() {
+	*x = GetReplayTimelineResponse{}
+	mi := &file_cloud_replay_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetReplayTimelineResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetReplayTimelineResponse) ProtoMessage() {}
+
+func (x *GetReplayTimelineResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetReplayTimelineResponse.ProtoReflect.Descriptor instead.
+func (*GetReplayTimelineResponse) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetReplayTimelineResponse) GetStartTime() int64 {
+	if x != nil {
+		return x.StartTime
+	}
+	return 0
+}
+
+func (x *GetReplayTimelineResponse) GetRecordedUntilMs() int64 {
+	if x != nil {
+		return x.RecordedUntilMs
+	}
+	return 0
+}
+
+func (x *GetReplayTimelineResponse) GetEnded() bool {
+	if x != nil {
+		return x.Ended
+	}
+	return false
+}
+
+func (x *GetReplayTimelineResponse) GetEvents() []*ReplayTimelineEvent {
+	if x != nil {
+		return x.Events
+	}
+	return nil
+}
+
+type ReplayTimelineEvent struct {
+	state               protoimpl.MessageState   `protogen:"open.v1"`
+	OffsetMs            int64                    `protobuf:"varint,1,opt,name=offset_ms,json=offsetMs,proto3" json:"offset_ms,omitempty"` // from the replay start
+	Type                ReplayTimelineEvent_Type `protobuf:"varint,2,opt,name=type,proto3,enum=livekit.ReplayTimelineEvent_Type" json:"type,omitempty"`
+	ParticipantIdentity string                   `protobuf:"bytes,3,opt,name=participant_identity,json=participantIdentity,proto3" json:"participant_identity,omitempty"`
+	ParticipantSid      string                   `protobuf:"bytes,4,opt,name=participant_sid,json=participantSid,proto3" json:"participant_sid,omitempty"`
+	Participant         *ParticipantInfo         `protobuf:"bytes,5,opt,name=participant,proto3" json:"participant,omitempty"`                                                                         // PARTICIPANT_JOINED
+	Attributes          map[string]string        `protobuf:"bytes,6,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // ATTRIBUTES_CHANGED: changed keys; a removed key has an empty value
+	Metadata            string                   `protobuf:"bytes,7,opt,name=metadata,proto3" json:"metadata,omitempty"`                                                                               // METADATA_CHANGED
+	Track               *TrackInfo               `protobuf:"bytes,8,opt,name=track,proto3" json:"track,omitempty"`                                                                                     // TRACK_*
+	DataTrack           *DataTrackInfo           `protobuf:"bytes,9,opt,name=data_track,json=dataTrack,proto3" json:"data_track,omitempty"`                                                            // DATA_TRACK_*
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ReplayTimelineEvent) Reset() {
+	*x = ReplayTimelineEvent{}
+	mi := &file_cloud_replay_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReplayTimelineEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReplayTimelineEvent) ProtoMessage() {}
+
+func (x *ReplayTimelineEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_cloud_replay_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReplayTimelineEvent.ProtoReflect.Descriptor instead.
+func (*ReplayTimelineEvent) Descriptor() ([]byte, []int) {
+	return file_cloud_replay_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *ReplayTimelineEvent) GetOffsetMs() int64 {
+	if x != nil {
+		return x.OffsetMs
+	}
+	return 0
+}
+
+func (x *ReplayTimelineEvent) GetType() ReplayTimelineEvent_Type {
+	if x != nil {
+		return x.Type
+	}
+	return ReplayTimelineEvent_PARTICIPANT_JOINED
+}
+
+func (x *ReplayTimelineEvent) GetParticipantIdentity() string {
+	if x != nil {
+		return x.ParticipantIdentity
+	}
+	return ""
+}
+
+func (x *ReplayTimelineEvent) GetParticipantSid() string {
+	if x != nil {
+		return x.ParticipantSid
+	}
+	return ""
+}
+
+func (x *ReplayTimelineEvent) GetParticipant() *ParticipantInfo {
+	if x != nil {
+		return x.Participant
+	}
+	return nil
+}
+
+func (x *ReplayTimelineEvent) GetAttributes() map[string]string {
+	if x != nil {
+		return x.Attributes
+	}
+	return nil
+}
+
+func (x *ReplayTimelineEvent) GetMetadata() string {
+	if x != nil {
+		return x.Metadata
+	}
+	return ""
+}
+
+func (x *ReplayTimelineEvent) GetTrack() *TrackInfo {
+	if x != nil {
+		return x.Track
+	}
+	return nil
+}
+
+func (x *ReplayTimelineEvent) GetDataTrack() *DataTrackInfo {
+	if x != nil {
+		return x.DataTrack
+	}
+	return nil
+}
+
 var File_cloud_replay_proto protoreflect.FileDescriptor
 
 const file_cloud_replay_proto_rawDesc = "" +
@@ -472,11 +786,12 @@ const file_cloud_replay_proto_rawDesc = "" +
 	"\n" +
 	"start_time\x18\x03 \x01(\x03R\tstartTime\x12\x1f\n" +
 	"\vduration_ms\x18\x04 \x01(\x03R\n" +
-	"durationMs\"\x86\x01\n" +
+	"durationMs\"\xb7\x01\n" +
 	"\x0fPlaybackRequest\x12(\n" +
 	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12#\n" +
 	"\rplayback_room\x18\x02 \x01(\tR\fplaybackRoom\x12$\n" +
-	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\"B\n" +
+	"\x0eseek_offset_ms\x18\x03 \x01(\x03R\fseekOffsetMs\x12/\n" +
+	"\x13original_identities\x18\x04 \x01(\bR\x12originalIdentities\"B\n" +
 	"\x10PlaybackResponse\x12.\n" +
 	"\vplayback_id\x18\x01 \x01(\tB\r\xbaP\n" +
 	"playbackIDR\n" +
@@ -491,9 +806,46 @@ const file_cloud_replay_proto_rawDesc = "" +
 	"playbackIDR\n" +
 	"playbackId\"?\n" +
 	"\x13DeleteReplayRequest\x12(\n" +
-	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId2\x8c\x03\n" +
+	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\"]\n" +
+	"\x18GetReplayTimelineRequest\x12(\n" +
+	"\treplay_id\x18\x01 \x01(\tB\v\xbaP\breplayIDR\breplayId\x12\x17\n" +
+	"\afrom_ms\x18\x02 \x01(\x03R\x06fromMs\"\xb2\x01\n" +
+	"\x19GetReplayTimelineResponse\x12\x1d\n" +
+	"\n" +
+	"start_time\x18\x01 \x01(\x03R\tstartTime\x12*\n" +
+	"\x11recorded_until_ms\x18\x02 \x01(\x03R\x0frecordedUntilMs\x12\x14\n" +
+	"\x05ended\x18\x03 \x01(\bR\x05ended\x124\n" +
+	"\x06events\x18\x04 \x03(\v2\x1c.livekit.ReplayTimelineEventR\x06events\"\x98\x06\n" +
+	"\x13ReplayTimelineEvent\x12\x1b\n" +
+	"\toffset_ms\x18\x01 \x01(\x03R\boffsetMs\x125\n" +
+	"\x04type\x18\x02 \x01(\x0e2!.livekit.ReplayTimelineEvent.TypeR\x04type\x12A\n" +
+	"\x14participant_identity\x18\x03 \x01(\tB\x0e\xbaP\vparticipantR\x13participantIdentity\x129\n" +
+	"\x0fparticipant_sid\x18\x04 \x01(\tB\x10\xbaP\rparticipantIDR\x0eparticipantSid\x12:\n" +
+	"\vparticipant\x18\x05 \x01(\v2\x18.livekit.ParticipantInfoR\vparticipant\x12L\n" +
+	"\n" +
+	"attributes\x18\x06 \x03(\v2,.livekit.ReplayTimelineEvent.AttributesEntryR\n" +
+	"attributes\x12\x1a\n" +
+	"\bmetadata\x18\a \x01(\tR\bmetadata\x12(\n" +
+	"\x05track\x18\b \x01(\v2\x12.livekit.TrackInfoR\x05track\x125\n" +
+	"\n" +
+	"data_track\x18\t \x01(\v2\x16.livekit.DataTrackInfoR\tdataTrack\x1a=\n" +
+	"\x0fAttributesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xe8\x01\n" +
+	"\x04Type\x12\x16\n" +
+	"\x12PARTICIPANT_JOINED\x10\x00\x12\x14\n" +
+	"\x10PARTICIPANT_LEFT\x10\x01\x12\x16\n" +
+	"\x12ATTRIBUTES_CHANGED\x10\x02\x12\x14\n" +
+	"\x10METADATA_CHANGED\x10\x03\x12\x13\n" +
+	"\x0fTRACK_PUBLISHED\x10\x04\x12\x15\n" +
+	"\x11TRACK_UNPUBLISHED\x10\x05\x12\x0f\n" +
+	"\vTRACK_MUTED\x10\x06\x12\x11\n" +
+	"\rTRACK_UNMUTED\x10\a\x12\x18\n" +
+	"\x14DATA_TRACK_PUBLISHED\x10\b\x12\x1a\n" +
+	"\x16DATA_TRACK_UNPUBLISHED\x10\t2\xe8\x03\n" +
 	"\x06Replay\x12H\n" +
-	"\vListReplays\x12\x1b.livekit.ListReplaysRequest\x1a\x1c.livekit.ListReplaysResponse\x12?\n" +
+	"\vListReplays\x12\x1b.livekit.ListReplaysRequest\x1a\x1c.livekit.ListReplaysResponse\x12Z\n" +
+	"\x11GetReplayTimeline\x12!.livekit.GetReplayTimelineRequest\x1a\".livekit.GetReplayTimelineResponse\x12?\n" +
 	"\bPlayback\x12\x18.livekit.PlaybackRequest\x1a\x19.livekit.PlaybackResponse\x124\n" +
 	"\x04Seek\x12\x14.livekit.SeekRequest\x1a\x16.google.protobuf.Empty\x12>\n" +
 	"\x05Close\x12\x1d.livekit.ClosePlaybackRequest\x1a\x16.google.protobuf.Empty\x12;\n" +
@@ -512,42 +864,59 @@ func file_cloud_replay_proto_rawDescGZIP() []byte {
 	return file_cloud_replay_proto_rawDescData
 }
 
-var file_cloud_replay_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_cloud_replay_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_cloud_replay_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_cloud_replay_proto_goTypes = []any{
-	(*ListReplaysRequest)(nil),   // 0: livekit.ListReplaysRequest
-	(*ListReplaysResponse)(nil),  // 1: livekit.ListReplaysResponse
-	(*ReplayInfo)(nil),           // 2: livekit.ReplayInfo
-	(*PlaybackRequest)(nil),      // 3: livekit.PlaybackRequest
-	(*PlaybackResponse)(nil),     // 4: livekit.PlaybackResponse
-	(*SeekRequest)(nil),          // 5: livekit.SeekRequest
-	(*ClosePlaybackRequest)(nil), // 6: livekit.ClosePlaybackRequest
-	(*DeleteReplayRequest)(nil),  // 7: livekit.DeleteReplayRequest
-	(*TokenPagination)(nil),      // 8: livekit.TokenPagination
-	(*ExportReplayRequest)(nil),  // 9: livekit.ExportReplayRequest
-	(*emptypb.Empty)(nil),        // 10: google.protobuf.Empty
-	(*EgressInfo)(nil),           // 11: livekit.EgressInfo
+	(ReplayTimelineEvent_Type)(0),     // 0: livekit.ReplayTimelineEvent.Type
+	(*ListReplaysRequest)(nil),        // 1: livekit.ListReplaysRequest
+	(*ListReplaysResponse)(nil),       // 2: livekit.ListReplaysResponse
+	(*ReplayInfo)(nil),                // 3: livekit.ReplayInfo
+	(*PlaybackRequest)(nil),           // 4: livekit.PlaybackRequest
+	(*PlaybackResponse)(nil),          // 5: livekit.PlaybackResponse
+	(*SeekRequest)(nil),               // 6: livekit.SeekRequest
+	(*ClosePlaybackRequest)(nil),      // 7: livekit.ClosePlaybackRequest
+	(*DeleteReplayRequest)(nil),       // 8: livekit.DeleteReplayRequest
+	(*GetReplayTimelineRequest)(nil),  // 9: livekit.GetReplayTimelineRequest
+	(*GetReplayTimelineResponse)(nil), // 10: livekit.GetReplayTimelineResponse
+	(*ReplayTimelineEvent)(nil),       // 11: livekit.ReplayTimelineEvent
+	nil,                               // 12: livekit.ReplayTimelineEvent.AttributesEntry
+	(*TokenPagination)(nil),           // 13: livekit.TokenPagination
+	(*ParticipantInfo)(nil),           // 14: livekit.ParticipantInfo
+	(*TrackInfo)(nil),                 // 15: livekit.TrackInfo
+	(*DataTrackInfo)(nil),             // 16: livekit.DataTrackInfo
+	(*ExportReplayRequest)(nil),       // 17: livekit.ExportReplayRequest
+	(*emptypb.Empty)(nil),             // 18: google.protobuf.Empty
+	(*EgressInfo)(nil),                // 19: livekit.EgressInfo
 }
 var file_cloud_replay_proto_depIdxs = []int32{
-	8,  // 0: livekit.ListReplaysRequest.page_token:type_name -> livekit.TokenPagination
-	2,  // 1: livekit.ListReplaysResponse.replays:type_name -> livekit.ReplayInfo
-	8,  // 2: livekit.ListReplaysResponse.next_page_token:type_name -> livekit.TokenPagination
-	0,  // 3: livekit.Replay.ListReplays:input_type -> livekit.ListReplaysRequest
-	3,  // 4: livekit.Replay.Playback:input_type -> livekit.PlaybackRequest
-	5,  // 5: livekit.Replay.Seek:input_type -> livekit.SeekRequest
-	6,  // 6: livekit.Replay.Close:input_type -> livekit.ClosePlaybackRequest
-	9,  // 7: livekit.Replay.Export:input_type -> livekit.ExportReplayRequest
-	7,  // 8: livekit.Replay.DeleteReplay:input_type -> livekit.DeleteReplayRequest
-	1,  // 9: livekit.Replay.ListReplays:output_type -> livekit.ListReplaysResponse
-	4,  // 10: livekit.Replay.Playback:output_type -> livekit.PlaybackResponse
-	10, // 11: livekit.Replay.Seek:output_type -> google.protobuf.Empty
-	10, // 12: livekit.Replay.Close:output_type -> google.protobuf.Empty
-	11, // 13: livekit.Replay.Export:output_type -> livekit.EgressInfo
-	10, // 14: livekit.Replay.DeleteReplay:output_type -> google.protobuf.Empty
-	9,  // [9:15] is the sub-list for method output_type
-	3,  // [3:9] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	13, // 0: livekit.ListReplaysRequest.page_token:type_name -> livekit.TokenPagination
+	3,  // 1: livekit.ListReplaysResponse.replays:type_name -> livekit.ReplayInfo
+	13, // 2: livekit.ListReplaysResponse.next_page_token:type_name -> livekit.TokenPagination
+	11, // 3: livekit.GetReplayTimelineResponse.events:type_name -> livekit.ReplayTimelineEvent
+	0,  // 4: livekit.ReplayTimelineEvent.type:type_name -> livekit.ReplayTimelineEvent.Type
+	14, // 5: livekit.ReplayTimelineEvent.participant:type_name -> livekit.ParticipantInfo
+	12, // 6: livekit.ReplayTimelineEvent.attributes:type_name -> livekit.ReplayTimelineEvent.AttributesEntry
+	15, // 7: livekit.ReplayTimelineEvent.track:type_name -> livekit.TrackInfo
+	16, // 8: livekit.ReplayTimelineEvent.data_track:type_name -> livekit.DataTrackInfo
+	1,  // 9: livekit.Replay.ListReplays:input_type -> livekit.ListReplaysRequest
+	9,  // 10: livekit.Replay.GetReplayTimeline:input_type -> livekit.GetReplayTimelineRequest
+	4,  // 11: livekit.Replay.Playback:input_type -> livekit.PlaybackRequest
+	6,  // 12: livekit.Replay.Seek:input_type -> livekit.SeekRequest
+	7,  // 13: livekit.Replay.Close:input_type -> livekit.ClosePlaybackRequest
+	17, // 14: livekit.Replay.Export:input_type -> livekit.ExportReplayRequest
+	8,  // 15: livekit.Replay.DeleteReplay:input_type -> livekit.DeleteReplayRequest
+	2,  // 16: livekit.Replay.ListReplays:output_type -> livekit.ListReplaysResponse
+	10, // 17: livekit.Replay.GetReplayTimeline:output_type -> livekit.GetReplayTimelineResponse
+	5,  // 18: livekit.Replay.Playback:output_type -> livekit.PlaybackResponse
+	18, // 19: livekit.Replay.Seek:output_type -> google.protobuf.Empty
+	18, // 20: livekit.Replay.Close:output_type -> google.protobuf.Empty
+	19, // 21: livekit.Replay.Export:output_type -> livekit.EgressInfo
+	18, // 22: livekit.Replay.DeleteReplay:output_type -> google.protobuf.Empty
+	16, // [16:23] is the sub-list for method output_type
+	9,  // [9:16] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_cloud_replay_proto_init() }
@@ -562,13 +931,14 @@ func file_cloud_replay_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_cloud_replay_proto_rawDesc), len(file_cloud_replay_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   8,
+			NumEnums:      1,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_cloud_replay_proto_goTypes,
 		DependencyIndexes: file_cloud_replay_proto_depIdxs,
+		EnumInfos:         file_cloud_replay_proto_enumTypes,
 		MessageInfos:      file_cloud_replay_proto_msgTypes,
 	}.Build()
 	File_cloud_replay_proto = out.File

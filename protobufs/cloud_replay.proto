@@ -29,6 +29,9 @@ service Replay {
   // List replays
   rpc ListReplays(ListReplaysRequest) returns (ListReplaysResponse);
 
+  // Participant and track changes of a replay, readable while its room is still live
+  rpc GetReplayTimeline(GetReplayTimelineRequest) returns (GetReplayTimelineResponse);
+
   // Playback controls
   rpc Playback(PlaybackRequest) returns (PlaybackResponse);
   rpc Seek(SeekRequest) returns (google.protobuf.Empty);
@@ -62,6 +65,9 @@ message PlaybackRequest {
   string replay_id = 1 [(logger.name) = "replayID"];
   string playback_room = 2; // name of room to play into
   int64 seek_offset_ms = 3; // initial timestamp (ms)
+  // play participants under their recorded identities, SIDs and permissions instead of
+  // "<playback_id>:<identity>"; refused for a playback room that already has a playback
+  bool original_identities = 4;
 }
 
 message PlaybackResponse {
@@ -79,4 +85,47 @@ message ClosePlaybackRequest {
 
 message DeleteReplayRequest {
   string replay_id = 1 [(logger.name) = "replayID"];
+}
+
+message GetReplayTimelineRequest {
+  string replay_id = 1 [(logger.name) = "replayID"];
+  // only events at or after this offset from the replay start (ms); poll with the previous
+  // response's recorded_until_ms to read what is new
+  int64 from_ms = 2;
+}
+
+message GetReplayTimelineResponse {
+  int64 start_time = 1; // replay start, unix nanoseconds
+  // offset (ms) up to which the room is recorded: events before it are final and returned, and
+  // playback can seek up to it; the next poll starts here. While the room records, it trails the
+  // recording by up to about 75 seconds, as tracks are indexed once a minute
+  int64 recorded_until_ms = 2;
+  // the room ended and its recording is complete: every event is returned, and none will follow
+  bool ended = 3;
+  repeated ReplayTimelineEvent events = 4; // oldest first
+}
+
+message ReplayTimelineEvent {
+  enum Type {
+    PARTICIPANT_JOINED = 0;
+    PARTICIPANT_LEFT = 1;
+    ATTRIBUTES_CHANGED = 2;
+    METADATA_CHANGED = 3;
+    TRACK_PUBLISHED = 4;
+    TRACK_UNPUBLISHED = 5;
+    TRACK_MUTED = 6;
+    TRACK_UNMUTED = 7;
+    DATA_TRACK_PUBLISHED = 8;
+    DATA_TRACK_UNPUBLISHED = 9;
+  }
+
+  int64 offset_ms = 1; // from the replay start
+  Type type = 2;
+  string participant_identity = 3 [(logger.name) = "participant"];
+  string participant_sid = 4 [(logger.name) = "participantID"];
+  ParticipantInfo participant = 5; // PARTICIPANT_JOINED
+  map<string, string> attributes = 6; // ATTRIBUTES_CHANGED: changed keys; a removed key has an empty value
+  string metadata = 7; // METADATA_CHANGED
+  TrackInfo track = 8; // TRACK_*
+  DataTrackInfo data_track = 9; // DATA_TRACK_*
 }
