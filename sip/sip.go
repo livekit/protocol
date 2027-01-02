@@ -270,11 +270,17 @@ func SelectDispatchRule(rules []*livekit.SIPDispatchRuleInfo, req *rpc.EvaluateS
 	return ValidateDispatchRulesIter(iters.Slice(rules), opts...)
 }
 
-// DefaultMaxRoomNameLength is the default limit of the server for a room name, in bytes.
-const DefaultMaxRoomNameLength = 256
+// Default limits of the server for the fields of a joining participant, in bytes.
+const (
+	DefaultMaxRoomNameLength            = 256
+	DefaultMaxParticipantIdentityLength = 256
+	DefaultMaxParticipantNameLength     = 256
+)
 
 type evaluateDispatchRuleOpts struct {
-	MaxRoomNameLength int
+	MaxRoomNameLength            int
+	MaxParticipantIdentityLength int
+	MaxParticipantNameLength     int
 }
 
 type EvaluateDispatchRuleOpt func(opt *evaluateDispatchRuleOpts)
@@ -288,22 +294,40 @@ func WithMaxRoomNameLength(n int) EvaluateDispatchRuleOpt {
 	}
 }
 
-// noRoomNameLimit is the limit that fitRoomNumber takes when the room name has no limit.
-const noRoomNameLimit = math.MaxInt
+// WithMaxParticipantIdentityLength sets the limit for the identity of the caller's participant, in bytes.
+// Use the limit of the server that the call joins. Zero or less means no limit.
+// The default is DefaultMaxParticipantIdentityLength.
+func WithMaxParticipantIdentityLength(n int) EvaluateDispatchRuleOpt {
+	return func(opt *evaluateDispatchRuleOpts) {
+		opt.MaxParticipantIdentityLength = n
+	}
+}
 
-// fitRoomNumber returns num for use in a room name, in at most limit bytes.
+// WithMaxParticipantNameLength sets the limit for the name of the caller's participant, in bytes.
+// Use the limit of the server that the call joins. Zero or less means no limit.
+// The default is DefaultMaxParticipantNameLength.
+func WithMaxParticipantNameLength(n int) EvaluateDispatchRuleOpt {
+	return func(opt *evaluateDispatchRuleOpts) {
+		opt.MaxParticipantNameLength = n
+	}
+}
+
+// noLimit is the limit that fitWithHash takes when the name has no limit.
+const noLimit = math.MaxInt
+
+// fitWithHash returns s in at most limit bytes, for use in a room or participant name.
 // The user part of a SIP URI has no length limit, and some carriers put long data in it.
-// A long num is cut, and a hash of the full value keeps the result unique.
-func fitRoomNumber(num string, limit int) string {
+// A long s is cut, and a hash of the full value keeps the result unique.
+func fitWithHash(s string, limit int) string {
 	// hashHexLen is the length of the hash suffix in hex characters: 2 for each byte of the hash.
 	const hashHexLen = 16
-	if len(num) <= limit || limit <= hashHexLen {
+	if len(s) <= limit || limit <= hashHexLen {
 		// It fits, or there is no space to shorten it in a useful way.
-		return num
+		return s
 	}
-	h := sha256.Sum256([]byte(num))
+	h := sha256.Sum256([]byte(s))
 	// The cut can split a multi-byte character.
-	head := strings.ToValidUTF8(num[:limit-hashHexLen-1], "")
+	head := strings.ToValidUTF8(s[:limit-hashHexLen-1], "")
 	return head + "_" + hex.EncodeToString(h[:hashHexLen/2])
 }
 
@@ -942,16 +966,21 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 	if rule == nil {
 		return nil, errors.New("no dispatch rule")
 	}
-	opt := evaluateDispatchRuleOpts{MaxRoomNameLength: DefaultMaxRoomNameLength}
+	opt := evaluateDispatchRuleOpts{
+		MaxRoomNameLength:            DefaultMaxRoomNameLength,
+		MaxParticipantIdentityLength: DefaultMaxParticipantIdentityLength,
+		MaxParticipantNameLength:     DefaultMaxParticipantNameLength,
+	}
 	for _, fnc := range opts {
 		fnc(&opt)
 	}
-	// numLimit returns the space for the number in a room name with this prefix and suffix.
-	numLimit := func(pref, suffix string) int {
-		if opt.MaxRoomNameLength <= 0 {
-			return noRoomNameLimit
+	// numLimit returns the space for the number in a name of at most limit bytes,
+	// with this prefix and suffix.
+	numLimit := func(limit int, pref, suffix string) int {
+		if limit <= 0 {
+			return noLimit
 		}
-		return opt.MaxRoomNameLength - len(pref) - len(suffix)
+		return limit - len(pref) - len(suffix)
 	}
 	trunk.Upgrade()
 	rule.Upgrade()
@@ -974,8 +1003,8 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 
 	to := call.To.User
 	from := call.From.User
-	fromName := "Phone " + from
-	fromID := "sip_" + from
+	fromName := "Phone " + fitWithHash(from, numLimit(opt.MaxParticipantNameLength, "Phone ", ""))
+	fromID := "sip_" + fitWithHash(from, numLimit(opt.MaxParticipantIdentityLength, "sip_", ""))
 	if rule.HidePhoneNumber {
 		// Mask the phone number, hash identity. Omit number in attrs.
 		h := sha256.Sum256([]byte(call.From.User))
@@ -1039,7 +1068,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		if !rule.DispatchRuleIndividual.NoRandomness {
 			suffix = "_" + guid.New("")
 		}
-		room = pref + fitRoomNumber(from, numLimit(pref, suffix)) + suffix
+		room = pref + fitWithHash(from, numLimit(opt.MaxRoomNameLength, pref, suffix)) + suffix
 	case *livekit.SIPDispatchRule_DispatchRuleCallee:
 		var pref, suffix string
 		if p := rule.DispatchRuleCallee.GetRoomPrefix(); p != "" {
@@ -1048,7 +1077,7 @@ func EvaluateDispatchRule(projectID string, trunk *livekit.SIPInboundTrunkInfo, 
 		if rule.DispatchRuleCallee.Randomize {
 			suffix = "_" + guid.New("")
 		}
-		room = pref + fitRoomNumber(to, numLimit(pref, suffix)) + suffix
+		room = pref + fitWithHash(to, numLimit(opt.MaxRoomNameLength, pref, suffix)) + suffix
 	}
 	attrs[livekit.AttrSIPDispatchRuleID] = rule.GetSipDispatchRuleId()
 	resp := &rpc.EvaluateSIPDispatchRulesResponse{

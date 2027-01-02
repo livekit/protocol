@@ -1738,6 +1738,52 @@ func TestEvaluateDispatchRuleLongNumber(t *testing.T) {
 	})
 }
 
+func TestEvaluateDispatchRuleLongCallerParticipant(t *testing.T) {
+	// Some carriers put long data in the user part of the From URI.
+	long := "+15551234567&&" + strings.Repeat("a1b2c3d4", 40)
+	tr := &livekit.SIPInboundTrunkInfo{SipTrunkId: "trunk"}
+	rule := &livekit.SIPDispatchRuleInfo{SipDispatchRuleId: "rule", Rule: &livekit.SIPDispatchRule{
+		Rule: &livekit.SIPDispatchRule_DispatchRuleIndividual{DispatchRuleIndividual: &livekit.SIPDispatchRuleIndividual{RoomPrefix: "pref"}},
+	}}
+	eval := func(t *testing.T, from string, opts ...EvaluateDispatchRuleOpt) *rpc.EvaluateSIPDispatchRulesResponse {
+		t.Helper()
+		res, err := EvaluateDispatchRule("p_123", tr, rule, &rpc.EvaluateSIPDispatchRulesRequest{
+			SipCallId:     "call-id",
+			CallingNumber: from,
+			CallingHost:   "sip.example.com",
+			CalledNumber:  "+3333",
+		}, opts...)
+		require.NoError(t, err)
+		require.Equal(t, rpc.SIPDispatchResult_ACCEPT, res.Result)
+		return res
+	}
+
+	t.Run("short number is not changed", func(t *testing.T) {
+		res := eval(t, "+15551234567")
+		require.Equal(t, "sip_+15551234567", res.ParticipantIdentity)
+		require.Equal(t, "Phone +15551234567", res.ParticipantName)
+	})
+	t.Run("long number", func(t *testing.T) {
+		res := eval(t, long)
+		require.Len(t, res.ParticipantIdentity, DefaultMaxParticipantIdentityLength)
+		require.Len(t, res.ParticipantName, DefaultMaxParticipantNameLength)
+		require.True(t, strings.HasPrefix(res.ParticipantIdentity, "sip_+15551234567&&"), res.ParticipantIdentity)
+		require.True(t, strings.HasPrefix(res.ParticipantName, "Phone +15551234567&&"), res.ParticipantName)
+		// A different caller gets a different identity.
+		require.NotEqual(t, res.ParticipantIdentity, eval(t, long+"x").ParticipantIdentity)
+	})
+	t.Run("custom limits", func(t *testing.T) {
+		res := eval(t, long, WithMaxParticipantIdentityLength(64), WithMaxParticipantNameLength(48))
+		require.Len(t, res.ParticipantIdentity, 64)
+		require.Len(t, res.ParticipantName, 48)
+	})
+	t.Run("no limits", func(t *testing.T) {
+		res := eval(t, long, WithMaxParticipantIdentityLength(0), WithMaxParticipantNameLength(0))
+		require.Equal(t, "sip_"+long, res.ParticipantIdentity)
+		require.Equal(t, "Phone "+long, res.ParticipantName)
+	})
+}
+
 func TestSIPMatchDispatchRuleNormalizedNumbers(t *testing.T) {
 	trunk := &livekit.SIPInboundTrunkInfo{SipTrunkId: sipTrunkID1}
 	cases := []struct {
